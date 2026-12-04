@@ -301,6 +301,14 @@ export function useVentasProductos() {
     return res as { creados: number; actualizados: number; eliminados: number }
   }
 
+  /** Borra todo el stock (solo admin). */
+  async function vaciarStock() {
+    const res = await adminApi.deleteData('v1/ventas-productos/inventario')
+    cancelarEdicion()
+    inventario.value = []
+    return res as { eliminados: number }
+  }
+
   async function toggleProducto(p: ProductoInventario) {
     const res = await adminApi.patchData(`v1/ventas-productos/inventario/${p._id}`, { activo: !p.activo })
     if (res.item) p.activo = res.item.activo
@@ -346,6 +354,6 @@ export function useVentasProductos() {
     precioAplicado, subtotal, envioAplica, total, saldoCredito, cuotasSuman,
     loadAll, recargarVentas, setFiltroCobro, buscarCliente, crearCliente, crearProducto,
     toggleProducto, crearVenta, registrarAbono, eliminarAbono,
-    descargarVentas, descargarStock, editarProducto, cancelarEdicion, reiniciarStock,
+    descargarVentas, descargarStock, editarProducto, cancelarEdicion, reiniciarStock, vaciarStock,
   })
 }

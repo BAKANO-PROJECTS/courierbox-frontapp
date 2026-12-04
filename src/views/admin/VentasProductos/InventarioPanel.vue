@@ -77,6 +77,21 @@ async function reiniciar() {
   }
 }
 
+const confirmarVaciar = ref(false)
+const vaciando = ref(false)
+async function vaciar() {
+  vaciando.value = true
+  try {
+    const r = await props.vp.vaciarStock()
+    toast.showNotification(`Stock vaciado: ${r.eliminados} producto(s) eliminados`, 'success')
+    confirmarVaciar.value = false
+  } catch (e: any) {
+    toast.showNotification(e.message || 'No se pudo vaciar el stock', 'error')
+  } finally {
+    vaciando.value = false
+  }
+}
+
 async function toggle(p: any) {
   try {
     await props.vp.toggleProducto(p)
@@ -155,6 +170,9 @@ async function toggle(p: any) {
           <button type="button" class="link-btn" :disabled="subiendo" @click="archivoInput?.click()">
             <i class="fa-solid fa-rotate" /> Reiniciar stock con Excel
           </button>
+          <button type="button" class="link-btn danger" :disabled="vaciando || !vp.inventario.length" @click="confirmarVaciar = true">
+            <i class="fa-solid fa-trash" /> Vaciar stock
+          </button>
           <input ref="archivoInput" type="file" accept=".xlsx,.xls,.csv" hidden @change="elegirArchivo" />
         </div>
       </div>
@@ -218,6 +236,17 @@ async function toggle(p: any) {
       </div>
     </section>
 
+    <AppConfirmModal
+      :open="confirmarVaciar"
+      title="Vaciar el stock"
+      :message="`Se eliminarán los ${vp.inventario.length} producto(s) del inventario para cargarlo desde cero. Las ventas ya registradas no cambian. No se puede deshacer.`"
+      confirm-label="Vaciar stock"
+      variant="danger"
+      loading-label="Vaciando…"
+      :confirm-loading="vaciando"
+      @cancel="confirmarVaciar = false"
+      @confirm="vaciar"
+    />
     <AppConfirmModal
       :open="!!archivo"
       title="Reiniciar el stock"
