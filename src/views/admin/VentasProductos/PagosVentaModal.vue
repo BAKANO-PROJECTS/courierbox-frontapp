@@ -97,7 +97,7 @@ function confirmarEliminar(abonoId: string) {
       <header class="resumen">
         <div>
           <strong class="cliente">{{ venta.clienteNombre || 'Sin cliente' }}</strong>
-          <p class="detalle">{{ venta.productoNombre }} × {{ venta.cantidad }}</p>
+          <p class="detalle">{{ venta.productoNombre }}<template v-if="(venta.items?.length ?? 0) <= 1"> × {{ venta.cantidad }}</template></p>
         </div>
         <dl class="cifras">
           <div><dt>Total</dt><dd>{{ formatCurrency(venta.total) }}</dd></div>

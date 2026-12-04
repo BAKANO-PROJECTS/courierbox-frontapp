@@ -4,7 +4,7 @@ import { computed, ref } from 'vue'
 import AppDatePicker from '@/components/ui/AppDatePicker.vue'
 import ClienteQuickCreate from './ClienteQuickCreate.vue'
 import { useToastStore } from '@/stores/toast.store'
-import type { ClienteLite, useVentasProductos } from './useVentasProductos'
+import { nuevaLinea, type ClienteLite, type LineaForm, type useVentasProductos } from './useVentasProductos'
 
 const props = defineProps<{ vp: ReturnType<typeof useVentasProductos> }>()
 const emit = defineEmits<{ 'crear-producto': [nombre: string] }>()
@@ -15,8 +15,23 @@ const productoOptions = computed(() =>
     .filter((p) => p.activo)
     .map((p) => ({ value: p._id, label: p.nombre, hint: `${money(p.precio)} · stock ${p.stock}` })),
 )
+/** Unidades pedidas por producto, sumando si se repite en dos items. */
+const pedidas = computed(() => {
+  const m = new Map<string, number>()
+  for (const l of props.vp.ventaForm.items) if (l.productoId) m.set(l.productoId, (m.get(l.productoId) ?? 0) + (Number(l.cantidad) || 0))
+  return m
+})
 /** La venta se rechaza si no alcanza el stock; se avisa antes de enviarla. */
-const sinStock = computed(() => !!props.vp.productoSel && (Number(props.vp.ventaForm.cantidad) || 0) > props.vp.productoSel.stock)
+function sinStock(l: LineaForm) {
+  const p = props.vp.productoDe(l.productoId)
+  return !!p && (pedidas.value.get(l.productoId) ?? 0) > p.stock
+}
+function agregarItem() {
+  props.vp.ventaForm.items.push(nuevaLinea())
+}
+function quitarItem(i: number) {
+  props.vp.ventaForm.items.splice(i, 1)
+}
 const toast = useToastStore()
 const money = (v: unknown) => `$${(Number(v) || 0).toFixed(2)}`
 
@@ -81,7 +96,12 @@ function removeCuota(i: number) {
 
 async function guardar() {
   const f = props.vp.ventaForm
-  if (!f.productoId) return toast.showNotification('Escoge un producto', 'error')
+  const sinProducto = f.items.findIndex((l) => !l.productoId)
+  if (sinProducto >= 0) return toast.showNotification(f.items.length > 1 ? `Escoge el producto del item ${sinProducto + 1}` : 'Escoge un producto', 'error')
+  if (f.items.some((l) => !Number.isInteger(Number(l.cantidad)) || Number(l.cantidad) < 1))
+    return toast.showNotification('Cada cantidad debe ser un número entero de 1 o más', 'error')
+  const faltante = f.items.find(sinStock)
+  if (faltante) return toast.showNotification(`No hay stock suficiente de ${props.vp.productoDe(faltante.productoId)?.nombre}`, 'error')
   if (!f.clienteNombre) return toast.showNotification('Escoge un cliente', 'error')
   if (props.vp.total <= 0) return toast.showNotification('El total debe ser mayor a 0', 'error')
   if (f.esCredito && props.vp.cuotasSuman > props.vp.saldoCredito + 0.01)
@@ -106,7 +126,7 @@ async function guardar() {
     <div class="panel-head">
       <div>
         <h3>Registrar venta</h3>
-        <p>Producto, cliente y condiciones de pago de una sola venta.</p>
+        <p>Cliente, uno o varios productos y condiciones de pago de una venta.</p>
       </div>
     </div>
 
@@ -155,10 +175,15 @@ async function guardar() {
         </button>
       </label>
 
-      <label class="field">
-        <span>Producto</span>
+    </div>
+
+    <!-- Uno o varios items -->
+    <p class="group-label">Items</p>
+    <div v-for="(l, i) in vp.ventaForm.items" :key="i" class="item-row">
+      <label class="field producto">
+        <span>Producto{{ vp.ventaForm.items.length > 1 ? ` ${i + 1}` : '' }}</span>
         <AppSelect
-          v-model="vp.ventaForm.productoId"
+          v-model="l.productoId"
           :options="productoOptions"
           placeholder="Busca o elige un producto…"
           search-placeholder="Buscar producto…"
@@ -171,33 +196,49 @@ async function guardar() {
 
       <label class="field">
         <span>Cantidad</span>
-        <input v-model.number="vp.ventaForm.cantidad" type="number" min="1" step="1" class="field-input" :aria-invalid="sinStock" aria-describedby="cantidad-stock" />
-        <span v-if="vp.productoSel" id="cantidad-stock" class="field-hint" :class="{ error: sinStock }" aria-live="polite">
-          {{ sinStock ? `Solo hay ${Math.max(vp.productoSel.stock, 0)} en stock` : `${vp.productoSel.stock} en stock` }}
+        <input v-model.number="l.cantidad" type="number" min="1" step="1" class="field-input" :aria-invalid="sinStock(l)" :aria-describedby="`stock-${i}`" />
+        <span v-if="vp.productoDe(l.productoId)" :id="`stock-${i}`" class="field-hint" :class="{ error: sinStock(l) }" aria-live="polite">
+          {{ sinStock(l) ? `Solo hay ${Math.max(vp.productoDe(l.productoId)!.stock, 0)} en stock` : `${vp.productoDe(l.productoId)!.stock} en stock` }}
         </span>
       </label>
 
       <label class="field">
         <span>Precio</span>
         <div class="segmented">
-          <button type="button" :class="{ on: vp.ventaForm.precioModo === 'automatico' }" @click="vp.ventaForm.precioModo = 'automatico'">Automático</button>
-          <button type="button" :class="{ on: vp.ventaForm.precioModo === 'manual' }" @click="vp.ventaForm.precioModo = 'manual'">Manual</button>
+          <button type="button" :class="{ on: l.precioModo === 'automatico' }" @click="l.precioModo = 'automatico'">Automático</button>
+          <button type="button" :class="{ on: l.precioModo === 'manual' }" @click="l.precioModo = 'manual'">Manual</button>
         </div>
       </label>
 
       <label class="field">
         <span>Precio unitario $</span>
         <input
-          v-model.number="vp.ventaForm.precioUnitario"
+          v-model.number="l.precioUnitario"
           type="number"
           min="0"
           step="0.01"
           class="field-input"
-          :disabled="vp.ventaForm.precioModo === 'automatico'"
-          :placeholder="String(vp.precioAplicado.toFixed(2))"
+          :disabled="l.precioModo === 'automatico'"
+          :placeholder="vp.precioLinea(l).toFixed(2)"
         />
-        <span v-if="vp.ventaForm.precioModo === 'automatico'" class="field-hint">Tomado del inventario</span>
+        <span class="field-hint">
+          {{ l.precioModo === 'automatico' ? 'Del inventario' : 'Manual' }} · subtotal {{ money(vp.precioLinea(l) * (Number(l.cantidad) || 0)) }}
+        </span>
       </label>
+
+      <button
+        v-if="vp.ventaForm.items.length > 1"
+        type="button"
+        class="link-btn danger quitar"
+        :aria-label="`Quitar el item ${i + 1}`"
+        @click="quitarItem(i)"
+      >
+        <i class="fa-solid fa-trash" />
+      </button>
+    </div>
+    <div class="items-pie">
+      <button type="button" class="link-btn" @click="agregarItem"><i class="fa-solid fa-plus" /> Agregar otro item</button>
+      <span v-if="vp.ventaForm.items.length > 1">Subtotal de {{ vp.ventaForm.items.length }} items: <strong>{{ money(vp.subtotal) }}</strong></span>
     </div>
 
     <!-- Cómo se entrega y cómo se cobra -->
@@ -439,6 +480,34 @@ async function guardar() {
   strong { color: $brand-orange; font-size: 1.3rem; font-variant-numeric: tabular-nums; }
 }
 .hint { margin: 0; color: $ink-400; font-size: 0.8rem; }
+/* Un item por fila: producto ancho, luego cantidad, precio y quitar. */
+.item-row {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 0.8fr) minmax(0, 1.2fr) minmax(0, 1.2fr) auto;
+  gap: $space-4;
+  align-items: start;
+  padding-bottom: $space-3;
+  margin-bottom: $space-3;
+  border-bottom: 1px dashed rgba($ink-500, 0.14);
+
+  .quitar { align-self: center; margin-top: $space-4; }
+
+  @media (max-width: 1000px) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @media (max-width: 640px) { grid-template-columns: 1fr; }
+}
+.items-pie {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: $space-3;
+  margin-bottom: $space-5;
+  font-size: 0.86rem;
+  color: $ink-400;
+
+  strong { color: inherit; font-variant-numeric: tabular-nums; }
+}
+
 .cuota-row {
   display: grid;
   grid-template-columns: 1fr 1fr auto;

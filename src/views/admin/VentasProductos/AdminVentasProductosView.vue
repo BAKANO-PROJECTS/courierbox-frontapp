@@ -271,7 +271,7 @@ onMounted(async () => {
               >
                 <td><strong>{{ v.clienteNombre || 'Sin cliente' }}</strong></td>
                 <td>
-                  {{ v.productoNombre }}<span v-if="v.cantidad > 1" class="cant"> × {{ v.cantidad }}</span>
+                  {{ v.productoNombre }}<span v-if="v.cantidad > 1 && (v.items?.length ?? 0) <= 1" class="cant"> × {{ v.cantidad }}</span>
                   <small>{{ fecha(v.fecha) }}</small>
                 </td>
                 <td class="num money">{{ money(v.total) }}</td>
