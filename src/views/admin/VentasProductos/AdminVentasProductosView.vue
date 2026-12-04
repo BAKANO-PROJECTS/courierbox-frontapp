@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref } from 'vue'
 import { useToastStore } from '@/stores/toast.store'
-import { useVentasProductos, type FiltroCobro, type Venta } from './useVentasProductos'
+import { margenVenta, useVentasProductos, type FiltroCobro, type Venta } from './useVentasProductos'
 import InventarioPanel from './InventarioPanel.vue'
 import VentaForm from './VentaForm.vue'
 import PagosVentaModal from './PagosVentaModal.vue'
@@ -79,6 +79,27 @@ async function eliminarAbono(abonoId: string) {
   }
 }
 
+async function cambiarRango() {
+  if (vp.desde && vp.hasta && vp.desde > vp.hasta) return toast.showNotification('La fecha "desde" va antes que "hasta"', 'error')
+  try {
+    await vp.recargarVentas()
+  } catch (e: any) {
+    toast.showNotification(e.message || 'Error al filtrar', 'error')
+  }
+}
+
+const descargando = ref(false)
+async function descargarVentas() {
+  descargando.value = true
+  try {
+    await vp.descargarVentas()
+  } catch (e: any) {
+    toast.showNotification(e.message || 'No se pudo descargar el reporte', 'error')
+  } finally {
+    descargando.value = false
+  }
+}
+
 async function cambiarFiltro(valor: FiltroCobro) {
   try {
     await vp.setFiltroCobro(valor)
@@ -114,6 +135,11 @@ onMounted(async () => {
           <span>Cobrado</span>
           <strong>{{ money(vp.resumen.cobrado) }}</strong>
           <em>de {{ money(vp.resumen.total) }}</em>
+        </div>
+        <div class="stat">
+          <span>Margen</span>
+          <strong :class="{ negativo: vp.resumen.margen < 0 }">{{ money(vp.resumen.margen) }}</strong>
+          <em>costo {{ money(vp.resumen.costo) }} · comisión {{ money(vp.resumen.comision) }}</em>
         </div>
         <div v-if="vp.recordatorios.length" class="stat" :class="{ alerta: vencidas > 0 }">
           <span>Cuotas vencidas</span>
@@ -161,7 +187,20 @@ onMounted(async () => {
         <div class="panel-head">
           <div>
             <h3>Ventas recientes</h3>
-            <p>Últimas 50 ventas registradas. Toca una para registrar o corregir sus pagos.</p>
+            <p>Últimas 50 ventas del filtro; los totales de arriba y el Excel incluyen todas. Toca una para registrar o corregir sus pagos.</p>
+          </div>
+          <div class="rango" role="group" aria-label="Rango de fechas del reporte">
+            <label>
+              <span>Desde</span>
+              <input v-model="vp.desde" type="date" class="field-input" @change="cambiarRango" />
+            </label>
+            <label>
+              <span>Hasta</span>
+              <input v-model="vp.hasta" type="date" class="field-input" @change="cambiarRango" />
+            </label>
+            <button type="button" class="btn-descargar" :disabled="descargando" @click="descargarVentas">
+              <i class="fa-solid fa-file-excel" /> {{ descargando ? 'Descargando…' : 'Descargar Excel' }}
+            </button>
           </div>
           <div class="filtros" role="group" aria-label="Filtrar ventas por cobro">
             <button
@@ -207,6 +246,7 @@ onMounted(async () => {
             </div>
             <div class="row-side">
               <strong class="money">{{ money(v.total) }}</strong>
+              <p :class="{ negativo: margenVenta(v) < 0 }">Margen {{ money(margenVenta(v)) }}</p>
               <p>{{ v.vendedorNombre }}</p>
             </div>
           </article>
@@ -234,6 +274,9 @@ onMounted(async () => {
 
 @include panel;
 @include lists;
+
+// La cabecera del panel lleva filtros y acciones: que bajen de línea antes que apretarse.
+.panel-head { flex-wrap: wrap; }
 
 .page-shell { display: flex; flex-direction: column; gap: $space-5; }
 
@@ -263,6 +306,50 @@ onMounted(async () => {
     strong { color: #ff8a8f; }
   }
 }
+
+.rango {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: $space-3;
+  width: 100%;
+
+  label {
+    display: grid;
+    gap: 4px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: $ink-400;
+  }
+
+  input {
+    min-height: 40px;
+    padding: 0 $space-3;
+    border-radius: 10px;
+    border: 1px solid rgba($ink-500, 0.2);
+    background: rgba($ink-1000, 0.45);
+    color: inherit;
+    font-size: max(1rem, 16px);
+    color-scheme: dark;
+  }
+}
+
+.btn-descargar {
+  min-height: 40px;
+  padding: 0 $space-4;
+  border-radius: 10px;
+  border: 1px solid rgba($signal-green, 0.4);
+  background: rgba($signal-green, 0.12);
+  color: $signal-green;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:disabled { opacity: 0.6; cursor: progress; }
+}
+
+.negativo { color: #ff8a8f; }
 
 .filtros {
   display: flex;

@@ -10,7 +10,13 @@ const props = defineProps<{ vp: ReturnType<typeof useVentasProductos> }>()
 const emit = defineEmits<{ 'crear-producto': [nombre: string] }>()
 
 const vendedorOptions = computed(() => props.vp.vendedores.map((v) => ({ value: v._id, label: v.name || v.email })))
-const productoOptions = computed(() => props.vp.inventario.map((p) => ({ value: p._id, label: p.nombre, hint: money(p.precio) })))
+const productoOptions = computed(() =>
+  props.vp.inventario
+    .filter((p) => p.activo)
+    .map((p) => ({ value: p._id, label: p.nombre, hint: `${money(p.precio)} · stock ${p.stock}` })),
+)
+/** La venta se rechaza si no alcanza el stock; se avisa antes de enviarla. */
+const sinStock = computed(() => !!props.vp.productoSel && (Number(props.vp.ventaForm.cantidad) || 0) > props.vp.productoSel.stock)
 const toast = useToastStore()
 const money = (v: unknown) => `$${(Number(v) || 0).toFixed(2)}`
 
@@ -165,7 +171,10 @@ async function guardar() {
 
       <label class="field">
         <span>Cantidad</span>
-        <input v-model.number="vp.ventaForm.cantidad" type="number" min="1" step="1" class="field-input" />
+        <input v-model.number="vp.ventaForm.cantidad" type="number" min="1" step="1" class="field-input" :aria-invalid="sinStock" aria-describedby="cantidad-stock" />
+        <span v-if="vp.productoSel" id="cantidad-stock" class="field-hint" :class="{ error: sinStock }" aria-live="polite">
+          {{ sinStock ? `Solo hay ${Math.max(vp.productoSel.stock, 0)} en stock` : `${vp.productoSel.stock} en stock` }}
+        </span>
       </label>
 
       <label class="field">
@@ -398,6 +407,7 @@ async function guardar() {
   }
 }
 .field-hint.ok { color: $signal-green; }
+.field-hint.error { color: #ff8a8f; }
 
 /* Credit block reads as its own card once it is switched on. */
 .credito-block {
