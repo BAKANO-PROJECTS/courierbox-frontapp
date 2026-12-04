@@ -142,6 +142,8 @@ export function useVentasProductos() {
   /** Rango del reporte (YYYY-MM-DD); vacío = sin límite. */
   const desde = ref('')
   const hasta = ref('')
+  /** Texto del buscador: cliente, item o asesor. */
+  const busqueda = ref('')
   /** Producto que se está editando en el formulario de inventario. */
   const editandoId = ref<string | null>(null)
   const recordatorios = ref<any[]>([])
@@ -174,6 +176,7 @@ export function useVentasProductos() {
     if (filtroCobro.value === 'pagado') q.set('estadoPago', 'pagado')
     if (desde.value) q.set('desde', desde.value)
     if (hasta.value) q.set('hasta', hasta.value)
+    if (busqueda.value.trim()) q.set('q', busqueda.value.trim())
     const s = q.toString()
     return s ? `&${s}` : ''
   }
@@ -202,7 +205,7 @@ export function useVentasProductos() {
 
   /** Reload only the sales list — a payment does not change stock or sellers. */
   async function recargarVentas() {
-    const vts = await adminApi.getData(`v1/ventas-productos?limit=50${queryFiltro()}`)
+    const vts = await adminApi.getData(`v1/ventas-productos?limit=200${queryFiltro()}`)
     ventas.value = vts.items || []
     resumen.value = vts.resumen || resumen.value
   }
@@ -217,7 +220,7 @@ export function useVentasProductos() {
     try {
       const [inv, vts, rec, us] = await Promise.all([
         adminApi.getData('v1/ventas-productos/inventario?activos=false'),
-        adminApi.getData(`v1/ventas-productos?limit=50${queryFiltro()}`),
+        adminApi.getData(`v1/ventas-productos?limit=200${queryFiltro()}`),
         adminApi.getData('v1/ventas-productos/recordatorios?dias=30'),
         adminApi.getUsers().catch(() => ({ users: [] })),
       ])
@@ -349,7 +352,7 @@ export function useVentasProductos() {
   // components as a single prop, its refs and computeds auto-unwrap in their
   // templates (nested refs on a plain prop object would not).
   return reactive({
-    inventario, ventas, resumen, filtroCobro, desde, hasta, editandoId, recordatorios, vendedores, clientesResultados,
+    inventario, ventas, resumen, filtroCobro, desde, hasta, busqueda, editandoId, recordatorios, vendedores, clientesResultados,
     loading, buscandoCliente, productoForm, ventaForm, productoSel,
     precioAplicado, subtotal, envioAplica, total, saldoCredito, cuotasSuman,
     loadAll, recargarVentas, setFiltroCobro, buscarCliente, crearCliente, crearProducto,

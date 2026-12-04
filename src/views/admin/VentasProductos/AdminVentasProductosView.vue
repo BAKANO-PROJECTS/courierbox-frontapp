@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref } from 'vue'
 import { useToastStore } from '@/stores/toast.store'
-import { margenVenta, useVentasProductos, type FiltroCobro, type Venta } from './useVentasProductos'
+import { useVentasProductos, type FiltroCobro, type Venta } from './useVentasProductos'
 import InventarioPanel from './InventarioPanel.vue'
 import VentaForm from './VentaForm.vue'
 import PagosVentaModal from './PagosVentaModal.vue'
@@ -100,6 +100,23 @@ async function descargarVentas() {
   }
 }
 
+// El buscador espera a que se deje de escribir para no pedir una vez por tecla.
+let buscarTimer: number | undefined
+function buscar() {
+  window.clearTimeout(buscarTimer)
+  buscarTimer = window.setTimeout(cambiarRango, 350)
+}
+
+const ESTADOS: Record<string, string> = { pagado: 'Pagada', parcial: 'Abonada', pendiente: 'Pendiente' }
+
+/** Si debe: la próxima cuota sin pagar. Si no: el último abono. */
+function fechaPago(v: Venta): { texto: string; vence: boolean } {
+  const proxima = v.saldo > 0 ? (v.cuotas || []).filter((c) => !c.pagada).map((c) => c.fecha).sort()[0] : undefined
+  if (proxima) return { texto: fecha(proxima), vence: true }
+  const ultimo = (v.abonos || []).map((a) => a.fecha).sort().at(-1)
+  return { texto: ultimo ? fecha(ultimo) : '—', vence: false }
+}
+
 async function cambiarFiltro(valor: FiltroCobro) {
   try {
     await vp.setFiltroCobro(valor)
@@ -187,9 +204,13 @@ onMounted(async () => {
         <div class="panel-head">
           <div>
             <h3>Ventas recientes</h3>
-            <p>Últimas 50 ventas del filtro; los totales de arriba y el Excel incluyen todas. Toca una para registrar o corregir sus pagos.</p>
+            <p>Hasta 200 ventas del filtro; los totales de arriba y el Excel incluyen todas. Toca una para registrar o corregir sus pagos.</p>
           </div>
           <div class="rango" role="group" aria-label="Rango de fechas del reporte">
+            <label class="buscar">
+              <span>Buscar</span>
+              <input v-model="vp.busqueda" type="search" class="field-input" placeholder="Cliente, item o asesor" @input="buscar" />
+            </label>
             <label>
               <span>Desde</span>
               <input v-model="vp.desde" type="date" class="field-input" @change="cambiarRango" />
@@ -222,34 +243,52 @@ onMounted(async () => {
           <p>La primera venta que guardes aparecerá aquí.</p>
         </div>
 
-        <div v-else class="data-list">
-          <article
-            v-for="v in vp.ventas"
-            :key="v._id"
-            class="data-row clickable"
-            role="button"
-            tabindex="0"
-            @click="abrirPagos(v)"
-            @keydown.enter.prevent="abrirPagos(v)"
-            @keydown.space.prevent="abrirPagos(v)"
-          >
-            <div class="row-main">
-              <strong>{{ v.clienteNombre || 'Sin cliente' }}</strong>
-              <p>{{ v.productoNombre }} × {{ v.cantidad }} · {{ fecha(v.fecha) }}</p>
-            </div>
-            <div class="row-mid">
-              <span class="tag">{{ v.metodoPago || 'sin método' }}</span>
-              <!-- Every sale states its balance, credit or not: a cash sale handed
-                   over unpaid is money owed just the same, and used to read as $0. -->
-              <span v-if="v.saldo > 0" class="tag debe">Debe {{ money(v.saldo) }}</span>
-              <span v-else class="tag pagada">Pagada</span>
-            </div>
-            <div class="row-side">
-              <strong class="money">{{ money(v.total) }}</strong>
-              <p :class="{ negativo: margenVenta(v) < 0 }">Margen {{ money(margenVenta(v)) }}</p>
-              <p>{{ v.vendedorNombre }}</p>
-            </div>
-          </article>
+        <div v-else class="table-scroll">
+          <table class="ventas-table">
+            <thead>
+              <tr>
+                <th scope="col">Cliente</th>
+                <th scope="col">Item</th>
+                <th scope="col" class="num">Valor</th>
+                <th scope="col" class="num">Abono</th>
+                <th scope="col" class="num">Pendiente</th>
+                <th scope="col">Fecha de pago</th>
+                <th scope="col">Status</th>
+                <th scope="col">Asesor</th>
+                <th scope="col" class="num">Comisión</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                v-for="v in vp.ventas"
+                :key="v._id"
+                class="clickable"
+                tabindex="0"
+                :aria-label="`Pagos de la venta a ${v.clienteNombre || 'sin cliente'}`"
+                @click="abrirPagos(v)"
+                @keydown.enter.prevent="abrirPagos(v)"
+                @keydown.space.prevent="abrirPagos(v)"
+              >
+                <td><strong>{{ v.clienteNombre || 'Sin cliente' }}</strong></td>
+                <td>
+                  {{ v.productoNombre }}<span v-if="v.cantidad > 1" class="cant"> × {{ v.cantidad }}</span>
+                  <small>{{ fecha(v.fecha) }}</small>
+                </td>
+                <td class="num money">{{ money(v.total) }}</td>
+                <td class="num">{{ money(v.valorPagado) }}</td>
+                <td class="num" :class="{ debe: v.saldo > 0 }">{{ money(v.saldo) }}</td>
+                <td class="fecha-pago">
+                  {{ fechaPago(v).texto }}
+                  <small v-if="fechaPago(v).vence">próxima cuota</small>
+                </td>
+                <td>
+                  <span class="tag" :class="v.estadoPago === 'pagado' ? 'pagada' : 'debe'">{{ ESTADOS[v.estadoPago] || v.estadoPago }}</span>
+                </td>
+                <td>{{ v.vendedorNombre }}</td>
+                <td class="num">{{ money((Number(v.comisionUnitaria) || 0) * (Number(v.cantidad) || 0)) }}</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </section>
     </template>
@@ -277,6 +316,48 @@ onMounted(async () => {
 
 // La cabecera del panel lleva filtros y acciones: que bajen de línea antes que apretarse.
 .panel-head { flex-wrap: wrap; }
+
+.buscar { min-width: 220px; }
+
+.table-scroll {
+  overflow-x: auto;
+  border: 1px solid rgba($ink-500, 0.12);
+  border-radius: 14px;
+}
+.ventas-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+  min-width: 980px;
+
+  th {
+    text-align: left;
+    padding: $space-3 $space-4;
+    background: rgba($ink-1000, 0.6);
+    color: $ink-400;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  td {
+    padding: $space-3 $space-4;
+    border-top: 1px solid rgba($ink-500, 0.08);
+    vertical-align: middle;
+  }
+
+  tbody tr { cursor: pointer; transition: background 0.14s ease; }
+  tbody tr:hover,
+  tbody tr:focus-visible { background: rgba($ink-500, 0.08); outline: none; }
+
+  small { display: block; margin-top: 2px; color: $ink-400; font-size: 0.75rem; }
+  .cant { color: $ink-400; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .num.debe { color: #ff8a8f; font-weight: 600; }
+  .fecha-pago { white-space: nowrap; }
+}
 
 .page-shell { display: flex; flex-direction: column; gap: $space-5; }
 
