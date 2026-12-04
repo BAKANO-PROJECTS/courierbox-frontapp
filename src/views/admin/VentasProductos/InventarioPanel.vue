@@ -1,6 +1,8 @@
 <script setup lang="ts">
+import { ref } from 'vue'
+import AppConfirmModal from '@/components/ui/AppConfirmModal.vue'
 import { useToastStore } from '@/stores/toast.store'
-import type { useVentasProductos } from './useVentasProductos'
+import type { ProductoInventario, useVentasProductos } from './useVentasProductos'
 
 const props = defineProps<{ vp: ReturnType<typeof useVentasProductos> }>()
 const toast = useToastStore()
@@ -14,11 +16,64 @@ function margen(p: { precio: number; costo: number; comision: number }) {
 async function guardar() {
   const f = props.vp.productoForm
   if (!f.nombre.trim()) return toast.showNotification('El producto necesita un nombre', 'error')
+  if (!Number.isInteger(Number(f.stock)) || Number(f.stock) < 0) return toast.showNotification('El stock debe ser un número entero de 0 o más', 'error')
+  const editando = !!props.vp.editandoId
   try {
     await props.vp.crearProducto()
-    toast.showNotification('Producto agregado al inventario', 'success')
+    toast.showNotification(editando ? 'Producto actualizado' : 'Producto agregado al inventario', 'success')
   } catch (e: any) {
     toast.showNotification(e.message || 'Error al guardar', 'error')
+  }
+}
+
+function editar(p: ProductoInventario) {
+  props.vp.editarProducto(p)
+  const input = document.getElementById('producto-nombre') as HTMLInputElement | null
+  input?.focus()
+  input?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+}
+
+// ——— Descargar y reiniciar el stock con Excel ———
+const descargando = ref(false)
+async function descargar() {
+  descargando.value = true
+  try {
+    await props.vp.descargarStock()
+  } catch (e: any) {
+    toast.showNotification(e.message || 'No se pudo descargar el stock', 'error')
+  } finally {
+    descargando.value = false
+  }
+}
+
+const archivoInput = ref<HTMLInputElement | null>(null)
+const archivo = ref<File | null>(null)
+const subiendo = ref(false)
+const errores = ref<string[]>([])
+
+function elegirArchivo(e: Event) {
+  const input = e.target as HTMLInputElement
+  archivo.value = input.files?.[0] ?? null
+  input.value = ''
+  errores.value = []
+}
+
+async function reiniciar() {
+  if (!archivo.value) return
+  subiendo.value = true
+  try {
+    const r = await props.vp.reiniciarStock(archivo.value)
+    toast.showNotification(
+      `Stock reiniciado: ${r.actualizados} actualizado(s), ${r.creados} nuevo(s), ${r.eliminados} eliminado(s)`,
+      'success',
+    )
+    archivo.value = null
+  } catch (e: any) {
+    errores.value = Array.isArray(e?.data?.errores) ? e.data.errores : []
+    toast.showNotification(e.message || 'No se pudo reiniciar el stock', 'error')
+    archivo.value = null
+  } finally {
+    subiendo.value = false
   }
 }
 
@@ -36,8 +91,8 @@ async function toggle(p: any) {
     <section class="panel">
       <div class="panel-head">
         <div>
-          <h3>Alimentar inventario</h3>
-          <p>El precio y la comisión se usan automáticamente al registrar una venta.</p>
+          <h3>{{ vp.editandoId ? 'Editar producto' : 'Alimentar inventario' }}</h3>
+          <p>El precio, el costo y la comisión se usan automáticamente al registrar una venta.</p>
         </div>
       </div>
 
@@ -45,6 +100,10 @@ async function toggle(p: any) {
         <label class="field full">
           <span>Producto</span>
           <input id="producto-nombre" v-model="vp.productoForm.nombre" class="field-input" placeholder="Ej. iPhone 17 Pro Max 256GB" />
+        </label>
+        <label class="field full">
+          <span>Descripción</span>
+          <input v-model="vp.productoForm.descripcion" class="field-input" maxlength="1000" placeholder="Color, talla, presentación…" />
         </label>
         <label class="field">
           <span>Precio $</span>
@@ -64,7 +123,7 @@ async function toggle(p: any) {
         </label>
         <label class="field">
           <span>Stock</span>
-          <input v-model.number="vp.productoForm.stock" type="number" step="1" class="field-input" />
+          <input v-model.number="vp.productoForm.stock" type="number" min="0" step="1" class="field-input" />
         </label>
       </div>
 
@@ -73,7 +132,13 @@ async function toggle(p: any) {
           Margen por unidad
           <strong :class="{ negativo: margen(vp.productoForm) < 0 }">{{ money(margen(vp.productoForm)) }}</strong>
         </span>
-        <button class="btn-primary" @click="guardar"><i class="fa-solid fa-plus" /> Agregar al inventario</button>
+        <div class="acciones-form">
+          <button v-if="vp.editandoId" type="button" class="link-btn" @click="vp.cancelarEdicion()">Cancelar</button>
+          <button class="btn-primary" @click="guardar">
+            <i :class="vp.editandoId ? 'fa-solid fa-check' : 'fa-solid fa-plus'" />
+            {{ vp.editandoId ? 'Guardar cambios' : 'Agregar al inventario' }}
+          </button>
+        </div>
       </footer>
     </section>
 
@@ -83,6 +148,27 @@ async function toggle(p: any) {
           <h3>Inventario</h3>
           <p>{{ vp.inventario.length }} producto(s) registrados</p>
         </div>
+        <div class="acciones-stock">
+          <button type="button" class="link-btn" :disabled="descargando" @click="descargar">
+            <i class="fa-solid fa-file-excel" /> {{ descargando ? 'Descargando…' : 'Descargar stock' }}
+          </button>
+          <button type="button" class="link-btn" :disabled="subiendo" @click="archivoInput?.click()">
+            <i class="fa-solid fa-rotate" /> Reiniciar stock con Excel
+          </button>
+          <input ref="archivoInput" type="file" accept=".xlsx,.xls,.csv" hidden @change="elegirArchivo" />
+        </div>
+      </div>
+
+      <p class="ayuda-stock">
+        El Excel lleva las columnas <strong>Item, Descripción, Cantidad, Precio, Costo y Comisión</strong>.
+        Puedes descargar el stock actual, editarlo y volver a subirlo.
+      </p>
+
+      <div v-if="errores.length" class="errores" role="alert">
+        <strong>No se cambió nada. Corrige estas filas y vuelve a subir el archivo:</strong>
+        <ul>
+          <li v-for="e in errores" :key="e">{{ e }}</li>
+        </ul>
       </div>
 
       <div v-if="!vp.loading && !vp.inventario.length" class="empty-state">
@@ -110,6 +196,7 @@ async function toggle(p: any) {
               <td>
                 <strong>{{ p.nombre }}</strong>
                 <span v-if="!p.activo" class="tag">Inactivo</span>
+                <small v-if="p.descripcion" class="descripcion">{{ p.descripcion }}</small>
               </td>
               <td class="num money">{{ money(p.precio) }}</td>
               <td class="num">{{ money(p.precioMayorista) }}</td>
@@ -120,6 +207,7 @@ async function toggle(p: any) {
                 <span class="stock" :class="{ bajo: p.stock <= 0 }">{{ p.stock }}</span>
               </td>
               <td class="acciones">
+                <button class="link-btn" :aria-label="`Editar ${p.nombre}`" @click="editar(p)">Editar</button>
                 <button class="link-btn" :class="{ danger: p.activo }" @click="toggle(p)">
                   {{ p.activo ? 'Desactivar' : 'Activar' }}
                 </button>
@@ -129,6 +217,18 @@ async function toggle(p: any) {
         </table>
       </div>
     </section>
+
+    <AppConfirmModal
+      :open="!!archivo"
+      title="Reiniciar el stock"
+      :message="`Se cargará «${archivo?.name ?? ''}»: los productos del archivo quedan con su cantidad, precio, costo y comisión, y los que no estén en el archivo se eliminan. Las ventas ya registradas no cambian.`"
+      confirm-label="Reiniciar stock"
+      variant="warning"
+      loading-label="Cargando…"
+      :confirm-loading="subiendo"
+      @cancel="archivo = null"
+      @confirm="reiniciar"
+    />
   </div>
 </template>
 
@@ -142,7 +242,42 @@ async function toggle(p: any) {
 @include buttons;
 @include lists;
 
+// La cabecera del panel lleva filtros y acciones: que bajen de línea antes que apretarse.
+.panel-head { flex-wrap: wrap; }
+
 .inv-wrap { display: flex; flex-direction: column; gap: $space-5; }
+
+.acciones-form,
+.acciones-stock {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $space-3;
+}
+
+.ayuda-stock {
+  margin: 0 0 $space-4;
+  font-size: 0.82rem;
+  color: $ink-400;
+}
+
+.errores {
+  margin-bottom: $space-4;
+  padding: $space-3 $space-4;
+  border-radius: 12px;
+  background: rgba($signal-red, 0.12);
+  color: #ff8a8f;
+  font-size: 0.86rem;
+
+  ul { margin: $space-2 0 0; padding-left: 1.2rem; }
+}
+
+.descripcion {
+  display: block;
+  margin-top: 2px;
+  color: $ink-400;
+  font-size: 0.78rem;
+}
 
 .form-footer {
   display: flex;
@@ -211,7 +346,8 @@ async function toggle(p: any) {
 
   .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .num.negativo { color: #ff8a8f; }
-  .acciones { text-align: right; }
+  .acciones { text-align: right; white-space: nowrap; }
+  .acciones .link-btn + .link-btn { margin-left: $space-3; }
 
   td .tag { margin-left: $space-2; }
 

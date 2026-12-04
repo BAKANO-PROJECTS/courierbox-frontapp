@@ -4,6 +4,7 @@ import { adminApi } from '@/services/admin.api'
 export interface ProductoInventario {
   _id: string
   nombre: string
+  descripcion?: string
   precio: number
   precioMayorista: number
   costo: number
@@ -64,6 +65,9 @@ export interface Venta {
   productoNombre: string
   cantidad: number
   metodoPago: string
+  subtotal: number
+  costoUnitario: number
+  comisionUnitaria: number
   total: number
   valorPagado: number
   saldo: number
@@ -81,7 +85,15 @@ export interface ResumenVentas {
   cobrado: number
   pendiente: number
   conSaldo: number
+  costo: number
+  comision: number
+  /** Subtotal (sin envío) − costo − comisión, del rango filtrado. */
+  margen: number
 }
+
+/** Margen de una venta: precio de los productos (sin envío) − costo − comisión. */
+export const margenVenta = (v: Pick<Venta, 'subtotal' | 'cantidad' | 'costoUnitario' | 'comisionUnitaria'>) =>
+  (Number(v.subtotal) || 0) - ((Number(v.costoUnitario) || 0) + (Number(v.comisionUnitaria) || 0)) * (Number(v.cantidad) || 0)
 
 export type FiltroCobro = 'todas' | 'con_saldo' | 'pagado'
 
@@ -96,7 +108,7 @@ export function nuevoAbonoForm() {
 }
 
 export function nuevoProductoForm() {
-  return { nombre: '', precio: 0, precioMayorista: 0, costo: 0, comision: 0, stock: 0 }
+  return { nombre: '', descripcion: '', precio: 0, precioMayorista: 0, costo: 0, comision: 0, stock: 0 }
 }
 
 export function nuevaVentaForm() {
@@ -125,8 +137,13 @@ export function nuevaVentaForm() {
 export function useVentasProductos() {
   const inventario = ref<ProductoInventario[]>([])
   const ventas = ref<Venta[]>([])
-  const resumen = ref<ResumenVentas>({ ventas: 0, total: 0, cobrado: 0, pendiente: 0, conSaldo: 0 })
+  const resumen = ref<ResumenVentas>({ ventas: 0, total: 0, cobrado: 0, pendiente: 0, conSaldo: 0, costo: 0, comision: 0, margen: 0 })
   const filtroCobro = ref<FiltroCobro>('todas')
+  /** Rango del reporte (YYYY-MM-DD); vacío = sin límite. */
+  const desde = ref('')
+  const hasta = ref('')
+  /** Producto que se está editando en el formulario de inventario. */
+  const editandoId = ref<string | null>(null)
   const recordatorios = ref<any[]>([])
   const vendedores = ref<Vendedor[]>([])
   const clientesResultados = ref<ClienteLite[]>([])
@@ -152,10 +169,36 @@ export function useVentasProductos() {
   const cuotasSuman = computed(() => ventaForm.cuotas.reduce((a, c) => a + (Number(c.monto) || 0), 0))
 
   function queryFiltro() {
-    if (filtroCobro.value === 'con_saldo') return '&estadoPago=con_saldo'
-    if (filtroCobro.value === 'pagado') return '&estadoPago=pagado'
-    return ''
+    const q = new URLSearchParams()
+    if (filtroCobro.value === 'con_saldo') q.set('estadoPago', 'con_saldo')
+    if (filtroCobro.value === 'pagado') q.set('estadoPago', 'pagado')
+    if (desde.value) q.set('desde', desde.value)
+    if (hasta.value) q.set('hasta', hasta.value)
+    const s = q.toString()
+    return s ? `&${s}` : ''
   }
+
+  /** Baja un Excel del API y lo guarda con ese nombre. */
+  async function guardarArchivo(endpoint: string, nombre: string) {
+    const blob: Blob = await adminApi.downloadData(endpoint)
+    if (!blob.size) throw new Error('El servidor devolvió un archivo vacío')
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = nombre
+    document.body.appendChild(a)
+    a.click()
+    a.remove()
+    // Revocar enseguida puede cancelar la descarga en algunos navegadores.
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+  }
+
+  async function descargarVentas() {
+    if (!resumen.value.ventas) throw new Error('No hay ventas en ese rango para descargar')
+    await guardarArchivo(`v1/ventas-productos/export?x=1${queryFiltro()}`, `ventas_${desde.value || 'inicio'}_a_${hasta.value || 'hoy'}.xlsx`)
+  }
+
+  const descargarStock = () => guardarArchivo('v1/ventas-productos/inventario/export', `stock_${new Date().toISOString().slice(0, 10)}.xlsx`)
 
   /** Reload only the sales list — a payment does not change stock or sellers. */
   async function recargarVentas() {
@@ -173,7 +216,7 @@ export function useVentasProductos() {
     loading.value = true
     try {
       const [inv, vts, rec, us] = await Promise.all([
-        adminApi.getData('v1/ventas-productos/inventario'),
+        adminApi.getData('v1/ventas-productos/inventario?activos=false'),
         adminApi.getData(`v1/ventas-productos?limit=50${queryFiltro()}`),
         adminApi.getData('v1/ventas-productos/recordatorios?dias=30'),
         adminApi.getUsers().catch(() => ({ users: [] })),
@@ -217,10 +260,45 @@ export function useVentasProductos() {
     return cliente
   }
 
+  /** Crea, o guarda los cambios del producto que se está editando. */
   async function crearProducto() {
-    const res = await adminApi.postData('v1/ventas-productos/inventario', { ...productoForm })
-    if (res.item) inventario.value.push(res.item)
+    if (editandoId.value) {
+      const res = await adminApi.patchData(`v1/ventas-productos/inventario/${editandoId.value}`, { ...productoForm })
+      const i = inventario.value.findIndex((p) => p._id === editandoId.value)
+      if (res.item && i >= 0) inventario.value.splice(i, 1, res.item)
+    } else {
+      const res = await adminApi.postData('v1/ventas-productos/inventario', { ...productoForm })
+      if (res.item) inventario.value.push(res.item)
+    }
+    cancelarEdicion()
+  }
+
+  function editarProducto(p: ProductoInventario) {
+    editandoId.value = p._id
+    Object.assign(productoForm, {
+      nombre: p.nombre,
+      descripcion: p.descripcion || '',
+      precio: p.precio,
+      precioMayorista: p.precioMayorista,
+      costo: p.costo,
+      comision: p.comision,
+      stock: Math.max(p.stock, 0),
+    })
+  }
+
+  function cancelarEdicion() {
+    editandoId.value = null
     Object.assign(productoForm, nuevoProductoForm())
+  }
+
+  /** Reemplaza todo el stock con el Excel subido. Devuelve el resumen del API. */
+  async function reiniciarStock(archivo: File) {
+    const fd = new FormData()
+    fd.append('archivo', archivo)
+    const res = await adminApi.postData('v1/ventas-productos/inventario/reiniciar', fd)
+    cancelarEdicion()
+    inventario.value = (await adminApi.getData('v1/ventas-productos/inventario?activos=false')).items || []
+    return res as { creados: number; actualizados: number; eliminados: number }
   }
 
   async function toggleProducto(p: ProductoInventario) {
@@ -263,10 +341,11 @@ export function useVentasProductos() {
   // components as a single prop, its refs and computeds auto-unwrap in their
   // templates (nested refs on a plain prop object would not).
   return reactive({
-    inventario, ventas, resumen, filtroCobro, recordatorios, vendedores, clientesResultados,
+    inventario, ventas, resumen, filtroCobro, desde, hasta, editandoId, recordatorios, vendedores, clientesResultados,
     loading, buscandoCliente, productoForm, ventaForm, productoSel,
     precioAplicado, subtotal, envioAplica, total, saldoCredito, cuotasSuman,
     loadAll, recargarVentas, setFiltroCobro, buscarCliente, crearCliente, crearProducto,
     toggleProducto, crearVenta, registrarAbono, eliminarAbono,
+    descargarVentas, descargarStock, editarProducto, cancelarEdicion, reiniciarStock,
   })
 }
