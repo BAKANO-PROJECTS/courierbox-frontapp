@@ -91,6 +91,25 @@ export interface ResumenVentas {
   comision: number
   /** Subtotal (sin envío) − costo − comisión, del rango filtrado. */
   margen: number
+  /** Lo vendido en productos, sin envío. */
+  vendido?: number
+}
+
+/** Una fila del resumen por producto: lo vendido, lo que se va en costo y comisión, y lo que queda. */
+export interface MargenProducto {
+  producto: string
+  unidades: number
+  vendido: number
+  costo: number
+  comision: number
+  margen: number
+}
+
+/** Primer y último día de un mes 'YYYY-MM', como los pide el filtro desde/hasta. */
+export function rangoDeMes(mes: string) {
+  const [y = 0, m = 0] = mes.split('-').map(Number)
+  const ultimo = new Date(Date.UTC(y, m, 0)).getUTCDate()
+  return { desde: `${mes}-01`, hasta: `${mes}-${String(ultimo).padStart(2, '0')}` }
 }
 
 /** Margen de una venta: precio de los productos (sin envío) − costo − comisión. */
@@ -143,6 +162,7 @@ export function useVentasProductos() {
   const inventario = ref<ProductoInventario[]>([])
   const ventas = ref<Venta[]>([])
   const resumen = ref<ResumenVentas>({ ventas: 0, total: 0, cobrado: 0, pendiente: 0, conSaldo: 0, costo: 0, comision: 0, margen: 0 })
+  const porProducto = ref<MargenProducto[]>([])
   const filtroCobro = ref<FiltroCobro>('todas')
   /** Rango del reporte (YYYY-MM-DD); vacío = sin límite. */
   const desde = ref('')
@@ -213,6 +233,7 @@ export function useVentasProductos() {
     const vts = await adminApi.getData(`v1/ventas-productos?limit=200${queryFiltro()}`)
     ventas.value = vts.items || []
     resumen.value = vts.resumen || resumen.value
+    porProducto.value = vts.porProducto || []
   }
 
   async function setFiltroCobro(valor: FiltroCobro) {
@@ -232,6 +253,7 @@ export function useVentasProductos() {
       inventario.value = inv.items || []
       ventas.value = vts.items || []
       resumen.value = vts.resumen || resumen.value
+      porProducto.value = vts.porProducto || []
       recordatorios.value = rec.items || []
       vendedores.value = us.users || us || []
     } finally {
@@ -357,7 +379,7 @@ export function useVentasProductos() {
   // components as a single prop, its refs and computeds auto-unwrap in their
   // templates (nested refs on a plain prop object would not).
   return reactive({
-    inventario, ventas, resumen, filtroCobro, desde, hasta, busqueda, editandoId, recordatorios, vendedores, clientesResultados,
+    inventario, ventas, resumen, porProducto, filtroCobro, desde, hasta, busqueda, editandoId, recordatorios, vendedores, clientesResultados,
     loading, buscandoCliente, productoForm, ventaForm, productoDe,
     precioLinea, subtotal, envioAplica, total, saldoCredito, cuotasSuman,
     loadAll, recargarVentas, setFiltroCobro, buscarCliente, crearCliente, crearProducto,

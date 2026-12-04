@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref } from 'vue'
 import { useToastStore } from '@/stores/toast.store'
-import { useVentasProductos, type FiltroCobro, type Venta } from './useVentasProductos'
+import { useVentasProductos, rangoDeMes, type FiltroCobro, type Venta } from './useVentasProductos'
+import { MONTH_NAMES } from '@/components/admin/DateFilter/date-range'
 import InventarioPanel from './InventarioPanel.vue'
 import VentaForm from './VentaForm.vue'
 import PagosVentaModal from './PagosVentaModal.vue'
@@ -107,6 +108,39 @@ function buscar() {
   buscarTimer = window.setTimeout(cambiarRango, 350)
 }
 
+/** Los últimos 12 meses para el selector, del más reciente al más viejo. */
+const MESES = Array.from({ length: 12 }, (_, i) => {
+  const d = new Date()
+  d.setDate(1)
+  d.setMonth(d.getMonth() - i)
+  return { value: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`, label: `${MONTH_NAMES[d.getMonth()]} ${d.getFullYear()}` }
+})
+
+/** El mes sale de desde/hasta: si cubren un mes justo se ve ese mes, si no "Todo" o "Rango propio". */
+const mes = computed({
+  get() {
+    if (!vp.desde && !vp.hasta) return ''
+    const m = vp.desde.slice(0, 7)
+    const r = rangoDeMes(m)
+    return r.desde === vp.desde && r.hasta === vp.hasta ? m : 'otro'
+  },
+  set(valor: string) {
+    if (valor === 'otro') return
+    const r = valor ? rangoDeMes(valor) : { desde: '', hasta: '' }
+    vp.desde = r.desde
+    vp.hasta = r.hasta
+    cambiarRango()
+  },
+})
+
+const totalProductos = computed(() =>
+  vp.porProducto.reduce(
+    (a, p) => ({ unidades: a.unidades + p.unidades, vendido: a.vendido + p.vendido, costo: a.costo + p.costo, comision: a.comision + p.comision, margen: a.margen + p.margen }),
+    { unidades: 0, vendido: 0, costo: 0, comision: 0, margen: 0 },
+  ),
+)
+const pct = (margen: number, vendido: number) => (vendido ? `${Math.round((margen / vendido) * 1000) / 10}%` : '—')
+
 const ESTADOS: Record<string, string> = { pagado: 'Pagada', parcial: 'Abonada', pendiente: 'Pendiente' }
 
 /** Si debe: la próxima cuota sin pagar. Si no: el último abono. */
@@ -142,7 +176,21 @@ onMounted(async () => {
         <p class="page-subtitle">Inventario propio, ventas, crédito y recordatorios de cobro</p>
       </div>
 
+      <label class="mes">
+        <span>Mes</span>
+        <select v-model="mes" class="field-input">
+          <option value="">Todo</option>
+          <option v-for="m in MESES" :key="m.value" :value="m.value">{{ m.label }}</option>
+          <option v-if="mes === 'otro'" value="otro" disabled>Rango propio</option>
+        </select>
+      </label>
+
       <div class="header-stats">
+        <div class="stat">
+          <span>Vendido</span>
+          <strong>{{ money(vp.resumen.vendido ?? vp.resumen.total) }}</strong>
+          <em>{{ vp.resumen.ventas }} venta(s)</em>
+        </div>
         <div class="stat" :class="{ alerta: vp.resumen.pendiente > 0 }">
           <span>Pendiente de cobro</span>
           <strong>{{ money(vp.resumen.pendiente) }}</strong>
@@ -154,7 +202,7 @@ onMounted(async () => {
           <em>de {{ money(vp.resumen.total) }}</em>
         </div>
         <div class="stat">
-          <span>Margen</span>
+          <span>Margen empresa</span>
           <strong :class="{ negativo: vp.resumen.margen < 0 }">{{ money(vp.resumen.margen) }}</strong>
           <em>costo {{ money(vp.resumen.costo) }} · comisión {{ money(vp.resumen.comision) }}</em>
         </div>
@@ -197,6 +245,53 @@ onMounted(async () => {
               <strong class="money">{{ money(r.monto) }}</strong>
             </div>
           </article>
+        </div>
+      </section>
+
+      <section v-if="vp.porProducto.length" class="panel">
+        <div class="panel-head">
+          <div>
+            <h3>Margen por producto</h3>
+            <p>Del mes o rango elegido. Margen = vendido − costo − comisión (sin envío).</p>
+          </div>
+        </div>
+
+        <div class="table-scroll">
+          <table class="ventas-table resumen-table">
+            <thead>
+              <tr>
+                <th scope="col">Producto</th>
+                <th scope="col" class="num">Unidades</th>
+                <th scope="col" class="num">Vendido</th>
+                <th scope="col" class="num">Costo</th>
+                <th scope="col" class="num">Comisión</th>
+                <th scope="col" class="num">Margen</th>
+                <th scope="col" class="num">%</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="p in vp.porProducto" :key="p.producto">
+                <td><strong>{{ p.producto }}</strong></td>
+                <td class="num">{{ p.unidades }}</td>
+                <td class="num">{{ money(p.vendido) }}</td>
+                <td class="num">{{ money(p.costo) }}</td>
+                <td class="num">{{ money(p.comision) }}</td>
+                <td class="num" :class="{ negativo: p.margen < 0 }"><strong>{{ money(p.margen) }}</strong></td>
+                <td class="num">{{ pct(p.margen, p.vendido) }}</td>
+              </tr>
+            </tbody>
+            <tfoot>
+              <tr>
+                <th scope="row">Total</th>
+                <td class="num">{{ totalProductos.unidades }}</td>
+                <td class="num">{{ money(totalProductos.vendido) }}</td>
+                <td class="num">{{ money(totalProductos.costo) }}</td>
+                <td class="num">{{ money(totalProductos.comision) }}</td>
+                <td class="num" :class="{ negativo: totalProductos.margen < 0 }"><strong>{{ money(totalProductos.margen) }}</strong></td>
+                <td class="num">{{ pct(totalProductos.margen, totalProductos.vendido) }}</td>
+              </tr>
+            </tfoot>
+          </table>
         </div>
       </section>
 
@@ -359,6 +454,40 @@ onMounted(async () => {
   .fecha-pago { white-space: nowrap; }
 }
 
+.resumen-table {
+  min-width: 640px;
+
+  tbody tr { cursor: default; }
+  tfoot th, tfoot td {
+    padding: $space-3 $space-4;
+    border-top: 1px solid rgba($ink-500, 0.2);
+    text-align: left;
+    font-weight: 700;
+  }
+  tfoot .num { text-align: right; }
+}
+
+.mes {
+  display: grid;
+  gap: 4px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: $ink-400;
+
+  select {
+    min-height: 40px;
+    padding: 0 $space-3;
+    border-radius: 10px;
+    border: 1px solid rgba($ink-500, 0.2);
+    background: rgba($ink-1000, 0.45);
+    color: inherit;
+    font-size: max(1rem, 16px);
+    color-scheme: dark;
+  }
+}
+
 .page-shell { display: flex; flex-direction: column; gap: $space-5; }
 
 .page-header {
@@ -368,7 +497,7 @@ onMounted(async () => {
   gap: $space-5;
   flex-wrap: wrap;
 }
-.header-stats { display: flex; gap: $space-3; }
+.header-stats { display: flex; flex-wrap: wrap; gap: $space-3; }
 .stat {
   display: flex;
   flex-direction: column;
