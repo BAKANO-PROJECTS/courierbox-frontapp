@@ -76,6 +76,8 @@ export interface Venta {
   abonos: Abono[]
   cuotas: Cuota[]
   vendedorNombre: string
+  /** Ventas con varios items; las viejas no lo traen. */
+  items?: { productoNombre: string; cantidad: number; precioUnitario: number; subtotal: number }[]
 }
 
 /** Totals for the whole filtered set, not just the page of rows on screen. */
@@ -111,6 +113,12 @@ export function nuevoProductoForm() {
   return { nombre: '', descripcion: '', precio: 0, precioMayorista: 0, costo: 0, comision: 0, stock: 0 }
 }
 
+/** Un item del formulario de venta. */
+export function nuevaLinea() {
+  return { productoId: '', cantidad: 1, precioModo: 'automatico' as 'automatico' | 'manual', precioUnitario: 0 }
+}
+export type LineaForm = ReturnType<typeof nuevaLinea>
+
 export function nuevaVentaForm() {
   return {
     fecha: new Date().toISOString().slice(0, 10),
@@ -119,10 +127,7 @@ export function nuevaVentaForm() {
     clienteId: '',
     clienteNombre: '',
     clienteEmail: '',
-    productoId: '',
-    cantidad: 1,
-    precioModo: 'automatico' as 'automatico' | 'manual',
-    precioUnitario: 0,
+    items: [nuevaLinea()] as LineaForm[],
     metodoEntrega: 'retiro_oficina' as 'retiro_oficina' | 'envio',
     valorEnvio: 0,
     metodoPago: '',
@@ -155,14 +160,14 @@ export function useVentasProductos() {
   const productoForm = reactive(nuevoProductoForm())
   const ventaForm = reactive(nuevaVentaForm())
 
-  const productoSel = computed(() => inventario.value.find((p) => p._id === ventaForm.productoId) || null)
+  const productoDe = (id: string) => inventario.value.find((p) => p._id === id) || null
 
-  /** Applied unit price: from inventory when automatic, typed when manual. */
-  const precioAplicado = computed(() => {
-    if (ventaForm.precioModo === 'manual') return Number(ventaForm.precioUnitario) || 0
-    return Number(productoSel.value?.precio) || 0
-  })
-  const subtotal = computed(() => precioAplicado.value * (Number(ventaForm.cantidad) || 0))
+  /** Precio aplicado de un item: del inventario si es automático, el escrito si es manual. */
+  function precioLinea(l: LineaForm) {
+    if (l.precioModo === 'manual') return Number(l.precioUnitario) || 0
+    return Number(productoDe(l.productoId)?.precio) || 0
+  }
+  const subtotal = computed(() => ventaForm.items.reduce((a, l) => a + precioLinea(l) * (Number(l.cantidad) || 0), 0))
   const envioAplica = computed(() => ventaForm.metodoEntrega === 'envio')
   const total = computed(() => subtotal.value + (envioAplica.value ? Number(ventaForm.valorEnvio) || 0 : 0))
   const saldoCredito = computed(() =>
@@ -320,7 +325,7 @@ export function useVentasProductos() {
   async function crearVenta() {
     const payload = {
       ...ventaForm,
-      precioUnitario: precioAplicado.value,
+      items: ventaForm.items.map((l) => ({ ...l, precioUnitario: precioLinea(l) })),
       abono: ventaForm.esCredito ? Number(ventaForm.abono) || 0 : 0,
       cuotas: ventaForm.esCredito ? ventaForm.cuotas : [],
     }
@@ -353,8 +358,8 @@ export function useVentasProductos() {
   // templates (nested refs on a plain prop object would not).
   return reactive({
     inventario, ventas, resumen, filtroCobro, desde, hasta, busqueda, editandoId, recordatorios, vendedores, clientesResultados,
-    loading, buscandoCliente, productoForm, ventaForm, productoSel,
-    precioAplicado, subtotal, envioAplica, total, saldoCredito, cuotasSuman,
+    loading, buscandoCliente, productoForm, ventaForm, productoDe,
+    precioLinea, subtotal, envioAplica, total, saldoCredito, cuotasSuman,
     loadAll, recargarVentas, setFiltroCobro, buscarCliente, crearCliente, crearProducto,
     toggleProducto, crearVenta, registrarAbono, eliminarAbono,
     descargarVentas, descargarStock, editarProducto, cancelarEdicion, reiniciarStock, vaciarStock,
