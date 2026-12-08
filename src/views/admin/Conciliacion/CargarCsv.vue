@@ -19,7 +19,7 @@ function onChange(event: Event) {
       </div>
 
       <p class="csv-desc">
-        Sube el archivo CSV de transacciones de tu banco para cruzar automáticamente las referencias.
+        Sube el CSV de movimientos de tu banco: cada pago por verificar cuya referencia aparezca en el archivo queda verificado.
       </p>
 
       <div class="csv-upload-area">
@@ -34,9 +34,9 @@ function onChange(event: Event) {
 
       <div v-if="resultado" class="csv-resultado">
         <p><strong>{{ resultado.totalReferencias }}</strong> referencias bancarias encontradas</p>
-        <p><strong>{{ resultado.facturasVerificando }}</strong> facturas en verificación</p>
+        <p><strong>{{ resultado.facturasVerificando }}</strong> pagos por verificar revisados</p>
         <p class="match-success">
-          <strong>{{ resultado.conciliadas }}</strong> facturas conciliadas automáticamente
+          <strong>{{ resultado.conciliadas }}</strong> pagos conciliados automáticamente
         </p>
       </div>
     </div>

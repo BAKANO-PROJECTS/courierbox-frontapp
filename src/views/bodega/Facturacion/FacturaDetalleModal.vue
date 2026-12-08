@@ -5,6 +5,7 @@ import AppSkeleton from '@/components/ui/AppSkeleton.vue'
 import type { FacturaDetalle } from '@/services/facturacion.api'
 import { formatDate, formatDateTime } from '@/utils/format'
 import { money, SRI_UI } from './useFacturacion'
+import FacturaPagos from './FacturaPagos.vue'
 
 defineProps<{
   open: boolean
@@ -21,6 +22,7 @@ const ESTADO_PAGO: Record<string, { label: string; tono: string }> = {
   verificando: { label: 'Pago por verificar', tono: 'proceso' },
   pagada: { label: 'Pagada', tono: 'ok' },
   cancelada: { label: 'Anulada', tono: 'error' },
+  anulada: { label: 'Anulada', tono: 'error' },
 }
 </script>
 
@@ -89,15 +91,7 @@ const ESTADO_PAGO: Record<string, { label: string; tono: string }> = {
             </div>
           </section>
 
-          <section class="bloque">
-            <h4>Pago</h4>
-            <div class="datos">
-              <div><span>Estado</span><strong>{{ ESTADO_PAGO[factura.estado]?.label ?? factura.estado }}</strong></div>
-              <div><span>Referencia</span><strong>{{ factura.referenciaPago || '—' }}</strong></div>
-              <div><span>Pagada</span><strong>{{ factura.pagadaEn ? formatDateTime(factura.pagadaEn) : '—' }}</strong></div>
-              <div><span>Comprobante</span><strong><a v-if="factura.comprobanteUrl" :href="factura.comprobanteUrl" target="_blank" rel="noopener">Ver comprobante</a><template v-else>—</template></strong></div>
-            </div>
-          </section>
+          <FacturaPagos :factura="factura" />
         </div>
 
         <div class="fdm__foot">

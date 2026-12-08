@@ -89,6 +89,8 @@ useModalBehavior({
 
           <h3 :id="titleId">{{ title }}</h3>
           <p :id="descId">{{ message }}</p>
+          <!-- Campos extra (p. ej. el motivo de una anulación) entre el mensaje y los botones. -->
+          <slot />
 
           <div class="confirm-modal__actions">
             <button
