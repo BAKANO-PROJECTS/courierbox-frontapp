@@ -137,7 +137,7 @@ const emit = defineEmits<{
   flex-direction: column;
 
   .event-name { color: $brand-orange; font-size: 0.72rem; font-weight: 750; text-transform: uppercase; }
-  strong { overflow: hidden; color: #fff; font-size: 1rem; text-overflow: ellipsis; white-space: nowrap; }
+  strong { overflow: hidden; color: ui.$cream; font-size: 1rem; text-overflow: ellipsis; white-space: nowrap; }
   .created-at { color: ui.$cream-muted; font-size: 0.75rem; }
 }
 
@@ -195,7 +195,7 @@ const emit = defineEmits<{
   i { margin-top: 3px; }
   div { display: flex; min-width: 0; flex-direction: column; gap: 2px; }
   span { font-size: 0.7rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }
-  p { margin: 0; color: #ffd7d8; font-size: 0.82rem; line-height: 1.5; overflow-wrap: anywhere; }
+  p { margin: 0; color: ui.$danger; font-size: 0.82rem; line-height: 1.5; overflow-wrap: anywhere; }
 }
 
 .card-action {
@@ -217,7 +217,7 @@ const emit = defineEmits<{
   justify-content: center;
   gap: $space-2;
   padding: $space-3;
-  color: #fff;
+  color: #06060A;
   background: $brand-orange;
   border: 1px solid $brand-orange;
   border-radius: 11px;

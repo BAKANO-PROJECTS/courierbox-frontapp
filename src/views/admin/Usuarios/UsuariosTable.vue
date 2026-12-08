@@ -1,6 +1,7 @@
 <script setup lang="ts">
 /** The team roster with per-row edit and delete actions. */
 import AppButton from '@/components/ui/AppButton.vue'
+import AppSkeleton from '@/components/ui/AppSkeleton.vue'
 import type { AdminUser } from './useUsuarios'
 import { roleBadge, roleLabel } from './useUsuarios'
 
@@ -18,9 +19,8 @@ const emit = defineEmits<{ create: []; edit: [user: AdminUser]; remove: [user: A
       </AppButton>
     </div>
 
-    <div v-if="loading" class="state-box">
-      <span class="loader" />
-      <p>Cargando usuarios...</p>
+    <div v-if="loading" role="status" aria-busy="true" aria-label="Cargando usuarios">
+      <AppSkeleton variant="table-row" :count="6" />
     </div>
     <div v-else-if="!users.length" class="state-box">
       <i class="fa-solid fa-inbox fa-2x" aria-hidden="true" />
@@ -169,7 +169,7 @@ const emit = defineEmits<{ create: []; edit: [user: AdminUser]; remove: [user: A
   text-transform: uppercase;
   letter-spacing: 0.04em;
 
-  &.badge-info { background: rgba($signal-blue, 0.12); color: #6db6ff; border: 1px solid rgba($signal-blue, 0.2); }
+  &.badge-info { background: rgba($signal-blue, 0.12); color: $signal-blue; border: 1px solid rgba($signal-blue, 0.2); }
   &.badge-orange { background: rgba($brand-orange, 0.12); color: $brand-orange; border: 1px solid rgba($brand-orange, 0.2); }
   &.badge-neutral { background: rgba($ink-400, 0.12); color: $ink-300; border: 1px solid rgba($ink-400, 0.2); }
 }
@@ -192,23 +192,5 @@ const emit = defineEmits<{ create: []; edit: [user: AdminUser]; remove: [user: A
   display: flex;
   gap: $space-2;
   justify-content: flex-end;
-}
-
-.loader {
-  width: 20px;
-  height: 20px;
-  border: 3px solid rgba($ink-400, 0.2);
-  border-bottom-color: $brand-orange;
-  border-radius: 50%;
-  display: inline-block;
-  animation: spin 0.7s linear infinite;
-}
-
-@keyframes spin {
-  to { transform: rotate(360deg); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .loader { animation-duration: 2s; }
 }
 </style>

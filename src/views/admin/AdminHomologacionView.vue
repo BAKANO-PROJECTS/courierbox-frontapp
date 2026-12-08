@@ -52,17 +52,20 @@ onMounted(h.cargar)
     <section class="stats">
       <article class="stat" :class="{ 'is-alert': h.totalPendientes.value > 0 }">
         <span>Paquetes sin cliente</span>
-        <strong>{{ h.totalPendientes.value.toLocaleString('es-EC') }}</strong>
+        <AppSkeleton v-if="h.loading.value" variant="title" width="4rem" height="2rem" />
+        <strong v-else>{{ h.totalPendientes.value.toLocaleString('es-EC') }}</strong>
         <small>No se pueden facturar ni entregar</small>
       </article>
       <article class="stat">
         <span>Clientes registrados</span>
-        <strong>{{ h.totalClientes.value.toLocaleString('es-EC') }}</strong>
+        <AppSkeleton v-if="h.loading.value" variant="title" width="4rem" height="2rem" />
+        <strong v-else>{{ h.totalClientes.value.toLocaleString('es-EC') }}</strong>
         <small>Casilleros únicos</small>
       </article>
       <article class="stat">
         <span>Nombres por resolver</span>
-        <strong>{{ h.grupos.value.length }}</strong>
+        <AppSkeleton v-if="h.loading.value" variant="title" width="4rem" height="2rem" />
+        <strong v-else>{{ h.grupos.value.length }}</strong>
         <small>Mostrando los de mayor volumen</small>
       </article>
     </section>

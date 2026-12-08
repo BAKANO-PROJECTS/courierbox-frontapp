@@ -180,7 +180,7 @@ watch(
   input:checked + .checkbox-mark {
     background: $brand-orange;
     border-color: $brand-orange;
-    color: $ink-1000;
+    color: #06060A;
   }
 
   &:hover .checkbox-mark { border-color: $brand-orange; }

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 /** Omnichannel delivery ledger: what reached the client by email and WhatsApp. */
 import { onMounted } from 'vue'
+import AppSkeleton from '@/components/ui/AppSkeleton.vue'
 import NotificacionesFiltros from './Notificaciones/NotificacionesFiltros.vue'
 import NotificacionCard from './Notificaciones/NotificacionCard.vue'
 import { useNotificaciones } from './Notificaciones/useNotificaciones'
@@ -20,16 +21,16 @@ onMounted(n.cargar)
       </div>
       <div class="summary" aria-label="Resumen del listado actual">
         <div class="summary-item">
-          <span>Mostrados</span><strong>{{ n.resumen.value.total }}</strong>
+          <span>Mostrados</span><AppSkeleton v-if="n.cargando.value" variant="title" width="2.5rem" /><strong v-else>{{ n.resumen.value.total }}</strong>
         </div>
         <div class="summary-item summary-item--danger">
-          <span>Fallidos</span><strong>{{ n.resumen.value.fallidas }}</strong>
+          <span>Fallidos</span><AppSkeleton v-if="n.cargando.value" variant="title" width="2.5rem" /><strong v-else>{{ n.resumen.value.fallidas }}</strong>
         </div>
         <div class="summary-item summary-item--warning">
-          <span>Parciales</span><strong>{{ n.resumen.value.parciales }}</strong>
+          <span>Parciales</span><AppSkeleton v-if="n.cargando.value" variant="title" width="2.5rem" /><strong v-else>{{ n.resumen.value.parciales }}</strong>
         </div>
         <div class="summary-item summary-item--success">
-          <span>Enviados</span><strong>{{ n.resumen.value.enviadas }}</strong>
+          <span>Enviados</span><AppSkeleton v-if="n.cargando.value" variant="title" width="2.5rem" /><strong v-else>{{ n.resumen.value.enviadas }}</strong>
         </div>
       </div>
     </header>
@@ -47,12 +48,8 @@ onMounted(n.cargar)
       <button type="button" @click="n.cargar">Reintentar carga</button>
     </div>
 
-    <div v-else-if="n.cargando.value" class="notification-list" aria-busy="true" aria-label="Cargando notificaciones">
-      <div v-for="item in 4" :key="item" class="skeleton-card">
-        <span class="skeleton-line skeleton-line--short" />
-        <span class="skeleton-line" />
-        <span class="skeleton-line skeleton-line--medium" />
-      </div>
+    <div v-else-if="n.cargando.value" role="status" aria-busy="true" aria-label="Cargando notificaciones">
+      <AppSkeleton variant="card" height="160px" :count="4" gap="1rem" />
     </div>
 
     <div v-else-if="!n.notificaciones.value.length" class="empty-state">
@@ -116,7 +113,7 @@ onMounted(n.cargar)
     text-transform: uppercase;
   }
 
-  h2 { margin: 0; color: #fff; font-size: clamp(1.5rem, 3vw, 2.2rem); line-height: 1.1; }
+  h2 { margin: 0; color: ui.$cream; font-size: clamp(1.5rem, 3vw, 2.2rem); line-height: 1.1; }
   p { margin: $space-3 0 0; color: ui.$cream-muted; line-height: 1.6; }
 }
 
@@ -140,7 +137,7 @@ onMounted(n.cargar)
 
   &:last-child { border-right: 0; }
   span { color: ui.$cream-muted; font-size: 0.7rem; text-transform: uppercase; }
-  strong { color: #fff; font-size: 1.4rem; }
+  strong { color: ui.$cream; font-size: 1.4rem; }
   &--danger strong { color: ui.$danger; }
   &--warning strong { color: ui.$warning; }
   &--success strong { color: ui.$success; }
@@ -166,7 +163,7 @@ onMounted(n.cargar)
 }
 
 .feedback--error {
-  color: #ffd7d8;
+  color: ui.$danger;
   border-color: rgba(ui.$danger, 0.35);
 
   i { color: ui.$danger; }
@@ -175,7 +172,7 @@ onMounted(n.cargar)
     @include ui.interactive-button;
 
     padding: $space-2 $space-3;
-    color: #fff;
+    color: ui.$cream;
     background: transparent;
     border: 1px solid ui.$danger;
     border-radius: 9px;
@@ -200,38 +197,10 @@ onMounted(n.cargar)
     font-size: 1.2rem;
   }
 
-  strong { color: #fff; }
+  strong { color: ui.$cream; }
   p { margin: -$space-2 0 0; color: ui.$cream-muted; }
 }
 
-.skeleton-card {
-  display: flex;
-  min-height: 160px;
-  flex-direction: column;
-  gap: $space-4;
-  justify-content: center;
-  padding: $space-5;
-  background: ui.$black-soft;
-  border: 1px solid rgba(ui.$cream, 0.12);
-  border-radius: 18px;
-  pointer-events: none;
-}
-
-.skeleton-line {
-  display: block;
-  width: 90%;
-  height: 14px;
-  background: ui.$black-raised;
-  border-radius: 999px;
-  animation: pulse 1.2s ease-in-out infinite;
-
-  &--short { width: 25%; }
-  &--medium { width: 58%; }
-}
-
-@keyframes pulse {
-  50% { opacity: 0.45; }
-}
 
 @media (max-width: 820px) {
   .intro { align-items: stretch; flex-direction: column; }
@@ -243,9 +212,5 @@ onMounted(n.cargar)
   .summary { width: 100%; }
   .summary-item { min-width: 0; flex: 1; padding: $space-3; }
   .feedback { align-items: stretch; flex-direction: column; text-align: center; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .skeleton-line { animation: none; }
 }
 </style>

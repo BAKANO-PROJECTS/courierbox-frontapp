@@ -8,13 +8,14 @@
  * archivo muestra primero qué va a pasar; donde el nombre no cuadró solo, el
  * operador lo vincula a mano; nada se escribe hasta confirmar.
  */
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import AppConfirmModal from '@/components/ui/AppConfirmModal.vue'
 import type { FilaIngreso } from '@/services/ingreso_carga.api'
 import AppFileUpload from '@/components/ui/AppFileUpload.vue'
 import AppSkeleton from '@/components/ui/AppSkeleton.vue'
 import CajaManualModal from './IngresoCarga/CajaManualModal.vue'
+import IngresoCargaStats from './IngresoCarga/IngresoCargaStats.vue'
 import IngresoCargaTabla from './IngresoCarga/IngresoCargaTabla.vue'
 import VincularClienteModal from './IngresoCarga/VincularClienteModal.vue'
 import { useIngresoCarga } from './IngresoCarga/useIngresoCarga'
@@ -38,6 +39,13 @@ function imprimirEtiquetas() {
   if (!idsGuardados.value.length) return
   const url = router.resolve({ name: 'EtiquetasPrint', query: { ids: idsGuardados.value.join(',') } }).href
   window.open(url, '_blank', 'noopener')
+}
+
+// Before applying, starting over throws away the preview, manual boxes and hand-made links.
+const descartando = ref(false)
+function empezarDeNuevo() {
+  if (ic.aplicado.value) ic.reiniciar()
+  else descartando.value = true
 }
 
 function mensajeConfirmacion() {
@@ -70,7 +78,7 @@ function mensajeConfirmacion() {
           <i class="fa-solid fa-plus" aria-hidden="true" /> Ingresar caja una a una
         </button>
         <Transition name="fade-up">
-          <button v-if="ic.archivo.value || ic.cajasManuales.value.length || ic.aplicado.value" type="button" class="btn ghost" :disabled="ic.aplicando.value" @click="ic.reiniciar">
+          <button v-if="ic.archivo.value || ic.cajasManuales.value.length || ic.aplicado.value" type="button" class="btn ghost" :disabled="ic.aplicando.value" @click="empezarDeNuevo">
             <i class="fa-solid fa-rotate-left" aria-hidden="true" /> {{ ic.aplicado.value ? 'Nuevo ingreso' : 'Empezar de nuevo' }}
           </button>
         </Transition>
@@ -147,38 +155,7 @@ function mensajeConfirmacion() {
           </section>
         </Transition>
 
-        <section class="stats">
-          <article class="stat">
-            <span>Cajas en el archivo</span>
-            <strong>{{ ic.resumen.value.totalFilas }}</strong>
-            <small>{{ ic.resumen.value.paquetesNuevos }} nuevas · {{ ic.resumen.value.paquetesActualizados }} ya registradas</small>
-          </article>
-          <article class="stat ok">
-            <span>Clientes existentes</span>
-            <Transition name="num" mode="out-in"><strong :key="ic.resumen.value.clientesExistentes">{{ ic.resumen.value.clientesExistentes }}</strong></Transition>
-            <small>Reconocidos por nombre o alias</small>
-          </article>
-          <article class="stat nuevo" :class="{ 'is-zero': ic.resumen.value.clientesCreados === 0 }">
-            <span>{{ ic.aplicado.value ? 'Clientes creados' : 'Clientes a crear' }}</span>
-            <Transition name="num" mode="out-in"><strong :key="ic.resumen.value.clientesCreados" data-test="stat-crear">{{ ic.resumen.value.clientesCreados }}</strong></Transition>
-            <small>Con casillero asignado</small>
-          </article>
-          <article class="stat aviso" :class="{ 'is-zero': ic.resumen.value.aproximados === 0 }">
-            <span>Parecidos</span>
-            <Transition name="num" mode="out-in"><strong :key="ic.resumen.value.aproximados">{{ ic.resumen.value.aproximados }}</strong></Transition>
-            <small>Nombre casi igual a un cliente; revísalos</small>
-          </article>
-          <article class="stat ok" :class="{ 'is-zero': ic.resumen.value.vinculados === 0 }">
-            <span>Vinculados a mano</span>
-            <Transition name="num" mode="out-in"><strong :key="ic.resumen.value.vinculados" data-test="stat-vinculados">{{ ic.resumen.value.vinculados }}</strong></Transition>
-            <small>Decididos en esta pantalla</small>
-          </article>
-          <article class="stat" :class="{ 'is-zero': ic.resumen.value.sinCliente === 0 }">
-            <span>Sin cliente</span>
-            <Transition name="num" mode="out-in"><strong :key="ic.resumen.value.sinCliente">{{ ic.resumen.value.sinCliente }}</strong></Transition>
-            <small>Van a Homologación</small>
-          </article>
-        </section>
+        <IngresoCargaStats :resumen="ic.resumen.value" :aplicado="ic.aplicado.value" />
 
         <ul v-if="ic.resumen.value.errores.length" class="errores" data-test="errores">
           <li v-for="(e, i) in ic.resumen.value.errores" :key="i"><i class="fa-solid fa-circle-exclamation" aria-hidden="true" /> {{ e }}</li>
@@ -241,144 +218,19 @@ function mensajeConfirmacion() {
       @cancel="ic.confirmando.value = false"
       @confirm="ic.aplicar"
     />
+
+    <AppConfirmModal
+      :open="descartando"
+      title="¿Empezar de nuevo?"
+      message="Se descarta la vista previa, las cajas ingresadas a mano y los clientes que vinculaste en esta pantalla. Nada de esto se guardó todavía."
+      confirm-label="Sí, descartar"
+      variant="warning"
+      @cancel="descartando = false"
+      @confirm="() => { descartando = false; ic.reiniciar() }"
+    />
   </div>
 </template>
 
 <style scoped lang="scss">
-@use '@/styles/tokens/colors' as *;
-@use '@/styles/tokens/space' as *;
-@use '@/styles/tokens/motion' as *;
-@use './Homologacion/homologacion-ui' as ui;
-
-@include ui.buttons;
-
-.ingreso {
-  display: flex;
-  flex-direction: column;
-  gap: $space-5;
-}
-
-.resultado {
-  display: flex;
-  flex-direction: column;
-  gap: $space-5;
-}
-
-.head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: $space-4;
-  flex-wrap: wrap;
-
-  &__acciones { display: flex; gap: $space-3; flex-wrap: wrap; }
-
-  h1 { margin: 0 0 $space-1; font-size: 1.5rem; }
-  p { margin: 0; color: $ink-400; font-size: 0.9rem; max-width: 66ch; }
-}
-
-.panel {
-  padding: $space-5;
-  border-radius: $radius-lg;
-  border: 1px solid rgba($ink-500, 0.15);
-  background: $ink-900;
-}
-
-.banner.manual { border-color: rgba($brand-orange, 0.35); background: rgba($brand-orange, 0.06); > i { color: $brand-orange; } }
-
-.banner {
-  display: flex;
-  align-items: flex-start;
-  gap: $space-3;
-  padding: $space-4 $space-5;
-  border-radius: $radius-md;
-  border: 1px solid rgba($signal-green, 0.35);
-  background: rgba($signal-green, 0.08);
-  color: $ink-200;
-  font-size: 0.92rem;
-
-  > i { color: $signal-green; margin-top: 3px; }
-  strong { color: $fg-dark; }
-  a { color: $brand-orange; }
-  > div { display: flex; flex-direction: column; gap: $space-2; }
-  &__acciones { display: flex; align-items: center; gap: $space-3; flex-wrap: wrap; margin-top: $space-1; small { color: $ink-400; } }
-
-  &.con-pendientes {
-    border-color: rgba($signal-amber, 0.4);
-    background: rgba($signal-amber, 0.08);
-    > i { color: $signal-amber; }
-  }
-}
-
-.stats {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-  gap: $space-3;
-}
-
-.stat {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: $space-4;
-  border-radius: $radius-lg;
-  border: 1px solid rgba($ink-500, 0.15);
-  background: $ink-900;
-  transition: border-color $dur-base ease;
-
-  span { color: $ink-400; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; }
-  strong { font-size: 1.7rem; color: $fg-dark; font-variant-numeric: tabular-nums; display: block; }
-  small { color: $ink-500; font-size: 0.76rem; }
-
-  &.ok strong { color: $signal-green; }
-  &.nuevo strong { color: $brand-orange; }
-  &.aviso strong { color: $signal-amber; }
-  &.is-zero strong { color: $ink-400; }
-}
-
-.errores {
-  list-style: none;
-  margin: 0;
-  padding: $space-3 $space-4;
-  border-radius: $radius-md;
-  border: 1px solid rgba($signal-amber, 0.35);
-  background: rgba($signal-amber, 0.08);
-  color: $ink-200;
-  font-size: 0.85rem;
-  display: flex;
-  flex-direction: column;
-  gap: $space-1;
-
-  i { color: $signal-amber; margin-right: $space-2; }
-}
-
-.acciones {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: $space-4;
-  flex-wrap: wrap;
-  padding: $space-4 $space-5;
-  border-radius: $radius-lg;
-  border: 1px solid rgba($brand-orange, 0.3);
-  background: rgba($brand-orange, 0.06);
-
-  p { margin: 0; color: $ink-300; font-size: 0.9rem; }
-  strong { color: $fg-dark; }
-}
-
-// Las secciones suben al aparecer; los números se cruzan al cambiar.
-.fade-up-enter-active { transition: opacity $dur-base ease, transform $dur-base $ease-spring; }
-.fade-up-leave-active { transition: opacity $dur-fast ease, transform $dur-fast ease; }
-.fade-up-enter-from { opacity: 0; transform: translateY(10px); }
-.fade-up-leave-to { opacity: 0; transform: translateY(-6px); }
-
-.num-enter-active { transition: opacity $dur-base ease, transform $dur-base $ease-spring; }
-.num-leave-active { transition: opacity $dur-fast ease, transform $dur-fast ease; }
-.num-enter-from { opacity: 0; transform: translateY(8px); }
-.num-leave-to { opacity: 0; transform: translateY(-8px); }
-
-@media (prefers-reduced-motion: reduce) {
-  .fade-up-enter-active, .fade-up-leave-active, .num-enter-active, .num-leave-active, .stat { transition: none; }
-}
+@use './IngresoCarga/ingreso-carga-view';
 </style>

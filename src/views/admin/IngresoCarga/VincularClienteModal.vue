@@ -10,7 +10,7 @@ import AppSkeleton from '@/components/ui/AppSkeleton.vue'
 import type { ClienteMaster } from '@/services/homologacion.api'
 import type { FilaIngreso } from '@/services/ingreso_carga.api'
 import { pct, useBusquedaClientes } from '../Homologacion/useHomologacion'
-import { sugerenciaToCliente } from './useIngresoCarga'
+import { sugerenciaToCliente } from './ingresoCargaHelpers'
 
 const props = defineProps<{ fila: FilaIngreso | null }>()
 

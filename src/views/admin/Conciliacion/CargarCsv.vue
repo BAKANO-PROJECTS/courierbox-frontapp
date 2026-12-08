@@ -93,7 +93,7 @@ function onChange(event: Event) {
   background: $brand-orange;
   border: none;
   border-radius: 10px;
-  color: #fff;
+  color: #06060A;
   font-family: inherit;
   font-weight: 600;
   font-size: 1rem;
@@ -110,7 +110,7 @@ function onChange(event: Event) {
 
   p { margin-bottom: 0.35rem; color: $muted-dark; font-size: 0.95rem; }
 
-  .match-success { color: #22c55e; font-size: 1.1rem; margin-top: 0.5rem; }
+  .match-success { color: $signal-green; font-size: 1.1rem; margin-top: 0.5rem; }
 }
 
 .loader {

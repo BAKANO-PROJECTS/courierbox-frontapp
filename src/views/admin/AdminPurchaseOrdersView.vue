@@ -91,7 +91,7 @@ onMounted(load)
 .history-head h1 { margin: 0 0 $space-2; }
 .history-head p { margin: 0; color: $muted-dark; }
 .eyebrow { color: $brand-orange; font-size: .72rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
-.new-action { display: inline-flex; align-items: center; gap: $space-2; padding: $space-3 $space-4; border-radius: 12px; background: $brand-orange; color: $ink-1000; text-decoration: none; font-weight: 800; }
+.new-action { display: inline-flex; align-items: center; gap: $space-2; padding: $space-3 $space-4; border-radius: 12px; background: $brand-orange; color: #06060A; text-decoration: none; font-weight: 800; }
 .notice { display: flex; align-items: center; gap: $space-3; padding: $space-4; border-radius: 14px; border: 1px solid rgba($signal-blue, .35); background: rgba($signal-blue, .1); color: $fg-dark; }
 .notice i { color: $signal-blue; }
 .filters { display: flex; flex-wrap: wrap; gap: $space-3; }

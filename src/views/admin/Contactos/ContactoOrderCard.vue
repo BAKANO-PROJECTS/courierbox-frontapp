@@ -103,10 +103,10 @@ const truncate = (value = '', max = 60) => (value.length > max ? `${value.slice(
   color: $ink-300;
 
   &.status-pendiente,
-  &.status-en_envio { background: rgba(#64b5f6, 0.12); color: #64b5f6; }
+  &.status-en_envio { background: rgba($signal-blue, 0.12); color: $signal-blue; }
   &.status-en_proceso { background: rgba($brand-orange, 0.12); color: $brand-orange; }
   &.status-comprado,
-  &.status-entregado { background: rgba(#81c784, 0.12); color: #81c784; }
+  &.status-entregado { background: rgba($signal-green, 0.12); color: $signal-green; }
 }
 
 .order-amount {

@@ -123,7 +123,7 @@ onMounted(c.load)
   border-radius: 10px;
   padding: $space-2 $space-4;
   background: $brand-orange;
-  color: $ink-1000;
+  color: #06060A;
   font-family: inherit;
   font-weight: 700;
   cursor: pointer;

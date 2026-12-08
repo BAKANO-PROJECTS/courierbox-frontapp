@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import AppSkeleton from '@/components/ui/AppSkeleton.vue'
 import { fetchTracking, type TrackingResult } from '@/services/tracking'
 
 const trackingCode = ref('')
@@ -42,7 +43,12 @@ async function handleSearchTracking() {
       </form>
       <p v-if="trackingError" class="form-error" style="margin-top:1rem"><i class="fa-solid fa-circle-exclamation" /> {{ trackingError }}</p>
 
-      <div v-if="trackingData" class="tracking-result">
+      <div v-if="loadingTracking" class="tracking-result" role="status" aria-busy="true" aria-label="Buscando tracking">
+        <AppSkeleton variant="card" height="64px" :count="4" gap="0.75rem" />
+        <AppSkeleton variant="text" :count="4" />
+      </div>
+
+      <div v-else-if="trackingData" class="tracking-result">
         <div class="tracking-stats">
           <div class="ts-item">
             <span class="ts-label">Estado</span>
@@ -133,13 +139,13 @@ async function handleSearchTracking() {
 
 .form-error {
   display: flex; align-items: center; gap: $space-2;
-  background: rgba($signal-red, 0.08); color: #ff8a8f;
+  background: rgba($signal-red, 0.08); color: $signal-red;
   padding: $space-3 $space-4; border-radius: 10px; font-size: 0.85rem; border: 1px solid rgba($signal-red, 0.15); margin: 0;
 }
 
 .btn-primary {
   display: flex; justify-content: center; align-items: center; gap: $space-2;
-  background: $brand-orange; color: #fff; border: none;
+  background: $brand-orange; color: #06060A; border: none;
   padding: 0.85rem 1.5rem; border-radius: 10px; font-weight: 600; font-size: 0.9rem; cursor: pointer; transition: all 0.25s; min-height: 46px;
   &:hover:not(:disabled) { background: color.adjust($brand-orange, $lightness: 5%); transform: translateY(-1px); box-shadow: 0 4px 12px rgba($brand-orange, 0.3); }
   &:disabled { opacity: 0.5; cursor: not-allowed; }
@@ -186,6 +192,6 @@ async function handleSearchTracking() {
   }
 }
 
-.loader { width: 20px; height: 20px; border: 3px solid rgba(#fff, 0.3); border-bottom-color: #fff; border-radius: 50%; display: inline-block; animation: spin 0.7s linear infinite; }
+.loader { width: 20px; height: 20px; border: 3px solid rgba(#06060A, 0.3); border-bottom-color: #06060A; border-radius: 50%; display: inline-block; animation: spin 0.7s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 </style>

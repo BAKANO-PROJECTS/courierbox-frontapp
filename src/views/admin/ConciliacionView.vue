@@ -1,12 +1,27 @@
 <script setup lang="ts">
 /** Bank reconciliation: verify client payments and cross them against a CSV. */
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
+import AppConfirmModal from '@/components/ui/AppConfirmModal.vue'
+import AppSkeleton from '@/components/ui/AppSkeleton.vue'
 import PagosVerificar from './Conciliacion/PagosVerificar.vue'
 import CargarCsv from './Conciliacion/CargarCsv.vue'
 import { useConciliacion } from './Conciliacion/useConciliacion'
 
 const c = useConciliacion()
 const activeTab = ref<'verificando' | 'csv'>('verificando')
+
+// Confirming a payment marks the invoice as paid; it is not undone from here.
+const porConfirmar = ref<string | null>(null)
+const confirmando = ref(false)
+const facturaPorConfirmar = computed(() => c.facturas.value.find((f) => f._id === porConfirmar.value))
+
+async function confirmarPago() {
+  if (!porConfirmar.value) return
+  confirmando.value = true
+  await c.confirmarPago(porConfirmar.value)
+  confirmando.value = false
+  porConfirmar.value = null
+}
 
 onMounted(c.load)
 </script>
@@ -23,15 +38,18 @@ onMounted(c.load)
     <div class="container content">
       <div class="resumen-grid">
         <div class="stat-card">
-          <span class="stat-value">{{ c.resumen.value.pendientes }}</span>
+          <AppSkeleton v-if="c.loading.value" variant="title" width="3rem" height="2.2rem" />
+          <span v-else class="stat-value">{{ c.resumen.value.pendientes }}</span>
           <span class="stat-label">Pendientes</span>
         </div>
         <div class="stat-card accent">
-          <span class="stat-value">{{ c.resumen.value.verificando }}</span>
+          <AppSkeleton v-if="c.loading.value" variant="title" width="3rem" height="2.2rem" />
+          <span v-else class="stat-value">{{ c.resumen.value.verificando }}</span>
           <span class="stat-label">En Verificación</span>
         </div>
         <div class="stat-card success">
-          <span class="stat-value">{{ c.resumen.value.pagadas }}</span>
+          <AppSkeleton v-if="c.loading.value" variant="title" width="3rem" height="2.2rem" />
+          <span v-else class="stat-value">{{ c.resumen.value.pagadas }}</span>
           <span class="stat-label">Pagadas</span>
         </div>
       </div>
@@ -49,7 +67,7 @@ onMounted(c.load)
         v-if="activeTab === 'verificando'"
         :facturas="c.facturas.value"
         :loading="c.loading.value"
-        @confirmar="c.confirmarPago"
+        @confirmar="porConfirmar = $event"
       />
 
       <CargarCsv
@@ -59,6 +77,18 @@ onMounted(c.load)
         :uploading="c.uploadingCsv.value"
         @change="c.setCsv"
         @submit="c.subirCsv"
+      />
+
+      <AppConfirmModal
+        :open="!!porConfirmar"
+        variant="warning"
+        title="Confirmar pago"
+        :message="`¿Confirmas que el pago de la factura ${facturaPorConfirmar?.numeroFactura ?? ''} llegó a la cuenta? La factura quedará marcada como pagada.`"
+        confirm-label="Sí, confirmar pago"
+        loading-label="Confirmando…"
+        :confirm-loading="confirmando"
+        @cancel="porConfirmar = null"
+        @confirm="confirmarPago"
       />
     </div>
   </div>
@@ -109,8 +139,8 @@ onMounted(c.load)
   }
 
   &.success {
-    border-color: rgba(#22c55e, 0.3);
-    .stat-value { color: #22c55e; }
+    border-color: rgba($signal-green, 0.3);
+    .stat-value { color: $signal-green; }
   }
 }
 

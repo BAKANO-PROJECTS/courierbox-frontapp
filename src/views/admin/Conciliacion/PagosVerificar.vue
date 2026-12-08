@@ -72,7 +72,7 @@ const emit = defineEmits<{ confirmar: [facturaId: string] }>()
   align-items: center;
   text-align: center;
 
-  i { color: #22c55e; }
+  i { color: $signal-green; }
 }
 
 .factura-card {
@@ -109,7 +109,7 @@ const emit = defineEmits<{ confirmar: [facturaId: string] }>()
 }
 
 .comprobante-link {
-  color: #60a5fa;
+  color: $signal-blue;
   text-decoration: none;
 
   &:hover { text-decoration: underline; }
@@ -123,10 +123,10 @@ const emit = defineEmits<{ confirmar: [facturaId: string] }>()
 
 .btn-approve {
   padding: 0.6rem 1.5rem;
-  background: #22c55e;
+  background: $signal-green;
   border: none;
   border-radius: 8px;
-  color: #fff;
+  color: #06060A;
   font-family: inherit;
   font-weight: 600;
   font-size: 0.9rem;

@@ -7,7 +7,7 @@
 import { computed, reactive, ref, watch } from 'vue'
 import AppOverlay from '@/components/ui/AppOverlay.vue'
 import type { CajaManual } from '@/services/ingreso_carga.api'
-import { cajaManualVacia, validarCajaManual } from './useIngresoCarga'
+import { cajaManualVacia, validarCajaManual } from './ingresoCargaHelpers'
 
 const props = defineProps<{ open: boolean; cajas: CajaManual[] }>()
 const emit = defineEmits<{ close: []; agregar: [caja: CajaManual]; quitar: [indice: number]; ver: [] }>()
