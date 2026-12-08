@@ -25,3 +25,15 @@ export function errorMsg(error: unknown, fallback: string) {
   const e = error as { data?: { error?: string }; message?: string }
   return e?.data?.error || e?.message || fallback
 }
+
+/**
+ * Teléfono del cliente para wa.me: sólo dígitos y con código de país. Un
+ * celular ecuatoriano guardado como 09XXXXXXXX pasa a 5939XXXXXXXX; lo que ya
+ * trae código (593…, 1…) se deja igual. Vacío si no hay número.
+ */
+export function telefonoWhatsapp(raw: unknown) {
+  const d = String(raw ?? '').replace(/\D+/g, '')
+  if (/^0\d{9}$/.test(d)) return `593${d.slice(1)}`
+  if (/^9\d{8}$/.test(d)) return `593${d}`
+  return d.length >= 8 ? d : ''
+}
