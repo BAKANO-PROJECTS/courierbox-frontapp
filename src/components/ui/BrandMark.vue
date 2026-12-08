@@ -43,6 +43,7 @@ const px = (v: number | string) => (typeof v === 'number' ? `${v}px` : v)
 
 <style lang="scss" scoped>
 @use '@/styles/tokens/colors' as *;
+@use '@/components/ui/tones' as *;
 
 .brand {
   display: inline-flex;
@@ -98,7 +99,7 @@ const px = (v: number | string) => (typeof v === 'number' ? `${v}px` : v)
 }
 
 .brand--invert {
-  .brand__word { color: $ink-1000; }
-  .brand__sub { color: rgba($ink-1000, 0.68); }
+  .brand__word { color: $on-orange; }
+  .brand__sub { color: rgba($on-orange, 0.68); }
 }
 </style>

@@ -39,6 +39,7 @@ const props = withDefaults(defineProps<Props>(), {
 
 <style scoped lang="scss">
 @use "@/styles/tokens/colors" as *;
+@use '@/components/ui/tones' as *;
 @use "@/styles/tokens/space" as *;
 @use "@/styles/tokens/motion" as *;
 @use "@/styles/mixins/responsive" as *;
@@ -89,7 +90,7 @@ const props = withDefaults(defineProps<Props>(), {
 
   &--primary {
     background: $brand-orange;
-    color: $ink-1000;
+    color: $on-orange;
     &:hover:not(:disabled) { background: $brand-orange-soft; }
   }
 

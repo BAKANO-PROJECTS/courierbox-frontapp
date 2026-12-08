@@ -78,6 +78,7 @@ defineEmits<{ retry: [] }>()
 
 <style scoped lang="scss">
 @use '@/styles/tokens/colors' as *;
+@use '@/components/ui/tones' as *;
 @use '@/styles/tokens/space' as *;
 @use '@/styles/tokens/motion' as *;
 
@@ -125,7 +126,7 @@ defineEmits<{ retry: [] }>()
     background: rgba($signal-red, 0.06);
 
     > i {
-      color: #ff8a8f;
+      color: $danger-text;
     }
   }
 }

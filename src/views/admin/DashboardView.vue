@@ -92,6 +92,7 @@ function navigate(target: string) {
       :user-email="authStore.currentUser?.email || ''"
       :user-initial="userInitial"
       @toggle="sidebarExpanded = !sidebarExpanded"
+      @close="sidebarMobileOpen = false"
       @navigate="navigate"
       @logout="showLogoutConfirm = true"
     />

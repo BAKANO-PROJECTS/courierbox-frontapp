@@ -54,6 +54,7 @@ const shift = (by: number) => {
 
 <style lang="scss" scoped>
 @use '@/styles/tokens/colors' as *;
+@use '@/components/ui/tones' as *;
 
 .calendar-container {
   display: flex;
@@ -134,7 +135,7 @@ const shift = (by: number) => {
 
     &.selected {
       background: $brand-orange;
-      color: #fff;
+      color: $on-orange;
       font-weight: bold;
       border-radius: 50%;
       box-shadow: 0 4px 10px rgba($brand-orange, 0.4);

@@ -153,6 +153,7 @@ onUnmounted(() => {
 
 <style scoped lang="scss">
 @use '@/styles/tokens/colors' as *;
+@use '@/components/ui/tones' as *;
 @use '@/styles/tokens/space' as *;
 @use '@/styles/tokens/motion' as *;
 
@@ -222,7 +223,7 @@ onUnmounted(() => {
     background: $ink-900;
     border: 1px solid rgba($ink-500, 0.2);
     border-radius: 16px;
-    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.4);
+    box-shadow: 0 18px 42px $shadow-pop;
 
     &.align-right { left: auto; right: 0; }
 
@@ -248,7 +249,7 @@ onUnmounted(() => {
   &__error {
     margin: 0;
     font-size: 0.8rem;
-    color: #ff8a8f;
+    color: $danger-text;
   }
 }
 
