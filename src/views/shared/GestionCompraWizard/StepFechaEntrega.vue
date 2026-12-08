@@ -63,7 +63,6 @@ defineExpose({
   color: $fg-dark; padding: $space-3 $space-4; font-size: 1rem;
   outline: none; max-width: 260px;
   &:focus { border-color: $brand-orange; }
-  color-scheme: dark;
 }
 .date-preview {
   display: flex; align-items: center; gap: $space-2;

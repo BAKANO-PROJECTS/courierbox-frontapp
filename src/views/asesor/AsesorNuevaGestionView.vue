@@ -171,7 +171,7 @@ onMounted(g.load)
   border-radius: 14px;
   padding: $space-3 $space-5;
   background: $brand-orange;
-  color: $ink-1000;
+  color: #06060A;
   font-family: inherit;
   font-weight: 700;
   cursor: pointer;

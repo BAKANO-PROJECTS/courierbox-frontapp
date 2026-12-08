@@ -112,7 +112,7 @@ onMounted(load)
   &:active { transform: scale(0.99); }
   &.estado-entregado { border-left-color: $signal-green; opacity: 0.85; }
   &.estado-en_ruta { border-left-color: $brand-orange; }
-  &.estado-asignado { border-left-color: #7fa3ff; }
+  &.estado-asignado { border-left-color: $signal-blue; }
 }
 .card-head { display: flex; align-items: center; justify-content: space-between; gap: $space-2; margin-bottom: $space-2; }
 .card-head strong { color: $fg-dark; font-size: 1rem; }
@@ -122,7 +122,7 @@ onMounted(load)
 .badge { padding: 3px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; background: $ink-700; color: $ink-300; }
 .badge.estado-entregado { background: rgba(43,187,146,0.15); color: $signal-green; }
 .badge.estado-en_ruta { background: rgba(240,138,31,0.16); color: $brand-orange; }
-.badge.estado-asignado { background: rgba(84,132,255,0.16); color: #7fa3ff; }
+.badge.estado-asignado { background: rgba(84,132,255,0.16); color: $signal-blue; }
 .empty { text-align: center; color: $ink-400; padding: $space-6 0; display: flex; flex-direction: column; gap: $space-2; align-items: center; }
 .empty i { font-size: 1.6rem; color: $ink-500; }
 .skeletons { display: flex; flex-direction: column; gap: $space-3; }

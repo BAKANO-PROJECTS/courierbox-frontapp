@@ -53,7 +53,7 @@ onMounted(() => {
 .brand { display: flex; align-items: center; gap: $space-3; }
 .brand-mark {
   width: 40px; height: 40px; border-radius: 12px;
-  background: $brand-orange; color: $ink-1000;
+  background: $brand-orange; color: #06060A;
   display: flex; align-items: center; justify-content: center; font-size: 1.1rem;
 }
 .brand-copy { display: flex; flex-direction: column; line-height: 1.1; }

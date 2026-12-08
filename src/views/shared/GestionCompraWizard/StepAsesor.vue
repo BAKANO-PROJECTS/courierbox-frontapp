@@ -83,14 +83,14 @@ defineExpose({ isValid: () => !!store.formData.asesorId })
 }
 .asesor-avatar {
   width: 44px; height: 44px; border-radius: 50%;
-  background: $brand-orange; color: #fff; font-weight: 700; font-size: 1.1rem;
+  background: $brand-orange; color: #06060A; font-weight: 700; font-size: 1.1rem;
   display: flex; align-items: center; justify-content: center;
 }
 .asesor-name { font-weight: 600; font-size: 0.9rem; text-align: center; }
 .asesor-email { font-size: 0.75rem; color: $ink-300; text-align: center; word-break: break-all; }
 .check-badge {
   position: absolute; top: 8px; right: 8px;
-  background: $brand-orange; color: #fff;
+  background: $brand-orange; color: #06060A;
   width: 20px; height: 20px; border-radius: 50%;
   font-size: 0.75rem; display: flex; align-items: center; justify-content: center;
 }

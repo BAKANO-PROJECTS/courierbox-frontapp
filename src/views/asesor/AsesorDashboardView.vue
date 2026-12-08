@@ -2,6 +2,7 @@
 /** The asesor's home: month KPIs, shortcuts and their latest sales. */
 import { onMounted } from 'vue'
 import { useRouter } from 'vue-router'
+import AppSkeleton from '@/components/ui/AppSkeleton.vue'
 import AsesorRecientes from './Dashboard/AsesorRecientes.vue'
 import { QUICK_ACTIONS, formatMoney, useAsesorDashboard } from './Dashboard/useAsesorDashboard'
 
@@ -26,28 +27,32 @@ onMounted(d.load)
       <div class="stat-card">
         <div class="stat-icon"><i class="fa-solid fa-bag-shopping" /></div>
         <div class="stat-info">
-          <span class="stat-value">{{ d.stats.value.totalGestiones }}</span>
+          <AppSkeleton v-if="d.loading.value" variant="title" width="72px" />
+          <span v-else class="stat-value">{{ d.stats.value.totalGestiones }}</span>
           <span class="stat-label">Gestiones del mes</span>
         </div>
       </div>
       <div class="stat-card">
         <div class="stat-icon"><i class="fa-solid fa-clock" /></div>
         <div class="stat-info">
-          <span class="stat-value">{{ d.stats.value.pendingPayment }}</span>
+          <AppSkeleton v-if="d.loading.value" variant="title" width="72px" />
+          <span v-else class="stat-value">{{ d.stats.value.pendingPayment }}</span>
           <span class="stat-label">Pendientes de pago</span>
         </div>
       </div>
       <div class="stat-card">
         <div class="stat-icon"><i class="fa-solid fa-dollar-sign" /></div>
         <div class="stat-info">
-          <span class="stat-value">{{ formatMoney(d.stats.value.totalSold) }}</span>
+          <AppSkeleton v-if="d.loading.value" variant="title" width="72px" />
+          <span v-else class="stat-value">{{ formatMoney(d.stats.value.totalSold) }}</span>
           <span class="stat-label">Vendido confirmado</span>
         </div>
       </div>
       <button class="stat-card stat-card--highlight" @click="router.push('/asesor/gestiones-compra')">
         <div class="stat-icon stat-icon--orange"><i class="fa-solid fa-cart-plus" /></div>
         <div class="stat-info">
-          <span class="stat-value">{{ formatMoney(d.stats.value.sumaComision) }}</span>
+          <AppSkeleton v-if="d.loading.value" variant="title" width="72px" />
+          <span v-else class="stat-value">{{ formatMoney(d.stats.value.sumaComision) }}</span>
           <span class="stat-label">Comisión del mes</span>
           <span class="stat-sub">Ganada sobre pagos confirmados</span>
         </div>

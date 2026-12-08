@@ -140,7 +140,7 @@ const clienteDe = (g: GestionCompra) =>
   &.badge-amber { background: rgba($signal-amber, 0.12); color: $signal-amber; }
   &.badge-blue { background: rgba($signal-blue, 0.12); color: $signal-blue; }
   &.badge-green { background: rgba($signal-green, 0.12); color: $signal-green; }
-  &.badge-red { background: rgba($signal-red, 0.12); color: #ff8a8f; }
+  &.badge-red { background: rgba($signal-red, 0.12); color: $signal-red; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -36,7 +36,7 @@
     text-decoration: none;
 
     &:hover { text-decoration: underline; }
-    &.danger { color: #ff8a8f; }
+    &.danger { color: $signal-red; }
   }
 }
 
@@ -58,7 +58,7 @@
 
     &:disabled { opacity: 0.5; cursor: not-allowed; }
 
-    &.primary { background: $brand-orange; color: $ink-1000; }
+    &.primary { background: $brand-orange; color: #06060A; }
 
     &.ghost {
       background: rgba($ink-700, 0.8);
@@ -69,7 +69,7 @@
     &.wa {
       background: rgba(37, 211, 102, 0.14);
       border-color: rgba(37, 211, 102, 0.4);
-      color: #4ce08a;
+      color: $signal-green;
 
       &:hover { background: rgba(37, 211, 102, 0.22); }
     }

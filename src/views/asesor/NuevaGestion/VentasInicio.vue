@@ -101,7 +101,7 @@ const clienteDe = (g: GestionCompra) =>
   border-radius: 14px;
   padding: $space-4 $space-6;
   background: $brand-orange;
-  color: $ink-1000;
+  color: #06060A;
   font-family: inherit;
   font-weight: 700;
   font-size: 1rem;
