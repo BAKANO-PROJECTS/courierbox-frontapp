@@ -6,13 +6,15 @@ import type { FacturaDetalle } from '@/services/facturacion.api'
 import { formatDate, formatDateTime } from '@/utils/format'
 import { money, SRI_UI } from './useFacturacion'
 import FacturaPagos from './FacturaPagos.vue'
+import FacturaCompartir from './FacturaCompartir.vue'
+import FacturaContificoPendiente from './FacturaContificoPendiente.vue'
+import { estaVencida, vencimientoDe } from './facturaLibre.calculo'
 
 defineProps<{
   open: boolean
   factura: FacturaDetalle | null
   cargando: boolean
   sincronizando: boolean
-  whatsappUrl: string
 }>()
 
 const emit = defineEmits<{ close: []; sri: [] }>()
@@ -33,17 +35,19 @@ const ESTADO_PAGO: Record<string, { label: string; tono: string }> = {
       <template v-else>
         <div class="fdm__head" :class="`tono-${SRI_UI[factura.estadoSri]?.tono ?? 'neutro'}`">
           <div>
-            <span class="eyebrow">Factura electrónica · {{ formatDate(factura.createdAt) }}</span>
+            <span class="eyebrow">Factura electrónica · {{ formatDate(factura.createdAt) }} · vence {{ formatDate(vencimientoDe(factura)) }}</span>
             <h3>{{ factura.numeroFactura }}</h3>
             <div class="pills">
               <span class="sri-pill" :class="`sri-pill--${SRI_UI[factura.estadoSri]?.tono ?? 'neutro'}`">{{ SRI_UI[factura.estadoSri]?.label ?? factura.estadoSri }}</span>
               <span class="sri-pill" :class="`sri-pill--${ESTADO_PAGO[factura.estado]?.tono ?? 'neutro'}`">{{ ESTADO_PAGO[factura.estado]?.label ?? factura.estado }}</span>
+              <span v-if="estaVencida(factura)" class="sri-pill sri-pill--error" data-test="detalle-vencida"><i class="fa-solid fa-clock" aria-hidden="true" /> Vencida</span>
             </div>
           </div>
           <button type="button" class="close" aria-label="Cerrar" @click="emit('close')"><i class="fa-solid fa-xmark" aria-hidden="true" /></button>
         </div>
 
         <div class="fdm__body">
+          <FacturaContificoPendiente v-if="factura.contificoPendiente" :factura="factura" />
           <section class="bloque">
             <h4>A nombre de</h4>
             <div class="datos">
@@ -54,7 +58,22 @@ const ESTADO_PAGO: Record<string, { label: string; tono: string }> = {
             </div>
           </section>
 
-          <section class="bloque">
+          <section v-if="factura.lineas?.length" class="bloque" data-test="detalle-lineas">
+            <h4>Servicios e ítems</h4>
+            <table class="cajas">
+              <thead><tr><th>Descripción</th><th class="num">Cant.</th><th class="num">Precio</th><th class="num">Total</th></tr></thead>
+              <tbody>
+                <tr v-for="(l, i) in factura.lineas" :key="i">
+                  <td><strong>{{ l.descripcion }}</strong><small>{{ l.tipo }}{{ l.gravaIva ? '' : ' · sin IVA' }}</small></td>
+                  <td class="num">{{ l.cantidad }}</td>
+                  <td class="num">{{ money(l.precioUnitario) }}</td>
+                  <td class="num">{{ money(l.cantidad * l.precioUnitario) }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </section>
+
+          <section v-if="factura.paquetes.length" class="bloque">
             <h4>Cajas ({{ factura.paquetes.length }})</h4>
             <table class="cajas">
               <thead><tr><th>Caja</th><th>Contenido</th><th>Ingreso</th><th class="num">Peso</th></tr></thead>
@@ -72,9 +91,14 @@ const ESTADO_PAGO: Record<string, { label: string; tono: string }> = {
           <section class="bloque">
             <h4>Desglose</h4>
             <dl class="desglose">
-              <div><dt>Peso total</dt><dd>{{ factura.pesoTotalLb.toFixed(2) }} lb</dd></div>
-              <div><dt>Flete</dt><dd>{{ money(factura.totalFlete) }}</dd></div>
-              <div><dt>Arancel</dt><dd>{{ money(factura.totalArancel) }}</dd></div>
+              <template v-if="factura.paquetes.length">
+                <div><dt>Peso total</dt><dd>{{ factura.pesoTotalLb.toFixed(2) }} lb</dd></div>
+                <div><dt>Flete</dt><dd>{{ money(factura.totalFlete) }}</dd></div>
+                <div><dt>Arancel</dt><dd>{{ money(factura.totalArancel) }}</dd></div>
+              </template>
+              <div v-if="factura.subtotal"><dt>Subtotal</dt><dd>{{ money(factura.subtotal) }}</dd></div>
+              <div v-if="factura.descuento"><dt>Descuento {{ factura.descuentoPorcentaje }} %</dt><dd>−{{ money(factura.descuento) }}</dd></div>
+              <div v-if="factura.subtotal"><dt>Base IVA</dt><dd>{{ money(factura.baseIva ?? 0) }}</dd></div>
               <div><dt>IVA</dt><dd>{{ money(factura.iva) }}</dd></div>
               <div class="total"><dt>Total</dt><dd>{{ money(factura.totalGeneral) }}</dd></div>
             </dl>
@@ -92,13 +116,13 @@ const ESTADO_PAGO: Record<string, { label: string; tono: string }> = {
           </section>
 
           <FacturaPagos :factura="factura" />
+          <FacturaCompartir :factura="factura" />
         </div>
 
         <div class="fdm__foot">
           <a v-if="factura.pdfUrl" class="btn ghost" :href="factura.pdfUrl" target="_blank" rel="noopener" data-test="detalle-pdf"><i class="fa-solid fa-file-pdf" aria-hidden="true" /> RIDE (PDF)</a>
           <a v-if="factura.xmlUrl" class="btn ghost" :href="factura.xmlUrl" target="_blank" rel="noopener"><i class="fa-solid fa-file-code" aria-hidden="true" /> XML</a>
           <button v-if="factura.estadoSri !== 'autorizado' && factura.estadoSri !== 'simulado'" type="button" class="btn ghost" :disabled="sincronizando" @click="emit('sri')"><i class="fa-solid fa-rotate" :class="{ 'fa-spin': sincronizando }" aria-hidden="true" /> Consultar SRI</button>
-          <a class="btn wa" :href="whatsappUrl" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp" aria-hidden="true" /> WhatsApp</a>
         </div>
       </template>
     </div>
@@ -120,7 +144,7 @@ const ESTADO_PAGO: Record<string, { label: string; tono: string }> = {
   .close { width: 34px; height: 34px; flex: 0 0 auto; border-radius: $radius-sm; border: 1px solid rgba($ink-500, 0.2); background: rgba($ink-800, 0.8); color: $ink-300; cursor: pointer; &:hover { color: $fg-dark; } }
 }
 .fdm__body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: $space-5; display: flex; flex-direction: column; gap: $space-5; }
-.fdm__foot { display: flex; justify-content: flex-end; gap: $space-3; flex-wrap: wrap; padding: $space-4 $space-5; border-top: 1px solid rgba($ink-500, 0.15); .btn { text-decoration: none; } .wa { background: rgba(37, 211, 102, 0.14); border-color: rgba(37, 211, 102, 0.4); color: $signal-green; } }
+.fdm__foot { display: flex; justify-content: flex-end; gap: $space-3; flex-wrap: wrap; padding: $space-4 $space-5; border-top: 1px solid rgba($ink-500, 0.15); .btn { text-decoration: none; } }
 .bloque { display: flex; flex-direction: column; gap: $space-3; h4 { margin: 0; font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.08em; color: $ink-400; } }
 .datos { display: grid; grid-template-columns: 1fr 1fr; gap: $space-3; @media (max-width: 560px) { grid-template-columns: 1fr; }
   > div { display: flex; flex-direction: column; gap: 2px; padding: $space-3; border-radius: $radius-md; background: $ink-850; border: 1px solid rgba($ink-500, 0.15); }

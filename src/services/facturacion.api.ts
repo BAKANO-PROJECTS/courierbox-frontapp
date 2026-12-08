@@ -1,4 +1,5 @@
 import type { PagoFactura } from './pagos_factura.api'
+import type { LineaLibre } from './facturaLibre.api'
 import APIBase from './httpBase'
 
 export interface PaqueteFacturable {
@@ -88,6 +89,8 @@ export interface FacturaHistorial {
   facturadoA?: { perfilId: string; identificacion: string; razonSocial: string; email: string }
   masterClienteId?: { _id: string; nombreOficial: string; codigoCasillero: string; cedulaRuc?: string } | null
   paquetes: Array<{ _id: string; wr: string; sh: string; contenido: string; pesoLb: number }>
+  /** null en las de antes: vencen el día de emisión. */
+  fechaVencimiento?: string | null
   createdAt: string
 }
 
@@ -101,6 +104,14 @@ export interface FacturaDetalle extends Omit<FacturaHistorial, 'paquetes' | 'mas
   autorizadaEn?: string | null
   sriRevisadoEn?: string | null
   contificoId: string
+  /** Factura libre: servicios, ítems y seguro; subtotal/descuento/baseIva en 0 si sólo lleva cajas. */
+  lineas?: LineaLibre[]
+  subtotal?: number
+  descuento?: number
+  descuentoPorcentaje?: number
+  baseIva?: number
+  /** Lo que Contifico no deja hacer por API (p. ej. anular un cobro) y falta hacer a mano. */
+  contificoPendiente?: string
   paquetes: PaqueteFacturable[]
   masterClienteId?: { _id: string; nombreOficial: string; codigoCasillero: string; cedulaRuc?: string; email?: string; telefono?: string; direccion?: string } | null
   /** Los pagos aplicados a esta factura, con lo que cada uno le abona. */
