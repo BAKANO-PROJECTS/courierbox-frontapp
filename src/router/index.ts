@@ -3,6 +3,7 @@ import { publicRoutes } from "./routes/public";
 import { adminRoutes } from "./routes/admin";
 import { asesorRoutes } from "./routes/asesor";
 import { operacionesRoutes } from "./routes/operaciones";
+import { marcarArea } from "@/composables/useTheme";
 
 // The catch-all stays last: it has to lose to every real route above it.
 const routes: RouteRecordRaw[] = [
@@ -97,6 +98,7 @@ router.afterEach((to) => {
   if (typeof document !== "undefined") {
     const title = (to.meta?.title as string) || "Courier Box";
     document.title = title;
+    marcarArea(to.path);
   }
 });
 

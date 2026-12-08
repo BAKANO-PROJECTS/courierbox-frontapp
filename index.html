@@ -5,6 +5,15 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#06060A" />
+    <script>
+      // Before first paint: internal app areas may follow light/dark; the public site stays dark.
+      try {
+        var r = document.documentElement
+        if (/^\/(admin|superadmin|bodega|asesor|motorizado)(\/|$)/.test(location.pathname)) r.dataset.area = 'app'
+        var t = localStorage.getItem('cb-theme')
+        if (t === 'light' || t === 'dark') r.dataset.theme = t
+      } catch (e) {}
+    </script>
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />

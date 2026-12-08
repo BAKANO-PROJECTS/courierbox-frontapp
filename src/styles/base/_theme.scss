@@ -1,0 +1,29 @@
+// Light / dark for the internal app (admin, bodega, asesor, motorizado…).
+// The public site stays dark: `color-scheme` is only opened up when
+// <html data-area="app">, which index.html and the router set from the path.
+// The user's override lives in <html data-theme="light|dark"> (see useTheme).
+:root {
+  color-scheme: dark;
+
+  &[data-area="app"] { color-scheme: light dark; }
+  &[data-area="app"][data-theme="light"] { color-scheme: light; }
+  &[data-area="app"][data-theme="dark"] { color-scheme: dark; }
+
+  --ink-1000: light-dark(#F4F3EF, #06060A);
+  --ink-900: light-dark(#FFFFFF, #0B0B0E);
+  --ink-850: light-dark(#FBFAF8, #101016);
+  --ink-800: light-dark(#F1F0EC, #14141A);
+  --ink-700: light-dark(#E6E4DF, #1E1E27);
+  --ink-600: light-dark(#D6D4CE, #2A2A35);
+  --ink-500: light-dark(#7A7871, #3A3A48);
+  --ink-400: light-dark(#5C5B63, #6F6F7A);
+  --ink-300: light-dark(#3C3B43, #B7B6B0);
+  --ink-200: light-dark(#24232A, #E5E3DD);
+  --ink-100: light-dark(#0E0E12, #F5F4F1);
+
+  accent-color: #F08A1F;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-area="app"] body { transition: background-color .2s ease, color .2s ease; }
+}
