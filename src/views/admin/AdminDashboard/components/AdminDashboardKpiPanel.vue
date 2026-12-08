@@ -42,6 +42,7 @@ function handleCardClick(card: KpiCard) {
 
 <style scoped lang="scss">
 @use '@/styles/tokens/colors' as *;
+@use '@/components/ui/tones' as *;
 @use '@/styles/tokens/space' as *;
 
 .kpi-strip {
@@ -84,12 +85,12 @@ function handleCardClick(card: KpiCard) {
     flex: 0 0 auto;
     font-size: 1rem;
 
-    &.purple { background: rgba($signal-blue, 0.12); color: #6db6ff; }
+    &.purple { background: rgba($signal-blue, 0.12); color: $info-text; }
     &.orange { background: rgba($brand-orange, 0.12); color: $brand-orange; }
     &.green { background: rgba($signal-green, 0.12); color: $signal-green; }
-    &.blue { background: rgba($signal-blue, 0.12); color: #60a5fa; }
-    &.teal { background: rgba(#14b8a6, 0.12); color: #5eead4; }
-    &.red { background: rgba($signal-red, 0.12); color: #ff8a8f; }
+    &.blue { background: rgba($signal-blue, 0.12); color: $sky-text; }
+    &.teal { background: rgba(#14b8a6, 0.12); color: $teal-text; }
+    &.red { background: rgba($signal-red, 0.12); color: $danger-text; }
   }
 
   .stat-info {

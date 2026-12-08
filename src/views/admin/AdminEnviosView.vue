@@ -6,11 +6,13 @@ import { watchDebounced } from '@vueuse/core'
 import AppButton from '@/components/ui/AppButton.vue'
 import AppDatePicker from '@/components/ui/AppDatePicker.vue'
 import type { Proveedor } from '@/services/proveedores.api'
+import AppSkeleton from '@/components/ui/AppSkeleton.vue'
+import EnviosResumen from './Envios/EnviosResumen.vue'
 import EnviosTable from './Envios/EnviosTable.vue'
 import EnvioFormModal from './Envios/EnvioFormModal.vue'
 import ProveedoresPanel from './Envios/ProveedoresPanel.vue'
 import ProveedorFormModal from './Envios/ProveedorFormModal.vue'
-import { ESTADO_LABEL, formatMoney, useEnvios } from './Envios/useEnvios'
+import { ESTADO_LABEL, useEnvios } from './Envios/useEnvios'
 import { useProveedores } from './Envios/useProveedores'
 
 const activeTab = ref<'envios' | 'proveedores'>('envios')
@@ -112,28 +114,7 @@ watchDebounced(envios.filtroBusqueda, envios.load, { debounce: 350 })
       </div>
     </div>
 
-    <div v-if="envios.resumen.value" class="stats-grid">
-      <article class="stat-card">
-        <span>Locales</span>
-        <strong>{{ envios.resumen.value.locales.total }}</strong>
-        <small>{{ formatMoney(envios.resumen.value.locales.cobrados) }} cobrados</small>
-      </article>
-      <article class="stat-card">
-        <span>Interprovinciales</span>
-        <strong>{{ envios.resumen.value.interprovinciales.total }}</strong>
-        <small>{{ formatMoney(envios.resumen.value.interprovinciales.cobrados) }} cobrados</small>
-      </article>
-      <article class="stat-card">
-        <span>Saldo</span>
-        <strong>{{ formatMoney(envios.resumen.value.saldo) }}</strong>
-        <small>cobrado menos costos</small>
-      </article>
-      <article class="stat-card">
-        <span>Novedades</span>
-        <strong>{{ (envios.resumen.value.locales.novedades || 0) + (envios.resumen.value.interprovinciales.novedades || 0) }}</strong>
-        <small>casos con observación</small>
-      </article>
-    </div>
+    <EnviosResumen :resumen="envios.resumen.value" :loading="envios.loading.value" />
 
     <div class="tabs">
       <button class="tab" :class="{ active: activeTab === 'envios' }" @click="activeTab = 'envios'">Envíos</button>
@@ -181,9 +162,7 @@ watchDebounced(envios.filtroBusqueda, envios.load, { debounce: 350 })
         </div>
       </div>
 
-      <div v-if="envios.loading.value" class="skeleton-list">
-        <div v-for="n in 4" :key="n" class="skeleton-row"></div>
-      </div>
+      <AppSkeleton v-if="envios.loading.value" variant="table-row" :count="6" />
       <div v-else-if="!envios.filtered.value.length" class="empty">
         <i class="fa-solid fa-truck" /><p>No hay envíos</p>
       </div>
@@ -279,23 +258,7 @@ watchDebounced(envios.filtroBusqueda, envios.load, { debounce: 350 })
   transition: all 0.2s;
 
   &:hover { color: $fg-dark; }
-  &.active { background: $brand-orange; color: #fff; }
+  &.active { background: $brand-orange; color: #06060A; }
 }
 
-.stats-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: $space-4;
-}
-
-.stat-card {
-  background: rgba($ink-900, 0.72);
-  border: 1px solid rgba($ink-500, 0.12);
-  border-radius: 20px;
-  padding: $space-4;
-
-  span { color: $ink-400; font-size: 0.8rem; }
-  strong { display: block; margin: $space-2 0; font-size: 1.8rem; }
-  small { color: $ink-500; }
-}
 </style>

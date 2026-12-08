@@ -3,13 +3,14 @@
 @use '@/styles/tokens/colors' as *;
 @use '@/styles/tokens/space' as *;
 
-$cream: #f3ede1;
-$cream-muted: #c9c0b1;
-$black-soft: #11100f;
-$black-raised: #181613;
-$success: #2bbb92;
-$danger: #ef5b61;
-$warning: #ffb347;
+// Theme-aware: these follow the app's light/dark ink scale.
+$cream: $ink-100;
+$cream-muted: $ink-300;
+$black-soft: $ink-900;
+$black-raised: $ink-850;
+$success: $signal-green;
+$danger: $signal-red;
+$warning: $signal-amber;
 
 @mixin surface {
   background: $black-soft;

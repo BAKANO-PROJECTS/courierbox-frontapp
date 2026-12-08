@@ -77,6 +77,7 @@ onUnmounted(() => document.removeEventListener('click', onDocumentClick))
 <style lang="scss" scoped>
 @use 'sass:color';
 @use '@/styles/tokens/colors' as *;
+@use '@/components/ui/tones' as *;
 
 .custom-date-filter {
   position: relative;
@@ -98,7 +99,7 @@ onUnmounted(() => document.removeEventListener('click', onDocumentClick))
   padding: 1rem 1.25rem;
   background: rgba($ink-900, 0.6);
   backdrop-filter: blur(12px);
-  border: 1px solid rgba(#fff, 0.08);
+  border: 1px solid rgba($ink-500, 0.18);
   border-radius: 16px;
   color: $fg-dark;
   font-family: inherit;
@@ -106,7 +107,7 @@ onUnmounted(() => document.removeEventListener('click', onDocumentClick))
   font-weight: 500;
   cursor: pointer;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 4px 12px $shadow-soft;
 
   @media (min-width: 768px) { min-width: 280px; }
 
@@ -149,10 +150,10 @@ onUnmounted(() => document.removeEventListener('click', onDocumentClick))
   z-index: 50;
   background: rgba($ink-900, 0.95);
   backdrop-filter: blur(16px);
-  border: 1px solid rgba(#fff, 0.1);
+  border: 1px solid rgba($ink-500, 0.2);
   border-radius: 20px;
   padding: 1.5rem;
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(#fff, 0.05);
+  box-shadow: 0 20px 40px $shadow-pop;
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
@@ -200,7 +201,7 @@ onUnmounted(() => document.removeEventListener('click', onDocumentClick))
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
-  border-top: 1px solid rgba(#fff, 0.08);
+  border-top: 1px solid rgba($ink-500, 0.14);
   padding-top: 1.25rem;
 
   .selection-status {
@@ -222,7 +223,7 @@ onUnmounted(() => document.removeEventListener('click', onDocumentClick))
     width: 100%;
     padding: 0.875rem;
     background: linear-gradient(135deg, $brand-orange, color.adjust($brand-orange, $lightness: -10%));
-    color: #fff;
+    color: $on-orange;
     border: none;
     border-radius: 12px;
     font-weight: 600;
@@ -253,7 +254,7 @@ onUnmounted(() => document.removeEventListener('click', onDocumentClick))
     border-radius: 24px 24px 0 0;
     padding: 1.5rem;
     border-bottom: none;
-    box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.5);
+    box-shadow: 0 -10px 40px $shadow-pop;
     animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
   }
 

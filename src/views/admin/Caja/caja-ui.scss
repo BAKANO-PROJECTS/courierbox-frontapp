@@ -40,8 +40,8 @@
     font-weight: 600;
     text-transform: uppercase;
 
-    &.ingreso { background: rgba(#2bbb92, 0.12); color: #2bbb92; }
-    &.egreso { background: rgba(#e5484d, 0.12); color: #e5484d; }
+    &.ingreso { background: rgba($signal-green, 0.12); color: $signal-green; }
+    &.egreso { background: rgba($signal-red, 0.12); color: $signal-red; }
   }
 
   .money {
@@ -60,7 +60,7 @@
     gap: $space-2;
     padding: 0.6rem 1.25rem;
     background: $brand-orange;
-    color: #fff;
+    color: #06060A;
     border: none;
     border-radius: 10px;
     font-weight: 600;
@@ -99,7 +99,7 @@
 
     &.danger:hover:not(:disabled) {
       border-color: rgba($signal-red, 0.35);
-      color: #ff8a8f;
+      color: $signal-red;
       background: rgba($signal-red, 0.08);
     }
   }

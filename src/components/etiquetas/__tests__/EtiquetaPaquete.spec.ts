@@ -59,3 +59,22 @@ describe('EtiquetaPaquete con el catálogo', () => {
     expect(w.text()).toContain('WA 099')
   })
 })
+
+describe('EtiquetaPaquete de un warehouse nativo', () => {
+  it('usa las instrucciones reales como tipo de envío; las cajas viejas siguen en Aéreo', () => {
+    expect(mount(EtiquetaPaquete, { props: { paquete: base, formato: 'COURIERBOX' } }).find('[data-test="tipo-envio"]').text()).toBe('Aéreo')
+    const w = mount(EtiquetaPaquete, { props: { paquete: { ...base, instrucciones: 'maritimo' }, formato: 'COURIERBOX' } })
+    expect(w.find('[data-test="tipo-envio"]').text()).toBe('Marítimo')
+  })
+
+  it('con pieza imprime su ITEM, tracking, peso y descripción', () => {
+    const w = mount(EtiquetaPaquete, {
+      props: { paquete: { ...base, wr: '00040275' }, formato: 'COURIERBOX', pieza: { item: '00040275XP2', tracking: '1Z999', pesoLb: 3.5, descripcion: 'Zapatos' } },
+    })
+    expect(w.find('[data-test="item"]').text()).toBe('00040275XP2')
+    expect(w.find('.etq__numero').text()).toBe('00040275')
+    expect(w.text()).toContain('1Z999')
+    expect(w.text()).toContain('3.50 lb')
+    expect(w.text()).toContain('Zapatos')
+  })
+})

@@ -1,0 +1,93 @@
+// Search pickers and provider row of EnvioFormModal; `@use`d from its scoped <style>.
+@use '@/styles/tokens/colors' as *;
+@use '@/styles/tokens/space' as *;
+
+@mixin styles {
+  .client-search-wrapper { position: relative; }
+
+  .client-suggestions {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 10;
+    background: $ink-800;
+    border: 1px solid rgba($ink-500, 0.2);
+    border-radius: 10px;
+    margin-top: 4px;
+    max-height: 200px;
+    overflow-y: auto;
+  }
+
+  .client-suggestion {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: $space-2 $space-3;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid rgba($ink-500, 0.06);
+    color: $fg-dark;
+    font-family: inherit;
+    font-size: 0.85rem;
+    text-align: left;
+    cursor: pointer;
+
+    &:last-child { border-bottom: none; }
+    &:hover { background: rgba($brand-orange, 0.08); }
+    strong { font-size: 0.9rem; }
+  }
+
+  .suggestion-contact { font-size: 0.75rem; color: $ink-400; }
+  .suggestion-meta { font-size: 0.7rem; color: $ink-500; }
+
+  .prov-row { display: flex; gap: $space-2; align-items: center; }
+
+  .btn-add-prov {
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba($brand-orange, 0.1);
+    border: 1px solid rgba($brand-orange, 0.2);
+    border-radius: 10px;
+    color: $brand-orange;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: all 0.2s;
+
+    &:hover { background: rgba($brand-orange, 0.2); }
+  }
+
+  .paquete-search { display: flex; gap: $space-2; }
+
+  .search-results { display: flex; flex-direction: column; gap: 2px; max-height: 150px; overflow-y: auto; margin-top: $space-2; }
+
+  .search-item {
+    width: 100%;
+    padding: $space-2;
+    background: transparent;
+    border: 1px solid rgba($ink-500, 0.1);
+    border-radius: 8px;
+    color: $fg-dark;
+    font-family: inherit;
+    font-size: 0.85rem;
+    text-align: left;
+    cursor: pointer;
+
+    &:hover { background: rgba($brand-orange, 0.08); }
+  }
+
+  .selected-paquete {
+    margin-top: $space-2;
+    padding: $space-2;
+    background: rgba($brand-orange, 0.08);
+    border-radius: 8px;
+    font-size: 0.85rem;
+    color: $brand-orange;
+
+    i { margin-right: $space-1; }
+  }
+}

@@ -2,6 +2,7 @@
 /** Team management: roster, role head-count and the create/edit/delete flows. */
 import { onMounted, ref } from 'vue'
 import AppButton from '@/components/ui/AppButton.vue'
+import AppConfirmModal from '@/components/ui/AppConfirmModal.vue'
 import AppOverlay from '@/components/ui/AppOverlay.vue'
 import UsuariosStats from './Usuarios/UsuariosStats.vue'
 import UsuariosTable from './Usuarios/UsuariosTable.vue'
@@ -81,7 +82,7 @@ onMounted(u.fetchUsers)
 
 <template>
   <div class="page-content">
-    <UsuariosStats :stats="u.stats.value" />
+    <UsuariosStats :stats="u.stats.value" :loading="u.loading.value && !u.users.value.length" />
 
     <UsuariosTable
       :users="u.users.value"
@@ -109,17 +110,15 @@ onMounted(u.fetchUsers)
       @submit="handleUpdate"
     />
 
-    <AppOverlay :open="showDelete" labelledby="delete-modal-title" :persistent="deleting" @close="showDelete = false">
-      <div class="modal-card">
-        <div class="modal-icon-box danger"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true" /></div>
-        <h3 id="delete-modal-title">Eliminar Usuario</h3>
-        <p>¿Eliminar a <strong>{{ userToDelete?.name }}</strong>? Esta acción no se puede deshacer.</p>
-        <div class="modal-actions">
-          <AppButton type="button" variant="outline" @click="showDelete = false">Cancelar</AppButton>
-          <AppButton type="button" variant="primary" :loading="deleting" @click="executeDelete">Sí, eliminar</AppButton>
-        </div>
-      </div>
-    </AppOverlay>
+    <AppConfirmModal
+      :open="showDelete"
+      title="Eliminar usuario"
+      :message="`¿Eliminar a ${userToDelete?.name ?? ''}? Esta acción no se puede deshacer.`"
+      confirm-label="Sí, eliminar"
+      :confirm-loading="deleting"
+      @cancel="showDelete = false"
+      @confirm="executeDelete"
+    />
 
     <AppOverlay :open="!!blockedMessage" labelledby="blocked-modal-title" @close="blockedMessage = ''">
       <div class="modal-card">

@@ -1,9 +1,11 @@
 <script setup lang="ts">
 /** Head-count of the team broken down by role. */
 import { computed } from 'vue'
+import AppSkeleton from '@/components/ui/AppSkeleton.vue'
 
 const props = defineProps<{
   stats: { total: number; admins: number; gerencia: number; superadmins: number; asesores: number; regUsers: number }
+  loading?: boolean
 }>()
 
 const cards = computed(() => [
@@ -21,7 +23,8 @@ const cards = computed(() => [
     <div v-for="card in cards" :key="card.key" class="stat-card">
       <span class="stat-icon" :class="card.tone"><i class="fa-solid" :class="card.icon" aria-hidden="true" /></span>
       <div class="stat-body">
-        <span class="stat-value">{{ card.value }}</span>
+        <AppSkeleton v-if="loading" variant="title" width="3rem" />
+        <span v-else class="stat-value">{{ card.value }}</span>
         <span class="stat-label">{{ card.label }}</span>
       </div>
     </div>
@@ -69,8 +72,8 @@ const cards = computed(() => [
   font-size: 1.15rem;
   flex-shrink: 0;
 
-  &.users { background: rgba($signal-blue, 0.12); color: #6db6ff; }
-  &.admin { background: rgba($signal-red, 0.12); color: #ff8a8f; }
+  &.users { background: rgba($signal-blue, 0.12); color: $signal-blue; }
+  &.admin { background: rgba($signal-red, 0.12); color: $signal-red; }
   &.asesor { background: rgba($brand-orange, 0.12); color: $brand-orange; }
   &.user { background: rgba($signal-green, 0.12); color: $signal-green; }
 }

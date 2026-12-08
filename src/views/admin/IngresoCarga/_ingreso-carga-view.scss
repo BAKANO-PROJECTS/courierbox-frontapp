@@ -1,0 +1,109 @@
+// Styles of AdminIngresoCargaView, kept apart so the view stays readable.
+// Pulled in from its scoped <style>, so every rule here is still scoped.
+@use '@/styles/tokens/colors' as *;
+@use '@/styles/tokens/space' as *;
+@use '@/styles/tokens/motion' as *;
+@use '../Homologacion/homologacion-ui' as ui;
+
+@include ui.buttons;
+
+.ingreso {
+  display: flex;
+  flex-direction: column;
+  gap: $space-5;
+}
+
+.resultado {
+  display: flex;
+  flex-direction: column;
+  gap: $space-5;
+}
+
+.head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: $space-4;
+  flex-wrap: wrap;
+
+  &__acciones { display: flex; gap: $space-3; flex-wrap: wrap; }
+
+  h1 { margin: 0 0 $space-1; font-size: 1.5rem; }
+  p { margin: 0; color: $ink-400; font-size: 0.9rem; max-width: 66ch; }
+}
+
+.panel {
+  padding: $space-5;
+  border-radius: $radius-lg;
+  border: 1px solid rgba($ink-500, 0.15);
+  background: $ink-900;
+}
+
+.banner.manual { border-color: rgba($brand-orange, 0.35); background: rgba($brand-orange, 0.06); > i { color: $brand-orange; } }
+
+.banner {
+  display: flex;
+  align-items: flex-start;
+  gap: $space-3;
+  padding: $space-4 $space-5;
+  border-radius: $radius-md;
+  border: 1px solid rgba($signal-green, 0.35);
+  background: rgba($signal-green, 0.08);
+  color: $ink-200;
+  font-size: 0.92rem;
+
+  > i { color: $signal-green; margin-top: 3px; }
+  strong { color: $fg-dark; }
+  a { color: $brand-orange; }
+  > div { display: flex; flex-direction: column; gap: $space-2; }
+  &__acciones { display: flex; align-items: center; gap: $space-3; flex-wrap: wrap; margin-top: $space-1; small { color: $ink-400; } }
+
+  &.con-pendientes {
+    border-color: rgba($signal-amber, 0.4);
+    background: rgba($signal-amber, 0.08);
+    > i { color: $signal-amber; }
+  }
+}
+
+
+.errores {
+  list-style: none;
+  margin: 0;
+  padding: $space-3 $space-4;
+  border-radius: $radius-md;
+  border: 1px solid rgba($signal-amber, 0.35);
+  background: rgba($signal-amber, 0.08);
+  color: $ink-200;
+  font-size: 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: $space-1;
+
+  i { color: $signal-amber; margin-right: $space-2; }
+}
+
+.acciones {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-4;
+  flex-wrap: wrap;
+  padding: $space-4 $space-5;
+  border-radius: $radius-lg;
+  border: 1px solid rgba($brand-orange, 0.3);
+  background: rgba($brand-orange, 0.06);
+
+  p { margin: 0; color: $ink-300; font-size: 0.9rem; }
+  strong { color: $fg-dark; }
+}
+
+// Las secciones suben al aparecer.
+.fade-up-enter-active { transition: opacity $dur-base ease, transform $dur-base $ease-spring; }
+.fade-up-leave-active { transition: opacity $dur-fast ease, transform $dur-fast ease; }
+.fade-up-enter-from { opacity: 0; transform: translateY(10px); }
+.fade-up-leave-to { opacity: 0; transform: translateY(-6px); }
+
+
+@media (prefers-reduced-motion: reduce) {
+  .fade-up-enter-active, .fade-up-leave-active { transition: none; }
+}

@@ -270,5 +270,5 @@ small, .nota { color: $ink-400; font-size: 0.76rem; margin: 0; }
 // La etiqueta mide 102×152 mm; en pantalla se muestra a escala sin cambiar sus medidas.
 .escala { width: calc(102mm * 0.62); height: calc(152mm * 0.62); overflow: hidden; border-radius: 4px; box-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
   > :deep(.etq) { transform: scale(0.62); transform-origin: top left; } }
-.error { margin: 0 $space-5 $space-3; color: #ff6b6b; font-size: 0.86rem; }
+.error { margin: 0 $space-5 $space-3; color: $signal-red; font-size: 0.86rem; }
 </style>

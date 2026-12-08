@@ -8,7 +8,10 @@
         <router-link to="/bodega" exact-active-class="active" @click="mobileOpen = false">
           <i class="fa-solid fa-box" aria-hidden="true" /> <span>Compras</span>
         </router-link>
-        <router-link to="/bodega/warehouses" active-class="active" @click="mobileOpen = false">
+        <router-link to="/bodega/warehouses/nuevo" active-class="active" @click="mobileOpen = false">
+          <i class="fa-solid fa-square-plus" aria-hidden="true" /> <span>Nuevo warehouse</span>
+        </router-link>
+        <router-link to="/bodega/warehouses" exact-active-class="active" @click="mobileOpen = false">
           <i class="fa-solid fa-boxes-stacked" aria-hidden="true" /> <span>Warehouses</span>
         </router-link>
         <router-link to="/bodega/counter" active-class="active" @click="mobileOpen = false">
@@ -89,7 +92,7 @@ onMounted(() => { if (!auth.profile) auth.bootstrap() })
 }
 .brand { display: flex; align-items: center; gap: $space-3; }
 .brand-mark {
-  width: 42px; height: 42px; border-radius: 12px; background: $brand-orange; color: $ink-1000;
+  width: 42px; height: 42px; border-radius: 12px; background: $brand-orange; color: #06060A;
   display: flex; align-items: center; justify-content: center; font-size: 1.1rem;
 }
 .brand-copy { display: flex; flex-direction: column; line-height: 1.15; }
@@ -109,7 +112,7 @@ onMounted(() => { if (!auth.profile) auth.bootstrap() })
 .sidebar-foot { display: flex; flex-direction: column; gap: $space-3; border-top: 1px solid $ink-700; padding-top: $space-4; }
 .user { display: flex; align-items: center; gap: $space-3; }
 .avatar {
-  width: 38px; height: 38px; border-radius: 50%; background: $brand-orange; color: $ink-1000;
+  width: 38px; height: 38px; border-radius: 50%; background: $brand-orange; color: #06060A;
   display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.9rem;
 }
 .user-info { display: flex; flex-direction: column; line-height: 1.2; }

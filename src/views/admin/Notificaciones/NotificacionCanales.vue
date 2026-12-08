@@ -73,8 +73,8 @@ const emit = defineEmits<{
   gap: $space-3;
   padding: $space-2 $space-3;
   border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba($ink-100, 0.08);
+  background: rgba($ink-100, 0.03);
 
   > i {
     flex: 0 0 auto;
@@ -103,7 +103,7 @@ const emit = defineEmits<{
   flex-direction: column;
   gap: 1px;
 
-  strong { color: #fff; font-size: 0.82rem; }
+  strong { color: $ink-100; font-size: 0.82rem; }
 }
 
 .channel__to,
@@ -135,7 +135,7 @@ const emit = defineEmits<{
   border-radius: 9px;
   border: 1px solid rgba(37, 211, 102, 0.4);
   background: rgba(37, 211, 102, 0.12);
-  color: #4ce08a;
+  color: $signal-green;
   font: inherit;
   font-size: 0.74rem;
   font-weight: 700;
@@ -150,12 +150,12 @@ const emit = defineEmits<{
   width: 30px;
   height: 30px;
   border-radius: 9px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba($ink-100, 0.12);
+  background: rgba($ink-100, 0.05);
   color: ui.$cream-muted;
   cursor: pointer;
 
-  &:hover:not(:disabled) { color: #fff; border-color: rgba($brand-orange, 0.4); }
+  &:hover:not(:disabled) { color: $ink-100; border-color: rgba($brand-orange, 0.4); }
   &:disabled { opacity: 0.4; cursor: not-allowed; }
 }
 </style>

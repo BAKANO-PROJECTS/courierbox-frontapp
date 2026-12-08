@@ -96,7 +96,7 @@ onMounted(caja.load)
       </button>
     </div>
 
-    <CajaResumen :resumen="caja.resumen.value" />
+    <CajaResumen :resumen="caja.resumen.value" :loading="caja.loading.value" />
 
     <section class="panel filters-panel">
       <div class="section-head">

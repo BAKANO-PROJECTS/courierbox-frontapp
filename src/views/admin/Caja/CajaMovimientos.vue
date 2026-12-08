@@ -1,5 +1,6 @@
 <script setup lang="ts">
 /** The ledger itself: a table on desktop, stacked cards on phones. */
+import AppSkeleton from '@/components/ui/AppSkeleton.vue'
 import type { CajaMovimiento } from '../caja.utils'
 import { canDeleteCajaMovimiento, formatDate, formatMoney } from '../caja.utils'
 
@@ -20,9 +21,7 @@ const deleteTitle = (m: CajaMovimiento) =>
       <div class="count-pill">{{ movimientos.length }} movimientos</div>
     </div>
 
-    <div v-if="loading" class="loading-grid">
-      <div v-for="n in 4" :key="n" class="skeleton-card" />
-    </div>
+    <AppSkeleton v-if="loading" variant="table-row" :count="6" />
 
     <template v-else-if="movimientos.length">
       <div class="table-wrapper desktop-only">
@@ -224,31 +223,8 @@ const deleteTitle = (m: CajaMovimiento) =>
 
 .movement-card__actions { display: flex; justify-content: flex-end; }
 
-.loading-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: $space-4;
-}
-
-.skeleton-card {
-  height: 140px;
-  background: rgba($ink-900, 0.72);
-  border: 1px solid rgba($ink-500, 0.12);
-  border-radius: 20px;
-  animation: pulse 1.3s ease-in-out infinite alternate;
-}
-
-@keyframes pulse {
-  from { opacity: 0.45; }
-  to { opacity: 0.8; }
-}
-
 @media (max-width: 640px) {
   .desktop-only { display: none; }
   .mobile-only { display: grid; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .skeleton-card { animation: none; }
 }
 </style>

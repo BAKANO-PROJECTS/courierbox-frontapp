@@ -61,6 +61,7 @@ describe('AdminUsersView', () => {
 
   function mountView() {
     return mount(AdminUsersView, {
+      attachTo: document.body,
       global: {
         stubs: {
           AppButton: { template: '<button><slot /></button>' },
@@ -89,8 +90,8 @@ describe('AdminUsersView', () => {
     await flushPromises()
 
     await wrapper.findAll('button[title="Eliminar"]')[2]!.trigger('click')
-    const modalButtons = wrapper.findAll('.modal-card button')
-    await modalButtons[modalButtons.length - 1]!.trigger('click')
+    // AppConfirmModal teleports to <body>, outside the wrapper.
+    ;(document.body.querySelector('.confirm-modal__actions .confirm-btn--danger') as HTMLButtonElement).click()
     await flushPromises()
 
     expect(mocks.deleteUser).toHaveBeenCalledWith('u3')

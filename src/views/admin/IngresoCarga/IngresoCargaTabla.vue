@@ -7,7 +7,7 @@
  */
 import type { FilaIngreso } from '@/services/ingreso_carga.api'
 import { formatDate } from '@/utils/format'
-import { ACCION_UI, etiquetaAccion, sePuedeVincular } from './useIngresoCarga'
+import { ACCION_UI, etiquetaAccion, sePuedeVincular } from './ingresoCargaHelpers'
 
 defineProps<{
   filas: FilaIngreso[]

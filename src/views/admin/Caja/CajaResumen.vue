@@ -8,6 +8,7 @@
  * aunque la caja tuviera plata.
  */
 import { computed } from 'vue'
+import AppSkeleton from '@/components/ui/AppSkeleton.vue'
 import type { CajaResumen } from '../caja.utils'
 import { formatDate, formatMoney } from '../caja.utils'
 import { isIngresoCategoria } from './useCaja'
@@ -20,6 +21,7 @@ const props = defineProps<{
     acumulado: CajaResumen['acumulado']
     porCategoria: CajaResumen['porCategoria']
   }
+  loading?: boolean
 }>()
 
 const saldoAcumulado = computed(() => props.resumen.acumulado.saldo)
@@ -42,7 +44,10 @@ function barWidth(total: unknown) {
 </script>
 
 <template>
-  <div class="stats-grid">
+  <div v-if="loading" class="stats-grid" aria-busy="true">
+    <AppSkeleton v-for="n in 4" :key="n" variant="card" height="140px" />
+  </div>
+  <div v-else class="stats-grid">
     <article class="stat-card balance">
       <span>Saldo en caja</span>
       <strong :class="{ 'is-negative': saldoAcumulado < 0 }">{{ formatMoney(saldoAcumulado) }}</strong>
@@ -71,7 +76,8 @@ function barWidth(total: unknown) {
       <p>Visualiza dónde se concentra el dinero dentro del periodo seleccionado.</p>
     </div>
 
-    <div v-if="resumen.porCategoria.length" class="breakdown-list">
+    <AppSkeleton v-if="loading" variant="text" :count="4" height="24px" gap="1rem" />
+    <div v-else-if="resumen.porCategoria.length" class="breakdown-list">
       <article v-for="row in resumen.porCategoria" :key="row._id" class="breakdown-row">
         <div class="breakdown-meta">
           <strong>{{ row._id }}</strong>
@@ -125,17 +131,17 @@ function barWidth(total: unknown) {
   small { color: $ink-400; font-size: 0.78rem; }
 
   &.accent strong { color: $brand-orange; }
-  &.danger strong { color: #ff8a8f; }
-  &.balance strong { color: #9ae6b4; }
+  &.danger strong { color: $signal-red; }
+  &.balance strong { color: $signal-green; }
   &.neto strong { color: $ink-100; }
 
   // El saldo puede ser negativo de verdad; se marca en rojo en vez de esconderlo.
-  strong.is-negative { color: #ff8a8f; }
+  strong.is-negative { color: $signal-red; }
 }
 
 .stat-card.balance {
-  border-color: rgba(#9ae6b4, 0.28);
-  background: linear-gradient(180deg, rgba(#9ae6b4, 0.08), rgba($ink-900, 0.72));
+  border-color: rgba($signal-green, 0.28);
+  background: linear-gradient(180deg, rgba($signal-green, 0.08), rgba($ink-900, 0.72));
 }
 
 .breakdown-list { display: grid; gap: $space-4; }
@@ -168,8 +174,8 @@ function barWidth(total: unknown) {
   height: 100%;
   border-radius: 999px;
 
-  &.is-income { background: linear-gradient(90deg, rgba(#2bbb92, 0.75), #2bbb92); }
-  &.is-expense { background: linear-gradient(90deg, rgba(#e5484d, 0.75), #e5484d); }
+  &.is-income { background: linear-gradient(90deg, rgba($signal-green, 0.75), $signal-green); }
+  &.is-expense { background: linear-gradient(90deg, rgba($signal-red, 0.75), $signal-red); }
 }
 
 .breakdown-value {

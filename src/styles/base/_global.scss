@@ -4,7 +4,6 @@
 @use "../mixins/responsive" as *;
 
 :root {
-  color-scheme: dark;
   --bg: #{$ink-1000};
   --surface: #{$ink-900};
   --surface-2: #{$ink-800};

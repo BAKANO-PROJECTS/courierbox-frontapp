@@ -5,6 +5,7 @@
  * Todo editable sin despliegues.
  */
 import { computed, onMounted, reactive, ref } from 'vue'
+import AppSkeleton from '@/components/ui/AppSkeleton.vue'
 import AliadoEditorModal from './Aliados/AliadoEditorModal.vue'
 import { aliadosApi, type Aliado, type AliadoForm } from '@/services/aliados.api'
 import { facturacionApi } from '@/services/facturacion.api'
@@ -131,7 +132,9 @@ const tarifaTexto = (a: Aliado) => {
     </section>
 
     <section class="panel">
-      <p v-if="cargando" class="muted">Cargando aliados…</p>
+      <div v-if="cargando" role="status" aria-busy="true" aria-label="Cargando aliados">
+        <AppSkeleton variant="card" height="64px" :count="4" gap="0.75rem" />
+      </div>
       <p v-else-if="errorCarga" class="error" role="alert">{{ errorCarga }} <button type="button" class="link" @click="cargar">Reintentar</button></p>
       <ul v-else class="lista">
         <li v-for="a in aliados" :key="a._id" :class="{ inactivo: !a.activo }" :data-test="`aliado-${a.codigo}`">
@@ -176,7 +179,7 @@ const tarifaTexto = (a: Aliado) => {
 .panel { display: flex; flex-direction: column; gap: $space-4; padding: $space-5; background: $ink-900; border: 1px solid rgba($ink-500, 0.15); border-radius: $radius-lg; min-width: 0;
   @media (max-width: 640px) { padding: $space-4; } }
 .muted { color: $ink-400; font-size: 0.84rem; }
-.error { color: #ff6b6b; margin: 0; }
+.error { color: $signal-red; margin: 0; }
 .btn.sm { min-height: 36px; padding: 0 $space-3; font-size: 0.84rem; }
 
 .base { flex-direction: row; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;

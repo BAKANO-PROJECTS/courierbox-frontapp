@@ -93,6 +93,7 @@ const money = (n: number) => `${n < 0 ? '-' : ''}$${Math.abs(n).toFixed(2)}`
 
 <style scoped lang="scss">
 @use '@/styles/tokens/colors' as *;
+@use '@/components/ui/tones' as *;
 @use '@/styles/tokens/space' as *;
 @use '@/styles/tokens/motion' as *;
 
@@ -125,8 +126,8 @@ const money = (n: number) => `${n < 0 ? '-' : ''}$${Math.abs(n).toFixed(2)}`
   &.is-perdida {
     border-color: rgba($signal-red, 0.5);
     background: rgba($signal-red, 0.09);
-    .margen__head i { color: #ff8a8f; }
-    .is-result dd { color: #ff8a8f; }
+    .margen__head i { color: $danger-text; }
+    .is-result dd { color: $danger-text; }
   }
 }
 

@@ -4,6 +4,7 @@
 // window back to the top. Scrolling lives in .main-content.
 @use '@/styles/tokens/colors' as *;
 @use '@/styles/tokens/space' as *;
+@use '@/components/ui/tones' as *;
 
 @mixin frame {
   .mobile-overlay {
@@ -13,7 +14,7 @@
       display: block;
       position: fixed;
       inset: 0;
-      background: rgba($ink-1000, 0.7);
+      background: $scrim;
       backdrop-filter: blur(4px);
       z-index: 40;
     }

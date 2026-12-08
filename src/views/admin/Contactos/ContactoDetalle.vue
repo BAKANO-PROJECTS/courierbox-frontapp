@@ -120,7 +120,7 @@ const open = (order: ContactoOrder) => emit('open-order', orderRoute(order))
   color: $ink-400;
   cursor: pointer;
 
-  &:hover { background: rgba($signal-red, 0.1); color: #ff8a8f; }
+  &:hover { background: rgba($signal-red, 0.1); color: $signal-red; }
 }
 
 .detail-title h2 { margin: 0 0 $space-1; font-size: 1.2rem; color: $fg-dark; }

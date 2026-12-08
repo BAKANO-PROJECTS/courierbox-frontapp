@@ -1,6 +1,7 @@
 <script setup lang="ts">
 /** Executive report: one read of income, operation and profitability for a period. */
 import { onMounted } from 'vue'
+import AppSkeleton from '@/components/ui/AppSkeleton.vue'
 import ReportePeriodoPanel from './Reportes/ReportePeriodoPanel.vue'
 import ReporteMetricas from './Reportes/ReporteMetricas.vue'
 import ReporteGraficas from './Reportes/ReporteGraficas.vue'
@@ -47,8 +48,8 @@ onMounted(r.load)
       <button type="button" @click="r.load">Reintentar</button>
     </div>
 
-    <div v-if="r.loading.value" class="loading-cards" aria-live="polite" aria-label="Cargando reporte">
-      <div v-for="item in 4" :key="item" class="skeleton-card" />
+    <div v-if="r.loading.value" class="loading-cards" aria-busy="true" aria-label="Cargando reporte">
+      <AppSkeleton v-for="item in 4" :key="item" variant="card" height="154px" />
     </div>
 
     <template v-else>
@@ -150,31 +151,15 @@ $cream: $ink-100;
 }
 
 .loading-cards {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
   gap: $space-4;
-}
-
-.skeleton-card {
-  min-width: 210px;
-  flex: 1 1 220px;
-  min-height: 154px;
-  padding: $space-5;
-  border: 1px solid rgba($brand-orange, 0.18);
-  border-radius: $radius-lg;
-  background: linear-gradient(105deg, $ink-900 30%, rgba($brand-orange, 0.16) 50%, $ink-900 70%);
-  background-size: 220% 100%;
-  animation: shimmer 1.4s linear infinite;
 }
 
 .report-columns {
   display: flex;
   align-items: stretch;
   gap: $space-4;
-}
-
-@keyframes shimmer {
-  to { background-position: -220% 0; }
 }
 
 @include hover-supported {
@@ -198,7 +183,6 @@ $cream: $ink-100;
 }
 
 @include reduced-motion {
-  .skeleton-card { animation: none; }
   .error-banner button { transition: none; }
 }
 </style>

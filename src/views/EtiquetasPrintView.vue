@@ -9,12 +9,14 @@ import { useRoute } from 'vue-router'
 import EtiquetaPaquete from '@/components/etiquetas/EtiquetaPaquete.vue'
 import { formatoPorAgencia } from '@/components/etiquetas/etiqueta-formatos'
 import { useFormatosEtiqueta } from '@/components/etiquetas/useFormatosEtiqueta'
+import { etiquetasDe } from '@/components/etiquetas/etiqueta-piezas'
 import { paquetesApi, type Warehouse } from '@/services/paquetes.api'
 
 const route = useRoute()
 const { formatos, listo } = useFormatosEtiqueta()
 const activos = computed(() => formatos.value.filter((f) => f.activo !== false))
 const paquetes = ref<Warehouse[]>([])
+const etiquetas = computed(() => etiquetasDe(paquetes.value))
 const cargando = ref(true)
 const error = ref('')
 /** "auto" respeta la agencia de cada caja; cualquier otro valor fuerza ese formato en todas. */
@@ -58,7 +60,7 @@ function imprimir() {
     <div class="barra no-print">
       <div class="barra__info">
         <strong>Etiquetas 4×6</strong>
-        <span v-if="!cargando">{{ paquetes.length }} caja(s) · una por página</span>
+        <span v-if="!cargando">{{ etiquetas.length }} etiqueta(s) de {{ paquetes.length }} warehouse(s) · una por página</span>
       </div>
       <label class="barra__formato">
         <span>Formato</span>
@@ -76,7 +78,7 @@ function imprimir() {
     <p v-else-if="error" class="aviso aviso--error no-print">{{ error }}</p>
 
     <div class="etiquetas">
-      <EtiquetaPaquete v-for="p in paquetes" :key="p._id" :paquete="p" :formato="formatoDe(p)" :formatos="formatos" />
+      <EtiquetaPaquete v-for="e in etiquetas" :key="e.key" :paquete="e.paquete" :pieza="e.pieza" :formato="formatoDe(e.paquete)" :formatos="formatos" />
     </div>
   </div>
 </template>

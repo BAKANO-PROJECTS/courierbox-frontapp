@@ -8,9 +8,7 @@
       <AppButton variant="primary" @click="openCreate">+ Nueva cuenta</AppButton>
     </div>
 
-    <div v-if="loading" class="skeleton-list">
-      <div v-for="i in 3" :key="i" class="skeleton-item"></div>
-    </div>
+    <AppSkeleton v-if="loading" variant="card" :count="3" height="72px" gap="0.75rem" />
 
     <div v-else class="cuenta-list">
       <div v-for="c in cuentas" :key="c._id" class="cuenta-card" :class="{ inactive: !c.activa }">
@@ -61,6 +59,7 @@ import AppButton from '@/components/ui/AppButton.vue'
 import AppInput from '@/components/ui/AppInput.vue'
 import AppSelect from '@/components/ui/AppSelect.vue'
 import AppModal from '@/components/ui/AppModal.vue'
+import AppSkeleton from '@/components/ui/AppSkeleton.vue'
 import { cuentasBancariasAPI } from '@/services/cuentas_bancarias.api'
 import { useToastStore } from '@/stores/toast.store'
 import type { CuentaBancaria } from '@/services/gestiones_compra.api'
@@ -150,13 +149,10 @@ onMounted(load)
   padding: 2px 8px; border-radius: 4px;
 }
 .inactive-chip {
-  font-size: 0.72rem; background: rgba(229,72,77,0.15); color: $signal-red;
+  font-size: 0.72rem; background: rgba($signal-red, 0.15); color: $signal-red;
   padding: 2px 8px; border-radius: 4px;
 }
 .cuenta-actions { display: flex; gap: $space-2; }
 .form-grid { display: flex; flex-direction: column; gap: $space-4; }
 .empty-state { color: $ink-400; padding: $space-6; text-align: center; }
-.skeleton-list { display: flex; flex-direction: column; gap: $space-3; }
-.skeleton-item { height: 72px; background: $ink-700; border-radius: 12px; animation: pulse 1.4s infinite; }
-@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
 </style>

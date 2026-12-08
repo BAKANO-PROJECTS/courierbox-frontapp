@@ -66,6 +66,7 @@ const monthLabel = computed(() => formatMonth(props.month))
 
 <style scoped lang="scss">
 @use '@/styles/tokens/colors' as *;
+@use '@/components/ui/tones' as *;
 @use '@/styles/tokens/space' as *;
 
 .header {
@@ -131,7 +132,7 @@ const monthLabel = computed(() => formatMonth(props.month))
 
   &.is-selected {
     background: $brand-orange;
-    color: $ink-1000;
+    color: $on-orange;
     font-weight: 700;
   }
 

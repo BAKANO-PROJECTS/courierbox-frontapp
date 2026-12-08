@@ -1,7 +1,9 @@
 <script setup lang="ts">
 /**
- * Skeleton placeholder. One shimmer definition lives in styles/base/_global.scss
- * (`.u-skel`); this component only supplies the shapes.
+ * Skeleton placeholder. The shimmer sweep lives in styles/base/_global.scss
+ * (`.u-skel`); this component supplies the shapes and a solid base tone, mixed
+ * from the ink scale so it reads on light and dark cards alike. Announce the
+ * loading state from the caller (aria-busy / a status line): this is decorative.
  *
  *   <AppSkeleton variant="text" :count="3" />
  *   <AppSkeleton variant="card" height="180px" />
@@ -47,6 +49,7 @@ withDefaults(
 </template>
 
 <style scoped lang="scss">
+@use '@/styles/tokens/colors' as *;
 @use '@/styles/tokens/space' as *;
 
 .skel-group {
@@ -103,9 +106,22 @@ withDefaults(
   border-radius: $radius-sm;
 }
 
+/* The global sweep is only a faint highlight; this tone is what makes the shape
+   visible. It follows the theme because $ink-500 does. */
+.skel {
+  background-color: rgba($ink-500, 0.2);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .skel {
     animation: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .skel {
+    forced-color-adjust: none;
+    background: GrayText;
   }
 }
 </style>

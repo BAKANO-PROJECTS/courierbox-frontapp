@@ -1,0 +1,316 @@
+@use 'sass:color';
+@use '@/styles/tokens/colors' as *;
+@use '@/styles/tokens/space' as *;
+@use '@/components/ui/tones' as *;
+
+.sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 280px;
+  height: 100vh;
+  height: 100dvh;
+  background: $ink-900;
+  border-right: 1px solid rgba($ink-500, 0.14);
+  display: flex;
+  flex-direction: column;
+  z-index: 50;
+  transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  overflow: hidden;
+
+  /* The collapsed state is a class on this very element, set from the
+     `expanded` prop. Keying it off the shell's root class through a global
+     selector made Vue's scoped compiler drop the whole selector onto the
+     shell root, so the rail stayed 280px and the content shrank to zero. */
+  &.collapsed { width: 72px; }
+
+  @media (max-width: 768px) {
+    left: -280px;
+    width: 280px;
+    /* visibility (delayed on close) takes the shut drawer out of the tab order. */
+    visibility: hidden;
+    transition: left 0.3s ease, visibility 0s linear 0.3s;
+
+    &.mobile-open {
+      left: 0;
+      visibility: visible;
+      transition: left 0.3s ease;
+      box-shadow: 20px 0 40px $shadow-pop;
+    }
+
+    /* On mobile the rail is a drawer; a desktop collapse must not shrink it. */
+    &.collapsed { left: -280px; width: 280px; }
+    &.collapsed.mobile-open { left: 0; }
+  }
+}
+
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: $space-3;
+  padding: $space-6 $space-4;
+  border-bottom: 1px solid rgba($ink-500, 0.12);
+  position: relative;
+
+  /* At 72px there is no room for mark and button side by side. */
+  .sidebar.collapsed & {
+    flex-direction: column;
+    gap: $space-3;
+    padding: $space-5 $space-2;
+
+    .collapse-btn { margin-left: 0; }
+
+    @media (max-width: 768px) {
+      flex-direction: row;
+      padding: $space-6 $space-4;
+    }
+  }
+}
+
+/* A normal flex item pushed right: the sidebar clips its overflow, so a button
+   hanging off the edge was rendered sliced in half. */
+.collapse-btn {
+  margin-left: auto;
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  background: linear-gradient(180deg, $brand-orange, color.adjust($brand-orange, $lightness: -12%));
+  border: 1px solid rgba($brand-orange, 0.6);
+  color: $on-orange;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 0.7rem;
+  box-shadow: 0 8px 20px $shadow-pop, 0 0 0 2px rgba($brand-orange, 0.12);
+  transition: transform 0.2s, box-shadow 0.2s;
+
+  &:hover {
+    transform: scale(1.05);
+    box-shadow: 0 10px 24px $shadow-pop, 0 0 0 3px rgba($brand-orange, 0.22);
+  }
+
+  &:focus-visible { outline: 2px solid $brand-orange; outline-offset: 2px; }
+
+  i {
+    transition: transform 0.3s ease;
+    &.rotated { transform: rotate(180deg); }
+  }
+
+  @media (max-width: 768px) { display: none; }
+}
+
+.sidebar-nav {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: $space-3 $space-3 $space-4;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: rgba($ink-500, 0.35) transparent;
+  touch-action: pan-y;
+}
+
+.nav-group-items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.nav-section-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  margin-top: $space-2;
+  padding: $space-2 $space-3;
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 0.66rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: $ink-400;
+  cursor: pointer;
+  transition: color 0.15s ease, background 0.15s ease;
+
+  i {
+    font-size: 0.6rem;
+    transition: transform 0.2s ease;
+    &.folded { transform: rotate(-90deg); }
+  }
+
+  &:hover { color: $ink-200; background: rgba($ink-500, 0.08); }
+  &:focus-visible { outline: 2px solid $brand-orange; outline-offset: -2px; }
+}
+
+.nav-divider {
+  height: 1px;
+  background: rgba($ink-500, 0.14);
+  margin: $space-2 $space-3;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: $space-3;
+  width: 100%;
+  padding: 6px $space-2;
+  background: transparent;
+  border: none;
+  border-radius: 10px;
+  color: $ink-300;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+  text-align: left;
+  position: relative;
+  font-family: inherit;
+
+  &:focus-visible { outline: 2px solid $brand-orange; outline-offset: -2px; }
+
+  .nav-icon-wrapper {
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    flex-shrink: 0;
+    transition: background 0.15s ease;
+    font-size: 1rem;
+  }
+
+  .nav-label {
+    font-size: 0.9rem;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  &:hover {
+    background: rgba($ink-500, 0.1);
+    color: $ink-100;
+  }
+
+  /* Tint, orange text, bolder label and an edge bar: never colour alone. */
+  &.active {
+    background: rgba($brand-orange, 0.1);
+    color: $brand-orange;
+
+    .nav-label { font-weight: 650; }
+    .nav-icon-wrapper { background: rgba($brand-orange, 0.16); }
+
+    &::before {
+      content: '';
+      position: absolute;
+      left: 0; /* on the item, not the rail edge, where it read as a stray sliver */
+      top: 50%;
+      transform: translateY(-50%);
+      width: 3px;
+      height: 22px;
+      background: $brand-orange;
+      border-radius: 0 3px 3px 0;
+    }
+  }
+}
+
+.sidebar-footer {
+  display: flex;
+  align-items: center;
+  gap: $space-3;
+  padding: $space-4;
+  border-top: 1px solid rgba($ink-500, 0.12);
+
+  .sidebar.collapsed & {
+    flex-direction: column;
+    padding: $space-3 $space-2;
+
+    @media (max-width: 768px) { flex-direction: row; padding: $space-4; }
+  }
+}
+
+.sidebar-user {
+  display: flex;
+  align-items: center;
+  gap: $space-3;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.user-avatar-mini {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, $brand-orange, $brand-orange-deep);
+  color: $on-orange;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.85rem;
+  flex-shrink: 0;
+}
+
+.user-info-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+
+  .user-name,
+  .user-email {
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow: hidden;
+  }
+
+  .user-name { font-size: 0.85rem; font-weight: 600; color: $ink-100; }
+  .user-email { font-size: 0.7rem; color: $ink-400; }
+}
+
+.logout-icon-btn {
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 1px solid rgba($ink-500, 0.22);
+  border-radius: 10px;
+  color: $ink-400;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  flex-shrink: 0;
+
+  &:focus-visible { outline: 2px solid $brand-orange; outline-offset: 2px; }
+
+  &:hover {
+    background: rgba($signal-red, 0.1);
+    color: $danger-text;
+    border-color: rgba($signal-red, 0.3);
+  }
+}
+
+@media (forced-colors: active) {
+  .nav-item.active { outline: 2px solid Highlight; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar,
+  .sidebar.mobile-open,
+  .nav-item,
+  .nav-section-label i,
+  .collapse-btn,
+  .collapse-btn i { transition: none; }
+}

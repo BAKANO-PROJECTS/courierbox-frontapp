@@ -39,6 +39,7 @@ const size = computed(() => formatFileSize(props.file.size))
 
 <style scoped lang="scss">
 @use '@/styles/tokens/colors' as *;
+@use '@/components/ui/tones' as *;
 @use '@/styles/tokens/space' as *;
 
 .selected {
@@ -135,7 +136,7 @@ const size = computed(() => formatFileSize(props.file.size))
 
   &:hover { background: rgba($ink-600, 0.9); }
 
-  &.danger { background: rgba($signal-red, 0.12); color: #ff8a8f; }
+  &.danger { background: rgba($signal-red, 0.12); color: $danger-text; }
 }
 
 @media (prefers-reduced-motion: reduce) {

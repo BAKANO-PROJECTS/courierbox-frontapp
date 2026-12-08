@@ -57,7 +57,7 @@
           <p class="info-row"><span>Costo de venta</span><strong>${{ gestion.costoVenta.toFixed(2) }}</strong></p>
           <p class="info-row"><span>Comisión</span><strong>${{ gestion.valorComision.toFixed(2) }}</strong></p>
           <p class="info-row"><span>Margen</span><strong :class="margin >= 0 ? 'green' : 'red'">${{ margin.toFixed(2) }}</strong></p>
-          <p class="info-row"><span>Pagado</span><strong class="green">{{ formatCurrency(pagado) }}</strong></p>
+          <p class="info-row"><span>Cobrado <small class="muted">(reserva + abonos)</small></span><strong class="green">{{ formatCurrency(pagado) }}</strong></p>
           <p class="info-row">
             <span>Saldo pendiente</span>
             <strong :class="saldoPendiente > 0 ? 'red' : 'green'">{{ formatCurrency(saldoPendiente) }}</strong>
@@ -69,7 +69,7 @@
               <AppButton v-if="puedeAbonar" variant="outline" size="sm" @click="showAbonoModal = true">
                 Registrar abono
               </AppButton>
-              <AppButton v-if="puedeAbonar" variant="primary" size="sm" @click="confirmarPago" :disabled="confirmingPayment">
+              <AppButton v-if="puedeAbonar" variant="primary" size="sm" @click="pending = 'saldar'" :disabled="confirmingPayment">
                 {{ confirmingPayment ? 'Confirmando...' : 'Saldar todo' }}
               </AppButton>
             </span>
@@ -139,7 +139,8 @@
               :key="s.value"
               class="estado-btn"
               :class="{ active: gestion.estado === s.value }"
-              @click="cambiarEstado(s.value)"
+              :disabled="changingEstado"
+              @click="pedirCambioEstado(s.value)"
             >{{ s.label }}</button>
           </div>
         </div>
@@ -182,7 +183,24 @@
       </div>
     </div>
   </div>
-  <div v-else class="loading-state">Cargando gestión...</div>
+  <div v-else class="page skeleton-page" aria-busy="true" aria-label="Cargando gestión">
+    <AppSkeleton variant="title" width="180px" />
+    <div class="detail-grid">
+      <div class="detail-main">
+        <AppSkeleton variant="card" height="96px" />
+        <div v-for="n in 3" :key="n" class="detail-card">
+          <AppSkeleton variant="title" width="35%" />
+          <AppSkeleton variant="text" :count="4" />
+        </div>
+      </div>
+      <div class="detail-sidebar">
+        <div class="detail-card">
+          <AppSkeleton variant="title" width="45%" />
+          <AppSkeleton variant="text" :count="6" />
+        </div>
+      </div>
+    </div>
+  </div>
 
   <AbonoModal
     :show="showAbonoModal"
@@ -191,295 +209,65 @@
     @close="showAbonoModal = false"
     @save="registrarAbono"
   />
+  <AppConfirmModal
+    :open="pending !== null"
+    :title="confirmCopy.title"
+    :message="confirmCopy.message"
+    :confirm-label="confirmCopy.label"
+    :variant="confirmCopy.variant"
+    :confirm-loading="confirmingPayment || changingEstado"
+    loading-label="Guardando…"
+    @cancel="pending = null"
+    @confirm="runPending"
+  />
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
-import { useRoute } from 'vue-router'
+import { computed, ref } from 'vue'
 import AppButton from '@/components/ui/AppButton.vue'
-import { gestionesCompraAPI } from '@/services/gestiones_compra.api'
-import { useToastStore } from '@/stores/toast.store'
-import type { GestionCompra } from '@/services/gestiones_compra.api'
-import { formatCurrency, formatDate as formatCalendarDate, formatDateTime as formatInstant } from '@/utils/format'
-import AbonoModal, { type AbonoPayload } from './AbonoModal.vue'
+import AppSkeleton from '@/components/ui/AppSkeleton.vue'
+import AppConfirmModal from '@/components/ui/AppConfirmModal.vue'
+import { formatCurrency } from '@/utils/format'
+import AbonoModal from './AbonoModal.vue'
+import {
+  useGestionDetail, estados, estadoLabel, paymentLabel, metodoLabel, formatDate, formatDateTime,
+} from './useGestionDetail'
 
-const route = useRoute()
-const toast = useToastStore()
+const {
+  gestion, loading, confirming, notifying, confirmingPayment, markingPurchased, changingEstado,
+  showAbonoModal, savingAbono, contacto, asesor, cuentaText, margin, saldoPendiente, pagado,
+  abonos, puedeAbonar, viewUrl, confirmarReserva, confirmarPago, registrarAbono, marcarComprada,
+  cambiarEstado, reNotificar, copyLink,
+} = useGestionDetail()
 
-const gestion = ref<GestionCompra | null>(null)
-const loading = ref(true)
-const confirming = ref(false)
-const notifying = ref(false)
-const confirmingPayment = ref(false)
-const markingPurchased = ref(false)
-const showAbonoModal = ref(false)
-const savingAbono = ref(false)
-
-const paymentLabels: Record<string, string> = {
-  pendiente: 'Pendiente',
-  verificando: 'Verificando',
-  parcial: 'Pago parcial',
-  confirmado: 'Confirmado',
-  rechazado: 'Rechazado',
-  reembolsado: 'Reembolsado',
-}
-function paymentLabel(value?: string) { return paymentLabels[value || 'pendiente'] || value || 'Pendiente' }
-
-const metodoLabels: Record<string, string> = {
-  efectivo: 'Efectivo',
-  transferencia: 'Transferencia',
-  tarjeta: 'Tarjeta',
-  deposito: 'Depósito',
-  otro: 'Otro',
-}
-function metodoLabel(value?: string) { return metodoLabels[value || 'otro'] || 'Otro' }
-
-const id = computed(() => route.params.id as string)
-
-const contacto = computed(() => typeof gestion.value?.contactoId === 'object' ? gestion.value.contactoId as any : null)
-const asesor = computed(() => typeof gestion.value?.asesorId === 'object' ? gestion.value.asesorId as any : null)
-const cuenta = computed(() => typeof gestion.value?.cuentaBancariaId === 'object' ? gestion.value.cuentaBancariaId as any : null)
-const cuentaText = computed(() => cuenta.value ? `${cuenta.value.banco} · ${cuenta.value.numeroCuenta}` : '—')
-const margin = computed(() => (gestion.value?.valorTotal ?? 0) - (gestion.value?.valorComision ?? 0) - (gestion.value?.costoVenta ?? 0))
-
-const pagado = computed(() => Number(gestion.value?.valorPagado ?? 0))
-/** What the client still owes. Rounded because it is a difference of two decimals. */
-const saldoPendiente = computed(() =>
-  Math.max(0, Math.round(((gestion.value?.valorTotal ?? 0) - pagado.value) * 100) / 100),
-)
-const abonos = computed(() => gestion.value?.abonos ?? [])
-const puedeAbonar = computed(
-  () => saldoPendiente.value > 0 && !['rechazado', 'reembolsado'].includes(gestion.value?.estadoPago ?? ''),
+/** Irreversible steps wait for an explicit yes: settling the balance and cancelling the gestión. */
+const pending = ref<'saldar' | 'cancelar' | null>(null)
+const confirmCopy = computed(() =>
+  pending.value === 'saldar'
+    ? {
+        title: '¿Saldar todo?',
+        message: `Se registrará un pago de ${formatCurrency(saldoPendiente.value)} y la gestión quedará pagada.`,
+        label: 'Saldar todo',
+        variant: 'warning' as const,
+      }
+    : {
+        title: '¿Cancelar la gestión?',
+        message: 'La gestión pasará a estado Cancelado.',
+        label: 'Cancelar gestión',
+        variant: 'danger' as const,
+      },
 )
 
-const estados = [
-  { value: 'borrador', label: 'Borrador' },
-  { value: 'activa', label: 'Activa' },
-  { value: 'completado', label: 'Completado' },
-  { value: 'cancelado', label: 'Cancelado' },
-]
-
-const viewUrl = computed(() => `${window.location.origin}/compra/${gestion.value?.viewToken ?? ''}`)
-
-function estadoLabel(e: string) {
-  return { borrador: 'Borrador', activa: 'Activa', completado: 'Completado', cancelado: 'Cancelado' }[e] ?? e
-}
-/** `fechaEntregaTentativa` is a calendar day; the audit trail is a real instant. */
-const formatDate = (iso: string) =>
-  formatCalendarDate(iso, { day: '2-digit', month: 'long', year: 'numeric' })
-const formatDateTime = (iso: string) => formatInstant(iso, { dateStyle: 'short', timeStyle: 'short' })
-
-async function loadGestion() {
-  loading.value = true
-  try { gestion.value = await gestionesCompraAPI.getById(id.value) }
-  finally { loading.value = false }
+function pedirCambioEstado(estado: string) {
+  if (estado === 'cancelado' && gestion.value?.estado !== 'cancelado') pending.value = 'cancelar'
+  else cambiarEstado(estado)
 }
 
-async function confirmarReserva() {
-  confirming.value = true
-  try {
-    await gestionesCompraAPI.confirmarReserva(id.value)
-    await loadGestion()
-    toast.showNotification('Reserva confirmada', 'success')
-  } catch (e: any) { toast.showNotification(e?.message ?? 'Error', 'error') }
-  finally { confirming.value = false }
+async function runPending() {
+  if (pending.value === 'saldar') await confirmarPago()
+  else if (pending.value === 'cancelar') await cambiarEstado('cancelado')
+  pending.value = null
 }
-
-/** Settles whatever is left, rather than the full price — part of it may be paid. */
-async function confirmarPago() {
-  if (!gestion.value) return
-  confirmingPayment.value = true
-  try {
-    await gestionesCompraAPI.confirmarPago(id.value, saldoPendiente.value)
-    await loadGestion()
-    toast.showNotification('Pago confirmado y registrado en reportes', 'success')
-  } catch (e: any) { toast.showNotification(e?.message ?? 'No se pudo confirmar el pago', 'error') }
-  finally { confirmingPayment.value = false }
-}
-
-async function registrarAbono(payload: AbonoPayload) {
-  savingAbono.value = true
-  try {
-    await gestionesCompraAPI.registrarAbono(id.value, payload)
-    await loadGestion()
-    showAbonoModal.value = false
-    toast.showNotification('Abono registrado', 'success')
-  } catch (e: any) { toast.showNotification(e?.message ?? 'No se pudo registrar el abono', 'error') }
-  finally { savingAbono.value = false }
-}
-
-async function marcarComprada() {
-  markingPurchased.value = true
-  try {
-    await gestionesCompraAPI.marcarComprada(id.value)
-    await loadGestion()
-    toast.showNotification('Compra registrada en la bitácora', 'success')
-  } catch (e: any) { toast.showNotification(e?.message ?? 'No se pudo actualizar la compra', 'error') }
-  finally { markingPurchased.value = false }
-}
-
-async function cambiarEstado(estado: string) {
-  try {
-    await gestionesCompraAPI.update(id.value, { estado: estado as any })
-    await loadGestion()
-    toast.showNotification('Estado actualizado', 'success')
-  } catch (e: any) { toast.showNotification(e?.message ?? 'Error', 'error') }
-}
-
-async function reNotificar() {
-  notifying.value = true
-  try {
-    await gestionesCompraAPI.reNotificar(id.value)
-    toast.showNotification('Notificación reenviada', 'success')
-    await loadGestion()
-  } catch (e: any) { toast.showNotification(e?.message ?? 'Error', 'error') }
-  finally { notifying.value = false }
-}
-
-function copyLink() {
-  navigator.clipboard.writeText(viewUrl.value)
-  toast.showNotification('Enlace copiado', 'success')
-}
-
-onMounted(loadGestion)
 </script>
 
-<style scoped lang="scss">
-
-@use '@/styles/tokens/colors' as *;
-@use '@/styles/tokens/space' as *;
-
-.abonos-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-
-.abono-row {
-  padding: 0.75rem 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
-
-  &:last-child {
-    border-bottom: none;
-  }
-}
-
-.abono-main {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.75rem;
-
-  strong {
-    font-size: 1.05rem;
-  }
-}
-
-.abono-meta {
-  font-size: 0.82rem;
-  opacity: 0.75;
-}
-
-.abono-sub {
-  display: flex;
-  justify-content: space-between;
-  gap: 0.75rem;
-  font-size: 0.78rem;
-  margin-top: 0.2rem;
-}
-
-.abono-notas {
-  margin: 0.35rem 0 0;
-  font-size: 0.8rem;
-}
-
-.page { display: flex; flex-direction: column; gap: $space-5; padding: $space-6; }
-.page-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: $space-3; }
-.btn-back { background: none; border: none; color: $brand-orange; cursor: pointer; font-size: 0.9rem; }
-.header-right { display: flex; align-items: center; gap: $space-3; }
-
-.detail-grid {
-  display: flex; align-items: flex-start; flex-wrap: wrap; gap: $space-5;
-}
-.detail-main { display: flex; flex: 1 1 620px; min-width: 0; flex-direction: column; gap: $space-4; }
-.detail-sidebar { display: flex; flex: 1 1 280px; min-width: 0; flex-direction: column; gap: $space-4; }
-
-.detail-card {
-  background: $ink-900; border: 1px solid $ink-500; border-radius: 12px;
-  padding: $space-5;
-}
-.card-title { color: $fg-dark; font-size: 0.9rem; font-weight: 700; margin: 0 0 $space-4; text-transform: uppercase; letter-spacing: 0.04em; }
-.info-row {
-  display: flex; flex-wrap: wrap; gap: $space-2;
-  align-items: center; padding: $space-2 0;
-  border-bottom: 1px solid $ink-700;
-  &:last-child { border-bottom: none; }
-  > span:first-child { flex: 0 1 140px; color: #f2dcc7; font-size: 0.82rem; }
-  > strong, > a, > .reserva-group, > .muted { flex: 1 1 180px; }
-}
-.timeline-steps { display: flex; flex-wrap: wrap; gap: $space-3; }
-.timeline-step {
-  flex: 1 1 180px; display: flex; align-items: center; gap: $space-3; padding: $space-4;
-  border-radius: 14px; border: 1px solid rgba($brand-orange, .3); background: rgba($brand-orange, .06);
-  opacity: .58; transition: transform 180ms ease, opacity 180ms ease, border-color 180ms ease;
-  &.done { opacity: 1; transform: translateY(-2px); }
-  > div { display: flex; flex-direction: column; gap: 3px; }
-  small { color: #f2dcc7; }
-}
-.timeline-icon { width: 40px; height: 40px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; }
-.timeline-step.created .timeline-icon { color: #7fb3ff; background: rgba(60, 130, 246, .16); }
-.timeline-step.paid.done { border-color: $signal-green; }
-.timeline-step.paid .timeline-icon { color: $signal-green; background: rgba($signal-green, .14); }
-.timeline-step.delivered.done { border-color: #a78bfa; }
-.timeline-step.delivered .timeline-icon { color: #c4b5fd; background: rgba(139, 92, 246, .16); }
-@media (prefers-reduced-motion: reduce) { .timeline-step { transition: none; } }
-.orange { color: $brand-orange; font-size: 1.1rem; }
-.green { color: $signal-green; }
-.red { color: $signal-red; }
-.muted { color: $ink-400; }
-.link { color: $brand-orange; font-size: 0.85rem; word-break: break-all; }
-
-.reserva-group { display: flex; align-items: center; gap: $space-2; flex-wrap: wrap; }
-.chip { padding: 3px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; }
-.chip.green { background: rgba(43,187,146,0.15); color: $signal-green; }
-
-.estado-buttons { display: flex; flex-wrap: wrap; gap: $space-2; }
-.estado-btn {
-  padding: $space-2 $space-4; border-radius: 8px; border: 1px solid $ink-500;
-  background: $ink-700; color: $ink-300; cursor: pointer; font-size: 0.85rem;
-  transition: all 0.15s;
-  &:hover { border-color: $brand-orange; color: $fg-dark; }
-  &.active { border-color: $brand-orange; background: rgba(240,138,31,0.15); color: $fg-dark; font-weight: 600; }
-}
-
-.link-row { display: flex; align-items: center; gap: $space-3; flex-wrap: wrap; }
-.public-link { font-size: 0.78rem; color: $ink-300; word-break: break-all; background: $ink-700; padding: $space-2 $space-3; border-radius: 6px; }
-
-.compra-img { max-width: 100%; border-radius: 8px; }
-.evidence-images { display: flex; flex-wrap: wrap; gap: $space-3; }
-.evidence-images img { flex: 1 1 220px; min-width: 0; max-width: 100%; max-height: 320px; object-fit: contain; border-radius: 8px; background: $ink-1000; }
-
-.estado-badge {
-  display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 600;
-}
-.estado-activa { background: rgba(43,187,146,0.15); color: $signal-green; }
-.estado-borrador { background: rgba(111,111,122,0.2); color: $ink-300; }
-.estado-completado { background: rgba(43,187,146,0.25); color: $signal-green; }
-.estado-cancelado { background: rgba(229,72,77,0.15); color: $signal-red; }
-
-.audit-list { display: flex; flex-direction: column; gap: $space-3; }
-.audit-entry {
-  display: flex; flex-direction: column; gap: 2px;
-  padding: $space-2 0; border-bottom: 1px solid $ink-700;
-  &:last-child { border-bottom: none; }
-}
-.audit-action { font-size: 0.82rem; font-weight: 700; color: $fg-dark; text-transform: capitalize; }
-.audit-who { font-size: 0.78rem; color: $brand-orange; }
-.audit-date { font-size: 0.72rem; color: $ink-400; }
-.audit-notes { font-size: 0.78rem; color: $ink-300; }
-
-.loading-state { padding: $space-8; text-align: center; color: $ink-400; }
-</style>
+<style scoped lang="scss" src="./gestion-detail.scss"></style>

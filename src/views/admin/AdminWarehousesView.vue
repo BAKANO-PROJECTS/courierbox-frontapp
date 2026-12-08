@@ -53,9 +53,14 @@ onMounted(() => {
         <p>Cada caja que entró con su WR. Busca, revisa su detalle e imprime las etiquetas de bodega (4×6).</p>
       </div>
       <div class="stats" aria-live="polite">
-        <div><span>Cajas</span><strong>{{ w.total.value }}</strong></div>
-        <div><span>Peso</span><strong>{{ w.pesoTotalLb.value.toFixed(2) }} lb</strong></div>
-        <div><span>Sin factura</span><strong>{{ w.sinFactura.value }}</strong></div>
+        <template v-if="w.cargando.value && !w.cargado.value">
+          <div v-for="k in ['Cajas', 'Peso', 'Sin factura']" :key="k"><span>{{ k }}</span><AppSkeleton variant="title" width="3.5rem" /></div>
+        </template>
+        <template v-else>
+          <div><span>Cajas</span><strong>{{ w.total.value }}</strong></div>
+          <div><span>Peso</span><strong>{{ w.pesoTotalLb.value.toFixed(2) }} lb</strong></div>
+          <div><span>Sin factura</span><strong>{{ w.sinFactura.value }}</strong></div>
+        </template>
       </div>
     </header>
 
@@ -86,7 +91,7 @@ onMounted(() => {
     </Transition>
 
     <section class="panel">
-      <div v-if="w.cargando.value && !w.cargado.value" aria-busy="true"><AppSkeleton variant="card" height="52px" :count="6" gap="0.5rem" /></div>
+      <div v-if="w.cargando.value && !w.cargado.value" role="status" aria-busy="true" aria-label="Cargando warehouses"><AppSkeleton variant="table-row" :count="8" /></div>
       <p v-else-if="!w.paquetes.value.length" class="empty">
         <i class="fa-solid fa-boxes-stacked" aria-hidden="true" />
         {{ w.hayFiltros.value ? 'Ninguna caja con esos filtros.' : 'Todavía no hay cajas ingresadas.' }}

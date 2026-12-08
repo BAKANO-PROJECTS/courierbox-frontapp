@@ -76,8 +76,8 @@ const emit = defineEmits<{ filtrar: [estado: FiltroEstado]; refrescar: [] }>()
   font-size: 0.82rem;
   font-weight: 650;
 
-  &:hover:not(:disabled) { color: #fff; border-color: rgba($brand-orange, 0.45); }
-  &.active { color: ui.$black-soft; background: $brand-orange; border-color: $brand-orange; }
+  &:hover:not(:disabled) { color: ui.$cream; border-color: rgba($brand-orange, 0.45); }
+  &.active { color: #06060A; background: $brand-orange; border-color: $brand-orange; }
 }
 
 .refresh-button {

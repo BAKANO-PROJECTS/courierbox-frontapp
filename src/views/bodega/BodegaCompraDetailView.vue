@@ -2,6 +2,7 @@
 /** One purchase seen from the warehouse: its data and the reception flow. */
 import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import AppSkeleton from '@/components/ui/AppSkeleton.vue'
 import RegistrarEnvioModal from './Compras/RegistrarEnvioModal.vue'
 import { gestionesCompraAPI, type GestionCompra } from '@/services/gestiones_compra.api'
 import { useToastStore } from '@/stores/toast.store'
@@ -70,7 +71,10 @@ onMounted(async () => {
       <i class="fa-solid fa-arrow-left" aria-hidden="true" /> Compras
     </button>
 
-    <div v-if="loading" class="loading">Cargando compra...</div>
+    <div v-if="loading" class="loading" aria-busy="true">
+      <AppSkeleton variant="card" height="160px" />
+      <AppSkeleton variant="card" height="240px" />
+    </div>
 
     <template v-else-if="gestion">
       <section class="card info">
@@ -132,7 +136,7 @@ onMounted(async () => {
 
 .detail { display: flex; flex-direction: column; gap: $space-4; }
 .back { align-self: flex-start; background: transparent; border: none; color: $brand-orange; cursor: pointer; padding: 0; display: inline-flex; align-items: center; gap: $space-2; }
-.loading { color: $ink-400; text-align: center; padding: $space-6 0; }
+.loading { display: flex; flex-direction: column; gap: $space-4; }
 .card { background: $ink-900; border: 1px solid $ink-700; border-radius: 16px; padding: $space-5; display: flex; flex-direction: column; gap: $space-4; }
 .card h3 { margin: 0; color: $fg-dark; font-size: 1.05rem; display: flex; align-items: center; gap: $space-2; }
 .info-head { display: flex; align-items: flex-start; justify-content: space-between; gap: $space-3; }
@@ -157,7 +161,7 @@ onMounted(async () => {
 
 .btn { display: inline-flex; align-items: center; gap: $space-2; border-radius: 12px; padding: $space-3 $space-4; font-weight: 700; cursor: pointer; border: 1px solid transparent; }
 .btn.lg { padding: $space-4 $space-5; font-size: 1rem; }
-.btn.primary { background: $brand-orange; color: $ink-1000; &:disabled { opacity: 0.5; cursor: not-allowed; } }
+.btn.primary { background: $brand-orange; color: #06060A; &:disabled { opacity: 0.5; cursor: not-allowed; } }
 
 @media (max-width: 640px) { .meta { gap: $space-3; } }
 </style>

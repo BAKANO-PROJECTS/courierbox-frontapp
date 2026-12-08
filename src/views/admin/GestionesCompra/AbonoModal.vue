@@ -205,7 +205,7 @@ function submit() {
 }
 
 .field-error {
-  color: #ff6b6b;
+  color: $signal-red;
   font-size: 0.78rem;
 }
 
@@ -232,7 +232,7 @@ function submit() {
 
 .btn-primary {
   background: $brand-orange;
-  color: #fff;
+  color: #06060A;
   display: inline-flex;
   align-items: center;
   gap: $space-2;

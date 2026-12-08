@@ -121,7 +121,7 @@ async function onSubmit(referencia: string, comprobante: File | null) {
 .hero-section {
   padding: 160px 0 60px;
   text-align: center;
-  background: linear-gradient(135deg, $ink-1000 0%, color.adjust($ink-1000, $lightness: 5%) 100%);
+  background: linear-gradient(135deg, $ink-1000 0%, $ink-850 100%);
 
   h1 {
     font-size: 2.5rem;

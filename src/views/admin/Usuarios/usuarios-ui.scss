@@ -23,7 +23,7 @@
 
     &.danger:hover {
       background: rgba($signal-red, 0.15);
-      color: #ff8a8f;
+      color: $signal-red;
       border-color: rgba($signal-red, 0.2);
     }
   }
@@ -51,7 +51,7 @@
       margin: 0 auto $space-4;
       font-size: 1.2rem;
 
-      &.danger { background: rgba($signal-red, 0.12); color: #ff8a8f; }
+      &.danger { background: rgba($signal-red, 0.12); color: $signal-red; }
     }
 
     h3 {
@@ -177,7 +177,7 @@
       border: 1px solid rgba($signal-red, 0.15);
       border-radius: 10px;
       background: rgba($signal-red, 0.08);
-      color: #ff8a8f;
+      color: $signal-red;
       font-size: 0.85rem;
     }
   }

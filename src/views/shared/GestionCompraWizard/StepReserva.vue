@@ -237,7 +237,7 @@ defineExpose({
 }
 .check {
   position: absolute; right: 12px; top: 12px;
-  background: $brand-orange; color: #fff; width: 20px; height: 20px;
+  background: $brand-orange; color: #06060A; width: 20px; height: 20px;
   border-radius: 50%; font-size: 0.75rem;
   display: flex; align-items: center; justify-content: center;
 }

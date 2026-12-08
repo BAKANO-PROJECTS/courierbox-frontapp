@@ -18,7 +18,7 @@
     cursor: pointer;
 
     &:disabled { opacity: 0.5; cursor: not-allowed; }
-    &.primary { background: $brand-orange; color: $ink-1000; }
+    &.primary { background: $brand-orange; color: #06060A; }
     &.ghost { background: rgba($ink-700, 0.8); border-color: rgba($ink-500, 0.25); color: $ink-200; }
     &.sm { min-height: 36px; padding: 0 $space-4; font-size: 0.82rem; }
   }

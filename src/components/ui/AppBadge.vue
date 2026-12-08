@@ -26,7 +26,7 @@ withDefaults(defineProps<Props>(), { tone: "neutral", pulse: false });
   letter-spacing: 0.08em;
   text-transform: uppercase;
   border: 1px solid var(--border);
-  background: rgba(255, 255, 255, 0.04);
+  background: color-mix(in srgb, currentColor 5%, transparent);
 
   &__dot {
     width: 8px; height: 8px; border-radius: 50%;
