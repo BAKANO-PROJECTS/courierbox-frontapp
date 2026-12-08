@@ -152,7 +152,7 @@ function submit() {
   align-items: center;
   gap: $space-2;
   background: $brand-orange;
-  color: #fff;
+  color: #06060A;
   border: none;
   padding: 0.85rem 1.5rem;
   border-radius: 10px;
@@ -175,8 +175,8 @@ function submit() {
 .loader {
   width: 20px;
   height: 20px;
-  border: 3px solid rgba(#fff, 0.3);
-  border-bottom-color: #fff;
+  border: 3px solid rgba(#06060A, 0.3);
+  border-bottom-color: #06060A;
   border-radius: 50%;
   display: inline-block;
   animation: spin 0.7s linear infinite;

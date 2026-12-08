@@ -13,7 +13,7 @@
     background: $brand-orange;
     border: none;
     border-radius: 12px;
-    color: $ink-1000;
+    color: #06060A;
     font-weight: 700;
     font-size: 0.95rem;
     font-family: inherit;
@@ -40,7 +40,7 @@
     &:hover { background: rgba($ink-500, 0.15); color: $fg-dark; }
 
     &.danger {
-      color: #ff8a8f;
+      color: $signal-red;
       border-color: rgba($signal-red, 0.3);
 
       &:hover { background: rgba($signal-red, 0.1); }

@@ -63,7 +63,7 @@ withDefaults(defineProps<{ count?: number }>(), { count: 4 })
     content: '';
     position: absolute;
     inset: 0;
-    background: linear-gradient(90deg, transparent, rgba(#fff, 0.05), transparent);
+    background: linear-gradient(90deg, transparent, rgba($ink-100, 0.05), transparent);
     transform: translateX(-100%);
     animation: shimmer 1.35s infinite;
   }

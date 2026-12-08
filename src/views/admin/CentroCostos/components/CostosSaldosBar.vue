@@ -81,7 +81,7 @@ defineEmits<{ (e: 'toggle'): void }>()
   small { font-size: 0.72rem; color: $ink-400; }
 }
 
-.saldos-bar.debe .saldo:first-child strong { color: #ff8a8f; }
+.saldos-bar.debe .saldo:first-child strong { color: $signal-red; }
 
 .toggle {
   margin-left: auto;

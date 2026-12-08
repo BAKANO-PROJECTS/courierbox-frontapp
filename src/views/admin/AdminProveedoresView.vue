@@ -240,7 +240,7 @@ onMounted(p.loadAll)
   font-weight: 700;
 }
 
-.btn-primary { background: $brand-orange; color: $ink-1000; }
+.btn-primary { background: $brand-orange; color: #06060A; }
 .btn-secondary { background: rgba($ink-700, 0.8); color: $fg-dark; }
 
 .empty {

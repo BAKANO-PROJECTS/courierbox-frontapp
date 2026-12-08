@@ -214,11 +214,11 @@ function formatMonth(key: string) {
   background: linear-gradient(90deg, $brand-orange, color.adjust($brand-orange, $lightness: 12%));
 
   &.category {
-    background: linear-gradient(90deg, #7c9cff, #9cb3ff);
+    background: linear-gradient(90deg, $signal-blue, rgba($signal-blue, 0.7));
   }
 
   &.provider {
-    background: linear-gradient(90deg, #7fd8c7, #9ae6b4);
+    background: linear-gradient(90deg, $signal-green, rgba($signal-green, 0.7));
   }
 }
 </style>

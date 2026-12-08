@@ -157,7 +157,7 @@ function costoEnvio(e: EnvioDomicilio) {
   transition: all 0.2s;
 
   &:hover { color: $brand-orange; }
-  &.pagado { color: #81c784; }
+  &.pagado { color: $signal-green; }
 }
 
 .file-link { color: $brand-orange; text-decoration: none; font-weight: 600; }

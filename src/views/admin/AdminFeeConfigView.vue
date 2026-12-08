@@ -2,6 +2,7 @@
 /** Fee rules that drive the asesor's quote calculator. */
 import { onMounted, ref } from 'vue'
 import AppConfirmModal from '@/components/ui/AppConfirmModal.vue'
+import AppSkeleton from '@/components/ui/AppSkeleton.vue'
 import FeeConfigList from './FeeConfig/FeeConfigList.vue'
 import FeeConfigWizard from './FeeConfig/FeeConfigWizard.vue'
 import { useFeeConfig, type WizardForm } from './FeeConfig/useFeeConfig'
@@ -34,9 +35,7 @@ onMounted(fee.load)
       <button class="btn-primary" @click="showWizard = true"><i class="fa-solid fa-plus" /> Nueva tarifa</button>
     </div>
 
-    <div v-if="fee.loading.value" class="loading">
-      <i class="fa-solid fa-circle-notch fa-spin" /> Cargando...
-    </div>
+    <AppSkeleton v-if="fee.loading.value" variant="card" :count="3" height="96px" gap="1rem" />
 
     <div v-else-if="!fee.hasConfig.value" class="onboarding-card">
       <div class="onboarding-icon"><i class="fa-solid fa-wand-magic-sparkles" /></div>
@@ -133,14 +132,5 @@ onMounted(fee.load)
 
   h2 { margin: 0; font-size: 1.3rem; }
   p { color: $ink-400; margin: 0; max-width: 480px; }
-}
-
-.loading {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: $space-3;
-  padding: $space-8 0;
-  color: $ink-500;
 }
 </style>

@@ -49,9 +49,9 @@
     font-size: 0.7rem;
     font-weight: 600;
 
-    &.badge-blue { background: rgba(#64b5f6, 0.12); color: #64b5f6; }
+    &.badge-blue { background: rgba($signal-blue, 0.12); color: $signal-blue; }
     &.badge-orange { background: rgba($brand-orange, 0.12); color: $brand-orange; }
-    &.badge-green { background: rgba(#81c784, 0.12); color: #81c784; }
+    &.badge-green { background: rgba($signal-green, 0.12); color: $signal-green; }
     &.badge-gray { background: rgba($ink-500, 0.15); color: $ink-400; }
   }
 }
@@ -65,7 +65,7 @@
     background: $brand-orange;
     border: none;
     border-radius: 10px;
-    color: #fff;
+    color: #06060A;
     font-weight: 600;
     font-size: 0.9rem;
     font-family: inherit;
@@ -235,21 +235,6 @@
     color: $ink-500;
 
     i { font-size: 1.5rem; }
-  }
-
-  .skeleton-list { display: flex; flex-direction: column; gap: $space-3; }
-
-  .skeleton-row {
-    height: 58px;
-    border-radius: 14px;
-    background: linear-gradient(90deg, rgba($ink-700, 0.7), rgba($ink-600, 0.7), rgba($ink-700, 0.7));
-    background-size: 200% 100%;
-    animation: shimmer 1.4s infinite;
-  }
-
-  @keyframes shimmer {
-    0% { background-position: 200% 0; }
-    100% { background-position: -200% 0; }
   }
 }
 

@@ -219,7 +219,7 @@ async function addType() {
   border: none;
   border-radius: 10px;
   background: rgba($signal-red, 0.12);
-  color: #ff8a8f;
+  color: $signal-red;
   cursor: pointer;
   flex: 0 0 auto;
 

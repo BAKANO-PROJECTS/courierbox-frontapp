@@ -5,6 +5,7 @@ import { useRouter } from 'vue-router'
 import AppButton from '@/components/ui/AppButton.vue'
 import AppInput from '@/components/ui/AppInput.vue'
 import AppSelect from '@/components/ui/AppSelect.vue'
+import AppSkeleton from '@/components/ui/AppSkeleton.vue'
 import GestionesTable from './GestionesTable.vue'
 import { ESTADO_OPTIONS, MES_OPTIONS, useGestionesCompra } from './useGestionesCompra'
 
@@ -63,7 +64,7 @@ onMounted(g.load)
       </div>
     </div>
     <div v-else class="kpi-row">
-      <div v-for="i in 6" :key="i" class="kpi-skeleton" />
+      <AppSkeleton v-for="i in 6" :key="i" variant="card" height="96px" />
     </div>
 
     <div class="filters-bar">
@@ -179,12 +180,6 @@ onMounted(g.load)
 .kpi-value { font-size: 1.6rem; font-weight: 700; }
 .kpi-hint { color: $ink-500; font-size: 0.7rem; }
 
-.kpi-skeleton {
-  height: 96px;
-  border-radius: 16px;
-  background: $ink-800;
-  animation: pulse 1.4s infinite;
-}
 
 .filters-bar {
   display: flex;
@@ -216,14 +211,4 @@ onMounted(g.load)
 }
 
 .page-info { color: $ink-400; font-size: 0.85rem; }
-
-@keyframes pulse {
-  0%,
-  100% { opacity: 1; }
-  50% { opacity: 0.55; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .kpi-skeleton { animation: none; }
-}
 </style>
