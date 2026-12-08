@@ -38,7 +38,7 @@ const PAGE_META: Record<string, { title: string; sub: string }> = {
   '/admin/facturacion': { title: 'Facturación', sub: 'Cajas pendientes de facturar y emisión de la factura electrónica' },
   '/admin/homologacion': { title: 'Homologación de clientes', sub: 'Vincula los paquetes del manifiesto con su dueño' },
   '/admin/contactos': { title: 'Contactos', sub: 'Busca clientes, revisa órdenes e historial de gestión' },
-  '/admin/conciliacion': { title: 'Conciliación Bancaria', sub: 'Cruza pagos con transacciones bancarias' },
+  '/admin/conciliacion': { title: 'Pagos', sub: 'Verifica pagos de facturas y concílialos con el banco' },
   '/admin/gestiones-compra': { title: 'Gestiones de Compra', sub: 'Administra las gestiones de compra del equipo' },
   '/admin/cuentas-bancarias': { title: 'Cuentas Bancarias', sub: 'Configura las cuentas de cobro de reservas' },
   '/admin/notificaciones': { title: 'Notificaciones', sub: 'Supervisa y reintenta la entrega de correos' },
@@ -132,7 +132,7 @@ export function useAdminMenu() {
         items: [
           { path: p('/produccion'), label: 'Ventas', icon: 'fa-solid fa-cash-register', match: under(`${base}/produccion`) },
           { path: p('/ventas-productos'), label: 'Ventas de Productos', icon: 'fa-solid fa-box-open', match: under(`${base}/ventas-productos`) },
-          { path: p('/conciliacion'), label: 'Conciliación', icon: 'fa-solid fa-file-invoice', match: under(`${base}/conciliacion`) },
+          { path: p('/conciliacion'), label: 'Pagos', icon: 'fa-solid fa-file-invoice-dollar', match: under(`${base}/conciliacion`) },
         ],
       },
       {

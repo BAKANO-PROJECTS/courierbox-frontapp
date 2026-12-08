@@ -1,3 +1,4 @@
+import type { PagoFactura } from './pagos_factura.api'
 import APIBase from './httpBase'
 
 export interface PaqueteFacturable {
@@ -102,6 +103,9 @@ export interface FacturaDetalle extends Omit<FacturaHistorial, 'paquetes' | 'mas
   contificoId: string
   paquetes: PaqueteFacturable[]
   masterClienteId?: { _id: string; nombreOficial: string; codigoCasillero: string; cedulaRuc?: string; email?: string; telefono?: string; direccion?: string } | null
+  /** Los pagos aplicados a esta factura, con lo que cada uno le abona. */
+  pagos?: (PagoFactura & { montoAplicado: number })[]
+  resumenPagos?: { numeroPagos: number; pagado: number; porVerificar: number; pendiente: number }
 }
 
 export interface ValidacionFactura {
@@ -262,8 +266,8 @@ class FacturacionAPI extends APIBase {
   }
 
   async detalle(facturaId: string) {
-    const res = await this.get<{ factura: FacturaDetalle }>(`v1/facturacion/detalle/${facturaId}`)
-    return res.data.factura
+    const res = await this.get<{ factura: FacturaDetalle } & Pick<FacturaDetalle, 'pagos' | 'resumenPagos'>>(`v1/facturacion/detalle/${facturaId}`)
+    return { ...res.data.factura, pagos: res.data.pagos ?? [], resumenPagos: res.data.resumenPagos }
   }
 
   /** Por defecto trae las vigentes; `anuladas` trae sólo las anuladas. */
