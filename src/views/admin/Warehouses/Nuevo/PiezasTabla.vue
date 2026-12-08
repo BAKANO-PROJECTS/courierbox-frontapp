@@ -4,11 +4,30 @@
  * tracking y manda Enter, y Enter pasa al siguiente campo; en el último campo
  * de la última línea agrega una línea nueva y pone el foco en su tracking.
  */
-import { nextTick, ref, useId } from 'vue'
+import { computed, nextTick, onMounted, ref, useId, watch } from 'vue'
+import AppSelect from '@/components/ui/AppSelect.vue'
 import type { PiezaForm } from '@/services/warehouse.api'
+import PlantillasModal from './PlantillasModal.vue'
 import { errorPieza, esVacia, totalesDe, type usePiezas } from './usePiezas'
+import { usePlantillas } from './usePlantillas'
 
-const props = defineProps<{ ctl: ReturnType<typeof usePiezas>; mostrarErrores: boolean }>()
+const props = defineProps<{ ctl: ReturnType<typeof usePiezas>; mostrarErrores: boolean; bloqueada?: boolean }>()
+
+// "Usar plantilla": llena la línea que acaba de escanear la pistola.
+const plantillas = usePlantillas()
+const gestionar = ref(false)
+const elegida = ref('')
+const opcionesPlantilla = computed(() =>
+  plantillas.lista.value.map((p) => ({ value: p._id, label: p.nombre, hint: `${p.largo}×${p.ancho}×${p.alto} · ${p.pesoLb} lb` })),
+)
+watch(elegida, (id) => {
+  const t = id && plantillas.lista.value.find((p) => p._id === id)
+  if (!t) return
+  const fila = props.ctl.aplicarPlantilla(t)
+  elegida.value = ''
+  void enfocarTracking(fila)
+})
+onMounted(plantillas.cargar)
 
 const uid = useId()
 const tabla = ref<HTMLTableElement | null>(null)
@@ -55,11 +74,28 @@ defineExpose({ enfocarTracking })
 <template>
   <section class="pt" :aria-labelledby="`${uid}-cap`">
     <div class="pt__head">
-      <h2 :id="`${uid}-cap`">Piezas</h2>
-      <p>Medidas en pulgadas. Con la pistola: escanea el tracking y Enter te lleva al siguiente campo.</p>
+      <div>
+        <h2 :id="`${uid}-cap`">Piezas</h2>
+        <p>Medidas en pulgadas. Con la pistola: escanea el tracking y Enter te lleva al siguiente campo.</p>
+      </div>
+      <div v-if="!bloqueada" class="pt__plantilla" data-test="usar-plantilla">
+        <AppSelect
+          v-model="elegida"
+          :options="opcionesPlantilla"
+          placeholder="Usar plantilla"
+          size="sm"
+          empty-text="Sin plantillas"
+          action-label="Administrar plantillas"
+          action-icon="fa-solid fa-gear"
+          @action="gestionar = true"
+        />
+      </div>
     </div>
+    <p v-if="bloqueada" class="pt__bloqueo" data-test="piezas-bloqueadas">
+      <i class="fa-solid fa-lock" aria-hidden="true" /> Ya está facturado: las piezas no se pueden cambiar porque descuadran la factura emitida.
+    </p>
 
-    <div class="pt__wrap" tabindex="0" role="region" :aria-labelledby="`${uid}-cap`">
+    <fieldset class="pt__wrap" :disabled="bloqueada" tabindex="0" role="region" :aria-labelledby="`${uid}-cap`">
       <table ref="tabla" data-test="piezas">
         <thead>
           <tr>
@@ -127,8 +163,9 @@ defineExpose({ enfocarTracking })
           </tr>
         </tfoot>
       </table>
-    </div>
+    </fieldset>
 
+    <PlantillasModal :show="gestionar" :ctl="plantillas" @close="gestionar = false" />
   </section>
 </template>
 
@@ -137,8 +174,12 @@ defineExpose({ enfocarTracking })
 @use '@/styles/tokens/space' as *;
 
 .pt { display: flex; flex-direction: column; gap: $space-3; padding: $space-5; border-radius: $radius-lg; background: $ink-900; border: 1px solid rgba($ink-500, 0.15); min-width: 0; }
-.pt__head { h2 { margin: 0; font-size: 1rem; } p { margin: 2px 0 0; color: $ink-400; font-size: 0.8rem; } }
-.pt__wrap { overflow-x: auto; border-radius: $radius-md; border: 1px solid rgba($ink-500, 0.15);
+.pt__head { display: flex; justify-content: space-between; align-items: flex-end; gap: $space-3; flex-wrap: wrap;
+  h2 { margin: 0; font-size: 1rem; } p { margin: 2px 0 0; color: $ink-400; font-size: 0.8rem; } }
+.pt__plantilla { flex: 0 1 16rem; min-width: min(100%, 12rem); }
+.pt__bloqueo { margin: 0; padding: $space-2 $space-3; border-radius: $radius-md; background: rgba($signal-amber, 0.12); border: 1px solid rgba($signal-amber, 0.4); color: $fg-dark; font-size: 0.85rem; i { color: $signal-amber; } }
+.pt__wrap { margin: 0; padding: 0; min-width: 0; overflow-x: auto;
+  &:disabled { opacity: 0.6; } border-radius: $radius-md; border: 1px solid rgba($ink-500, 0.15);
   &:focus-visible { outline: 2px solid rgba($brand-orange, 0.6); } }
 table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
 th, td { padding: $space-1 $space-2; text-align: left; white-space: nowrap; }

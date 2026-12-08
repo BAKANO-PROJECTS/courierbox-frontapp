@@ -3,7 +3,7 @@
 import { computed, nextTick, onMounted, ref } from 'vue'
 import AppButton from '@/components/ui/AppButton.vue'
 import AppConfirmModal from '@/components/ui/AppConfirmModal.vue'
-import type { PagoFactura } from '@/services/pagos_factura.api'
+import { pagosFacturaApi, type PagoFactura } from '@/services/pagos_factura.api'
 import { useToastStore } from '@/stores/toast.store'
 import { formatCount, formatCurrency } from '@/utils/format'
 import CargarCsv from './Conciliacion/CargarCsv.vue'
@@ -36,10 +36,22 @@ function teclaTab(e: KeyboardEvent, i: number) {
 }
 
 const nuevoPago = ref(false)
-function pagoCreado(numero: string) {
+function pagoCreado(pago: PagoFactura) {
   nuevoPago.value = false
-  toast.showNotification(`${numero} registrado, queda por verificar`, 'success')
+  toast.showNotification(`${pago.numero} registrado, queda por verificar`, 'success')
   if (p.estado.value === 'por_verificar') p.cargar()
+}
+
+const enviando = ref('')
+async function enviarEmail(pago: PagoFactura) {
+  enviando.value = pago._id
+  try {
+    toast.showNotification(`Comprobante ${pago.numero} enviado a ${await pagosFacturaApi.enviarEmail(pago._id)}`, 'success')
+  } catch (e: any) {
+    toast.showNotification(e?.data?.error || e?.message || 'No se pudo enviar el email', 'error')
+  } finally {
+    enviando.value = ''
+  }
 }
 
 // Una acción a la vez: verificar, devolver o anular uno, o verificar la selección.
@@ -107,7 +119,7 @@ onMounted(() => {
         <PagosFiltros :filtros="p.filtros" :cuentas="p.cuentas.value" :agentes="p.agentes.value" @limpiar="p.limpiarFiltros" />
         <PagosTabla
           :pagos="p.pagos.value" :estado="p.estado.value" :cargando="p.cargando.value" :seleccion="p.seleccion.value" :todos="p.todos.value" :vacio="tabActual?.vacio ?? ''"
-          @alternar="p.alternar" @alternar-todos="p.alternarTodos" @accion="abrirAccion"
+          :enviando="enviando" @alternar="p.alternar" @alternar-todos="p.alternarTodos" @accion="abrirAccion" @email="enviarEmail"
         />
         <footer class="pie" aria-live="polite">
           <span><strong>{{ formatCount(p.totales.value.count) }}</strong> pago(s) {{ tabActual?.label.toLowerCase() }} · <strong>{{ formatCurrency(p.totales.value.monto) }}</strong></span>

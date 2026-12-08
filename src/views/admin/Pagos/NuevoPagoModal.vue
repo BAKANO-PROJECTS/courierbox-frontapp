@@ -1,6 +1,7 @@
 <script setup lang="ts">
 /** "Nuevo pago" (multipago): un cliente, una o varias de sus facturas con saldo, y los datos del depósito. */
 import { watch } from 'vue'
+import type { PagoFactura } from '@/services/pagos_factura.api'
 import AppModal from '@/components/ui/AppModal.vue'
 import AppButton from '@/components/ui/AppButton.vue'
 import AppSelect from '@/components/ui/AppSelect.vue'
@@ -12,14 +13,14 @@ import { TIPOS } from './pagos.utils'
 import { useNuevoPago } from './useNuevoPago'
 
 const props = defineProps<{ show: boolean; cuentas: { value: string; label: string }[] }>()
-const emit = defineEmits<{ close: []; creado: [numero: string] }>()
+const emit = defineEmits<{ close: []; creado: [pago: PagoFactura] }>()
 
 const n = useNuevoPago()
 watch(() => props.show, (abierto) => abierto && n.reiniciar())
 
 async function guardar() {
   const pago = await n.guardar()
-  if (pago) emit('creado', pago.numero)
+  if (pago) emit('creado', pago)
 }
 </script>
 
