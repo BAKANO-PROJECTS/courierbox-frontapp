@@ -6,6 +6,7 @@
  */
 import type { CostoSeccion, GastoTipo } from '@/services/costos.api'
 import { useSeccionCostos } from './useSeccionCostos'
+import AppSkeleton from '@/components/ui/AppSkeleton.vue'
 
 import CostosToolbar from './components/CostosToolbar.vue'
 import CostosSummary from './components/CostosSummary.vue'
@@ -43,8 +44,16 @@ const s = useSeccionCostos({ seccion: props.seccion, tipoPorDefecto: props.tipo 
     />
 
     <CostosSummary v-if="s.resumenSeguro.value" :resumen-seguro="s.resumenSeguro.value" />
+    <!-- First load only: later reloads keep the previous figures on screen. -->
+    <template v-else-if="s.loading.value">
+      <div class="kpi-skeletons">
+        <AppSkeleton v-for="n in 3" :key="n" variant="card" height="104px" />
+      </div>
+      <AppSkeleton variant="card" height="64px" />
+    </template>
 
     <CostosSaldosBar
+      v-if="s.resumenSeguro.value || !s.loading.value"
       :saldos="s.saldos.value"
       :solo-pendientes="s.soloPendientes.value"
       :loading="s.loading.value"
@@ -106,6 +115,14 @@ const s = useSeccionCostos({ seccion: props.seccion, tipoPorDefecto: props.tipo 
   }
 }
 
+.kpi-skeletons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-4;
+
+  > * { flex: 1 1 200px; }
+}
+
 .seccion-desc {
   margin: 0;
   color: $ink-400;
@@ -122,7 +139,7 @@ const s = useSeccionCostos({ seccion: props.seccion, tipoPorDefecto: props.tipo 
   gap: $space-2;
   padding: 0.6rem 1.25rem;
   background: $brand-orange;
-  color: #fff;
+  color: #06060A;
   border: none;
   border-radius: 10px;
   font-weight: 600;

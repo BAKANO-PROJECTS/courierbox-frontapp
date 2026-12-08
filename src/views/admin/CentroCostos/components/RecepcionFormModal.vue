@@ -14,6 +14,7 @@ import AppSelect from '@/components/ui/AppSelect.vue'
 import AppDatePicker from '@/components/ui/AppDatePicker.vue'
 import AppFileUpload from '@/components/ui/AppFileUpload.vue'
 import AppModal from '@/components/ui/AppModal.vue'
+import AppConfirmModal from '@/components/ui/AppConfirmModal.vue'
 import { useToastStore } from '@/stores/toast.store'
 import { formatCurrency } from '@/utils/format'
 import ProveedorPicker from './ProveedorPicker.vue'
@@ -173,155 +174,16 @@ function handleSave() {
     </template>
   </AppModal>
 
-  <AppModal
-    :show="showCloseConfirm"
+  <AppConfirmModal
+    :open="showCloseConfirm"
     title="Descartar cambios"
-    icon="fa-solid fa-triangle-exclamation"
-    icon-variant="warning"
-    max-width="420px"
-    @close="showCloseConfirm = false"
-  >
-    <p class="confirm-text">Tienes cambios sin guardar en esta recepción. ¿Salir de todas formas?</p>
-    <template #footer>
-      <div class="form-actions">
-        <button type="button" class="btn-ghost" @click="showCloseConfirm = false">Seguir editando</button>
-        <button type="button" class="btn-primary" @click="showCloseConfirm = false; $emit('close')">Descartar</button>
-      </div>
-    </template>
-  </AppModal>
+    message="Tienes cambios sin guardar en esta recepción. ¿Salir de todas formas?"
+    confirm-label="Descartar"
+    cancel-label="Seguir editando"
+    variant="warning"
+    @cancel="showCloseConfirm = false"
+    @confirm="showCloseConfirm = false; $emit('close')"
+  />
 </template>
 
-<style lang="scss" scoped>
-@use '@/styles/tokens/colors' as *;
-@use '@/styles/tokens/space' as *;
-
-.form-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: $space-4;
-
-  @media (max-width: 640px) {
-    grid-template-columns: 1fr;
-    gap: $space-3;
-  }
-}
-
-.full-width {
-  grid-column: 1 / -1;
-}
-
-.form-field {
-  display: flex;
-  flex-direction: column;
-  gap: $space-2;
-
-  > span {
-    font-size: 0.85rem;
-    color: $ink-300;
-  }
-}
-
-.field-input {
-  width: 100%;
-  padding: 0.65rem 0.85rem;
-  border-radius: 10px;
-  border: 1px solid rgba($ink-500, 0.28);
-  background: rgba($ink-900, 0.5);
-  color: $ink-100;
-  font-size: 0.95rem;
-
-  &:focus {
-    outline: none;
-    border-color: $brand-orange;
-  }
-}
-
-.weight-panel {
-  border: 1px solid rgba($brand-orange, 0.28);
-  border-radius: 14px;
-  padding: $space-4;
-  background: rgba($brand-orange, 0.06);
-  display: flex;
-  flex-direction: column;
-  gap: $space-3;
-
-  header h4 {
-    margin: 0 0 $space-1;
-    font-size: 0.95rem;
-  }
-
-  header p {
-    margin: 0;
-    font-size: 0.8rem;
-    color: $ink-400;
-  }
-}
-
-.weight-fields {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: $space-3;
-
-  @media (max-width: 640px) {
-    grid-template-columns: 1fr;
-  }
-}
-
-.weight-total {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  margin: 0;
-  padding-top: $space-3;
-  border-top: 1px solid rgba($brand-orange, 0.2);
-
-  span {
-    font-size: 0.85rem;
-    color: $ink-300;
-  }
-
-  strong {
-    font-size: 1.35rem;
-    color: $brand-orange;
-  }
-}
-
-.confirm-text {
-  margin: 0;
-  color: $ink-300;
-}
-
-.form-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: $space-3;
-}
-
-.btn-ghost,
-.btn-primary {
-  padding: 0.6rem 1.25rem;
-  border-radius: 10px;
-  font-weight: 600;
-  cursor: pointer;
-  border: 1px solid transparent;
-}
-
-.btn-ghost {
-  background: transparent;
-  border-color: rgba($ink-500, 0.35);
-  color: $ink-300;
-}
-
-.btn-primary {
-  background: $brand-orange;
-  color: #fff;
-  display: inline-flex;
-  align-items: center;
-  gap: $space-2;
-
-  &:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-  }
-}
-</style>
+<style lang="scss" scoped src="./recepcion-form.scss"></style>

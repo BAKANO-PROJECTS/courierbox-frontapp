@@ -6,6 +6,7 @@ import AppSelect from '@/components/ui/AppSelect.vue'
 import AppDatePicker from '@/components/ui/AppDatePicker.vue'
 import AppFileUpload from '@/components/ui/AppFileUpload.vue'
 import AppModal from '@/components/ui/AppModal.vue'
+import AppConfirmModal from '@/components/ui/AppConfirmModal.vue'
 import { useToastStore } from '@/stores/toast.store'
 import ProveedorPicker from './ProveedorPicker.vue'
 import ComprobantePreview from './ComprobantePreview.vue'
@@ -146,22 +147,16 @@ function handleSave() {
     </template>
   </AppModal>
 
-  <AppModal
-    :show="showCloseConfirm"
+  <AppConfirmModal
+    :open="showCloseConfirm"
     title="¿Seguro que quieres cerrar?"
-    icon="fa-solid fa-triangle-exclamation"
-    icon-variant="warn"
-    max-width="420px"
-    @close="showCloseConfirm = false"
-  >
-    <p class="confirm-text">Perderás el progreso no guardado.</p>
-    <template #footer>
-      <div class="modal-actions">
-        <button type="button" class="btn-ghost" @click="showCloseConfirm = false">Seguir editando</button>
-        <button type="button" class="btn-primary" @click="showCloseConfirm = false; emit('close')">Sí, cerrar</button>
-      </div>
-    </template>
-  </AppModal>
+    message="Perderás el progreso no guardado."
+    confirm-label="Sí, cerrar"
+    cancel-label="Seguir editando"
+    variant="warning"
+    @cancel="showCloseConfirm = false"
+    @confirm="showCloseConfirm = false; emit('close')"
+  />
 </template>
 
 <style lang="scss" scoped>
@@ -234,17 +229,7 @@ function handleSave() {
   @media (max-width: 640px) { flex-direction: column-reverse; }
 }
 
-.confirm-text {
-  text-align: center;
-  margin: 0 0 $space-5;
-  color: $ink-300;
-}
 
-.modal-actions {
-  display: flex;
-  justify-content: center;
-  gap: $space-3;
-}
 
 .btn-primary {
   display: inline-flex;
@@ -252,7 +237,7 @@ function handleSave() {
   gap: $space-2;
   padding: 0.6rem 1.25rem;
   background: $brand-orange;
-  color: #fff;
+  color: #06060A;
   border: none;
   border-radius: 10px;
   font-weight: 600;

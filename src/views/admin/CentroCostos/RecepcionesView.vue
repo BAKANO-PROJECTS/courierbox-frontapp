@@ -6,6 +6,7 @@
  * against, which used to be buried inside individual expense rows.
  */
 import { useSeccionCostos } from './useSeccionCostos'
+import AppSkeleton from '@/components/ui/AppSkeleton.vue'
 import { formatCount, formatCurrency } from '@/utils/format'
 
 import CostosToolbar from './components/CostosToolbar.vue'
@@ -57,8 +58,16 @@ function formatRate(value: number | null | undefined) {
         <small>{{ formatCount(s.resumenSeguro.value.total.facturas) }} recepciones</small>
       </article>
     </section>
+    <!-- First load only: later reloads keep the previous figures on screen. -->
+    <template v-else-if="s.loading.value">
+      <div class="recepciones-kpis">
+        <AppSkeleton v-for="n in 3" :key="n" variant="card" height="104px" />
+      </div>
+      <AppSkeleton variant="card" height="64px" />
+    </template>
 
     <CostosSaldosBar
+      v-if="s.resumenSeguro.value || !s.loading.value"
       :saldos="s.saldos.value"
       :solo-pendientes="s.soloPendientes.value"
       :loading="s.loading.value"
@@ -182,7 +191,7 @@ function formatRate(value: number | null | undefined) {
   gap: $space-2;
   padding: 0.6rem 1.25rem;
   background: $brand-orange;
-  color: #fff;
+  color: #06060A;
   border: none;
   border-radius: 10px;
   font-weight: 600;

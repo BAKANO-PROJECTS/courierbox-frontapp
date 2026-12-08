@@ -2,6 +2,7 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { adminApi } from '@/services/admin.api'
 import { useToastStore } from '@/stores/toast.store'
+import AppSkeleton from '@/components/ui/AppSkeleton.vue'
 import ProduccionForm from './Produccion/ProduccionForm.vue'
 import ProduccionFiltros from './Produccion/ProduccionFiltros.vue'
 import { deltaPct, libras, mesLabel, money, rangoDe, type Periodo, type Rango } from './Produccion/produccion.utils'
@@ -70,7 +71,10 @@ onMounted(load)
 
     <ProduccionFiltros v-model:periodo="periodo" v-model:rango="rangoManual" />
 
-    <div class="stats-grid" :aria-busy="loading">
+    <div v-if="loading" class="stats-grid" aria-busy="true">
+      <AppSkeleton v-for="n in 6" :key="n" variant="card" height="96px" />
+    </div>
+    <div v-else class="stats-grid">
       <article class="stat-card total">
         <span>Facturado ({{ etiquetaPeriodo }})</span><strong>{{ money(summary.facturado) }}</strong>
       </article>
@@ -86,7 +90,10 @@ onMounted(load)
     <section class="panel">
       <h3>Contraste mensual de libras</h3>
       <p class="section-hint">Libras alimentadas cada mes y su variación respecto al mes anterior.</p>
-      <p v-if="!loading && !comparativo.length" class="empty">Aún no hay datos para comparar.</p>
+      <div v-if="loading" class="month-grid" aria-busy="true">
+        <AppSkeleton v-for="n in 6" :key="n" variant="card" height="110px" />
+      </div>
+      <p v-else-if="!comparativo.length" class="empty">Aún no hay datos para comparar.</p>
       <div v-else class="month-grid">
         <article v-for="row in comparativo" :key="`${row.anio}-${row.mes}`" class="month-card">
           <header>{{ mesLabel(row.mes, row.anio) }}</header>
@@ -105,8 +112,11 @@ onMounted(load)
     <section class="panel">
       <h3>Registros del periodo</h3>
       <p class="count">{{ total }} {{ total === 1 ? 'día registrado' : 'días registrados' }}<template v-if="items.length < total"> · mostrando {{ items.length }}</template></p>
-      <p v-if="!loading && !items.length" class="empty">No hay ventas registradas en este periodo.</p>
-      <div class="list">
+      <div v-if="loading" class="list" aria-busy="true">
+        <AppSkeleton variant="table-row" :count="5" gap="0.75rem" height="64px" />
+      </div>
+      <p v-else-if="!items.length" class="empty">No hay ventas registradas en este periodo.</p>
+      <div v-else class="list">
         <article v-for="item in items" :key="item._id" class="list-row">
           <div>
             <strong>{{ fechaDia(item.fecha) }}</strong>

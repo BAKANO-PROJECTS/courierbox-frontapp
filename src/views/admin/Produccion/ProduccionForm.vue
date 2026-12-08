@@ -257,7 +257,7 @@ async function save() {
   cursor: pointer;
   transition: background $dur-fast ease, opacity $dur-fast ease, transform $dur-fast ease;
 
-  &.primary { background: $brand-orange; color: $ink-1000; }
+  &.primary { background: $brand-orange; color: #06060A; }
   &.primary:hover:not(:disabled) { background: $brand-orange-soft; }
   &:disabled { opacity: .5; cursor: not-allowed; }
   &:active:not(:disabled) { transform: translateY(1px); }

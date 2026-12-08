@@ -1,6 +1,7 @@
 <script setup lang="ts">
 /** All gestiones for the applied filters, with their margin per row. */
 import AppButton from '@/components/ui/AppButton.vue'
+import AppSkeleton from '@/components/ui/AppSkeleton.vue'
 import type { GestionCompra } from '@/services/gestiones_compra.api'
 import { asesorNombre, clienteEmail, clienteNombre, estadoLabel, formatDate, margenNeto } from './useGestionesCompra'
 
@@ -9,9 +10,7 @@ const emit = defineEmits<{ open: [id: string]; nueva: [] }>()
 </script>
 
 <template>
-  <div v-if="loading" class="table-skeleton">
-    <div v-for="i in 5" :key="i" class="row-skeleton" />
-  </div>
+  <AppSkeleton v-if="loading" variant="table-row" :count="5" height="56px" />
 
   <div v-else class="table-wrapper">
     <table v-if="gestiones.length" class="data-table">
@@ -133,28 +132,5 @@ const emit = defineEmits<{ open: [id: string]; nueva: [] }>()
   color: $ink-400;
 
   p { margin: 0; }
-}
-
-.table-skeleton {
-  display: flex;
-  flex-direction: column;
-  gap: $space-2;
-}
-
-.row-skeleton {
-  height: 56px;
-  border-radius: 12px;
-  background: $ink-800;
-  animation: pulse 1.4s infinite;
-}
-
-@keyframes pulse {
-  0%,
-  100% { opacity: 1; }
-  50% { opacity: 0.55; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .row-skeleton { animation: none; }
 }
 </style>

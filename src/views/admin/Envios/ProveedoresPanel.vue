@@ -1,5 +1,6 @@
 <script setup lang="ts">
 /** Provider catalogue tab: search, list and activate/deactivate. */
+import AppSkeleton from '@/components/ui/AppSkeleton.vue'
 import type { Proveedor } from '@/services/proveedores.api'
 
 defineProps<{ proveedores: Proveedor[]; loading: boolean }>()
@@ -22,7 +23,7 @@ const emit = defineEmits<{
     <button class="btn-primary" @click="emit('create')"><i class="fa-solid fa-plus" /> Nuevo proveedor</button>
   </div>
 
-  <div v-if="loading" class="loading"><i class="fa-solid fa-circle-notch fa-spin" /> Cargando...</div>
+  <AppSkeleton v-if="loading" variant="table-row" :count="5" />
   <div v-else-if="!proveedores.length" class="empty"><i class="fa-solid fa-truck-field" /><p>No hay proveedores</p></div>
 
   <div v-else class="table-wrapper">

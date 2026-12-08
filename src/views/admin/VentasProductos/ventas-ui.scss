@@ -185,7 +185,7 @@
 
       &.on {
         background: $brand-orange;
-        color: $ink-1000;
+        color: #06060A;
         font-weight: 700;
         box-shadow: 0 2px 10px rgba($brand-orange, 0.28);
       }
@@ -214,7 +214,7 @@
     height: 44px;
     padding: 0 $space-6;
     background: $brand-orange;
-    color: $ink-1000;
+    color: #06060A;
     border: none;
     border-radius: 11px;
     font-family: inherit;
@@ -262,7 +262,7 @@
     cursor: pointer;
 
     &:hover { text-decoration: underline; }
-    &.danger { color: #ff8a8f; }
+    &.danger { color: $signal-red; }
   }
 }
 
@@ -311,9 +311,9 @@
     color: $ink-300;
 
     &.credito { background: rgba($brand-orange, 0.14); color: $brand-orange; }
-    &.vencida { background: rgba($signal-red, 0.16); color: #ff8a8f; }
+    &.vencida { background: rgba($signal-red, 0.16); color: $signal-red; }
     &.ok { background: rgba($signal-green, 0.14); color: $signal-green; }
-    &.debe { background: rgba($signal-red, 0.16); color: #ff8a8f; }
+    &.debe { background: rgba($signal-red, 0.16); color: $signal-red; }
     &.pagada { background: rgba($signal-green, 0.14); color: $signal-green; }
   }
 
@@ -332,4 +332,40 @@
     strong { color: $ink-200; font-size: 0.92rem; }
     p { margin: 0; font-size: 0.8rem; }
   }
+}
+
+// Tablas de ventas (recientes y margen por producto).
+@mixin tables {
+  .table-scroll {
+    overflow-x: auto;
+    border: 1px solid rgba($ink-500, 0.12);
+    border-radius: 14px;
+  }
+  .ventas-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.86rem;
+    min-width: 980px;
+
+    th {
+      text-align: left;
+      padding: $space-3 $space-4;
+      background: rgba($ink-1000, 0.6);
+      color: $ink-400;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    td {
+      padding: $space-3 $space-4;
+      border-top: 1px solid rgba($ink-500, 0.08);
+      vertical-align: middle;
+    }
+
+    .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  }
+  .negativo { color: $signal-red; }
 }

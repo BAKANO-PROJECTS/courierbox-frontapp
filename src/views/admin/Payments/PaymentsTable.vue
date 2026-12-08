@@ -1,5 +1,6 @@
 <script setup lang="ts">
 /** Recently generated links, with copy / open / delete per row. */
+import AppSkeleton from '@/components/ui/AppSkeleton.vue'
 import { isPaid, statusClass, statusLabel, type PaymentLink } from './usePayments'
 
 defineProps<{ payments: PaymentLink[]; loading: boolean }>()
@@ -12,9 +13,7 @@ const emit = defineEmits<{ copy: [link: string]; remove: [payment: PaymentLink] 
       <h3><i class="fa-solid fa-clock-rotate-left" /> Historial Reciente</h3>
     </div>
 
-    <div v-if="loading" class="state-box">
-      <span class="loader" /><p>Cargando...</p>
-    </div>
+    <AppSkeleton v-if="loading" variant="table-row" :count="5" />
 
     <div v-else-if="!payments.length" class="state-box">
       <i class="fa-solid fa-inbox fa-2x" /><p>No hay links generados aún.</p>
@@ -141,8 +140,8 @@ const emit = defineEmits<{ copy: [link: string]; remove: [payment: PaymentLink] 
 
   &.badge-success { background: rgba($signal-green, 0.12); color: $signal-green; border: 1px solid rgba($signal-green, 0.2); }
   &.badge-warning { background: rgba($signal-amber, 0.12); color: $signal-amber; border: 1px solid rgba($signal-amber, 0.2); }
-  &.badge-danger { background: rgba($signal-red, 0.12); color: #ff8a8f; border: 1px solid rgba($signal-red, 0.2); }
-  &.badge-info { background: rgba($signal-blue, 0.12); color: #6db6ff; border: 1px solid rgba($signal-blue, 0.2); }
+  &.badge-danger { background: rgba($signal-red, 0.12); color: $signal-red; border: 1px solid rgba($signal-red, 0.2); }
+  &.badge-info { background: rgba($signal-blue, 0.12); color: $signal-blue; border: 1px solid rgba($signal-blue, 0.2); }
 }
 
 .state-box {
@@ -177,27 +176,12 @@ const emit = defineEmits<{ copy: [link: string]; remove: [payment: PaymentLink] 
 
   &.danger:hover {
     background: rgba($signal-red, 0.15);
-    color: #ff8a8f;
+    color: $signal-red;
     border-color: rgba($signal-red, 0.2);
   }
 }
 
-.loader {
-  width: 20px;
-  height: 20px;
-  border: 3px solid rgba($ink-400, 0.2);
-  border-bottom-color: $brand-orange;
-  border-radius: 50%;
-  display: inline-block;
-  animation: spin 0.7s linear infinite;
-}
-
-@keyframes spin {
-  to { transform: rotate(360deg); }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .btn-icon { transition: none; }
-  .loader { animation-duration: 2s; }
 }
 </style>

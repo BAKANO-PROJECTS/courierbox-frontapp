@@ -97,7 +97,7 @@ defineEmits<{
   padding: 0.32rem 0.7rem;
   border-radius: 999px;
   background: rgba($signal-red, 0.12);
-  color: #ff8a8f;
+  color: $signal-red;
   font-size: 0.75rem;
   font-weight: 700;
 
@@ -183,7 +183,7 @@ defineEmits<{
 
 .btn-danger {
   background: rgba($signal-red, 0.12);
-  color: #ff8a8f;
+  color: $signal-red;
 }
 
 @media (max-width: 900px) {

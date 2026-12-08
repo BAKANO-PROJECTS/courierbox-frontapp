@@ -167,7 +167,7 @@ function formatPerson(value: Gasto['creadoPor'] | Gasto['updatedBy']) {
 
   /* A balance still owed is the one figure on this card that needs to shout. */
   .debe dd {
-    color: #ff8a8f;
+    color: $signal-red;
     font-weight: 700;
   }
 
@@ -199,7 +199,7 @@ function formatPerson(value: Gasto['creadoPor'] | Gasto['updatedBy']) {
   gap: $space-2;
   padding: 0.6rem 1.25rem;
   background: $brand-orange;
-  color: #fff;
+  color: #06060A;
   border: none;
   border-radius: 10px;
   font-weight: 600;

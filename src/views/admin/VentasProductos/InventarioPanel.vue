@@ -1,30 +1,14 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import AppConfirmModal from '@/components/ui/AppConfirmModal.vue'
+import AppSkeleton from '@/components/ui/AppSkeleton.vue'
+import ProductoForm from './ProductoForm.vue'
 import { useToastStore } from '@/stores/toast.store'
-import type { ProductoInventario, useVentasProductos } from './useVentasProductos'
+import { margenUnidad as margen, type ProductoInventario, type useVentasProductos } from './useVentasProductos'
 
 const props = defineProps<{ vp: ReturnType<typeof useVentasProductos> }>()
 const toast = useToastStore()
 const money = (v: unknown) => `$${(Number(v) || 0).toFixed(2)}`
-
-/** Margin per unit, so the operator prices without doing the math by hand. */
-function margen(p: { precio: number; costo: number; comision: number }) {
-  return (Number(p.precio) || 0) - (Number(p.costo) || 0) - (Number(p.comision) || 0)
-}
-
-async function guardar() {
-  const f = props.vp.productoForm
-  if (!f.nombre.trim()) return toast.showNotification('El producto necesita un nombre', 'error')
-  if (!Number.isInteger(Number(f.stock)) || Number(f.stock) < 0) return toast.showNotification('El stock debe ser un número entero de 0 o más', 'error')
-  const editando = !!props.vp.editandoId
-  try {
-    await props.vp.crearProducto()
-    toast.showNotification(editando ? 'Producto actualizado' : 'Producto agregado al inventario', 'success')
-  } catch (e: any) {
-    toast.showNotification(e.message || 'Error al guardar', 'error')
-  }
-}
 
 function editar(p: ProductoInventario) {
   props.vp.editarProducto(p)
@@ -103,59 +87,7 @@ async function toggle(p: any) {
 
 <template>
   <div class="inv-wrap">
-    <section class="panel">
-      <div class="panel-head">
-        <div>
-          <h3>{{ vp.editandoId ? 'Editar producto' : 'Alimentar inventario' }}</h3>
-          <p>El precio, el costo y la comisión se usan automáticamente al registrar una venta.</p>
-        </div>
-      </div>
-
-      <div class="form-grid">
-        <label class="field full">
-          <span>Producto</span>
-          <input id="producto-nombre" v-model="vp.productoForm.nombre" class="field-input" placeholder="Ej. iPhone 17 Pro Max 256GB" />
-        </label>
-        <label class="field full">
-          <span>Descripción</span>
-          <input v-model="vp.productoForm.descripcion" class="field-input" maxlength="1000" placeholder="Color, talla, presentación…" />
-        </label>
-        <label class="field">
-          <span>Precio $</span>
-          <input v-model.number="vp.productoForm.precio" type="number" min="0" step="0.01" class="field-input" />
-        </label>
-        <label class="field">
-          <span>Precio mayorista $</span>
-          <input v-model.number="vp.productoForm.precioMayorista" type="number" min="0" step="0.01" class="field-input" />
-        </label>
-        <label class="field">
-          <span>Costo $</span>
-          <input v-model.number="vp.productoForm.costo" type="number" min="0" step="0.01" class="field-input" />
-        </label>
-        <label class="field">
-          <span>Comisión $</span>
-          <input v-model.number="vp.productoForm.comision" type="number" min="0" step="0.01" class="field-input" />
-        </label>
-        <label class="field">
-          <span>Stock</span>
-          <input v-model.number="vp.productoForm.stock" type="number" min="0" step="1" class="field-input" />
-        </label>
-      </div>
-
-      <footer class="form-footer">
-        <span class="margen-chip">
-          Margen por unidad
-          <strong :class="{ negativo: margen(vp.productoForm) < 0 }">{{ money(margen(vp.productoForm)) }}</strong>
-        </span>
-        <div class="acciones-form">
-          <button v-if="vp.editandoId" type="button" class="link-btn" @click="vp.cancelarEdicion()">Cancelar</button>
-          <button class="btn-primary" @click="guardar">
-            <i :class="vp.editandoId ? 'fa-solid fa-check' : 'fa-solid fa-plus'" />
-            {{ vp.editandoId ? 'Guardar cambios' : 'Agregar al inventario' }}
-          </button>
-        </div>
-      </footer>
-    </section>
+    <ProductoForm :vp="vp" />
 
     <section class="panel">
       <div class="panel-head">
@@ -189,7 +121,10 @@ async function toggle(p: any) {
         </ul>
       </div>
 
-      <div v-if="!vp.loading && !vp.inventario.length" class="empty-state">
+      <div v-if="vp.loading && !vp.inventario.length" aria-busy="true">
+        <AppSkeleton variant="table-row" :count="6" />
+      </div>
+      <div v-else-if="!vp.inventario.length" class="empty-state">
         <i class="fa-solid fa-box-open" />
         <strong>Aún no hay productos</strong>
         <p>Agrega el primero con el formulario de arriba.</p>
@@ -267,7 +202,6 @@ async function toggle(p: any) {
 @use './ventas-ui' as *;
 
 @include panel;
-@include fields;
 @include buttons;
 @include lists;
 
@@ -276,7 +210,6 @@ async function toggle(p: any) {
 
 .inv-wrap { display: flex; flex-direction: column; gap: $space-5; }
 
-.acciones-form,
 .acciones-stock {
   display: flex;
   flex-wrap: wrap;
@@ -295,7 +228,7 @@ async function toggle(p: any) {
   padding: $space-3 $space-4;
   border-radius: 12px;
   background: rgba($signal-red, 0.12);
-  color: #ff8a8f;
+  color: $signal-red;
   font-size: 0.86rem;
 
   ul { margin: $space-2 0 0; padding-left: 1.2rem; }
@@ -306,36 +239,6 @@ async function toggle(p: any) {
   margin-top: 2px;
   color: $ink-400;
   font-size: 0.78rem;
-}
-
-.form-footer {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: $space-4;
-  margin-top: $space-5;
-  padding-top: $space-4;
-  border-top: 1px solid rgba($ink-500, 0.12);
-  flex-wrap: wrap;
-}
-.margen-chip {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  font-size: 0.7rem;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: $ink-400;
-
-  strong {
-    font-size: 1.15rem;
-    color: $signal-green;
-    text-transform: none;
-    letter-spacing: 0;
-    font-variant-numeric: tabular-nums;
-
-    &.negativo { color: #ff8a8f; }
-  }
 }
 
 .table-scroll {
@@ -374,7 +277,7 @@ async function toggle(p: any) {
   tr.inactivo { opacity: 0.5; }
 
   .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .num.negativo { color: #ff8a8f; }
+  .num.negativo { color: $signal-red; }
   .acciones { text-align: right; white-space: nowrap; }
   .acciones .link-btn + .link-btn { margin-left: $space-3; }
 
@@ -389,7 +292,7 @@ async function toggle(p: any) {
     background: rgba($ink-500, 0.16);
     font-weight: 600;
 
-    &.bajo { background: rgba($signal-red, 0.16); color: #ff8a8f; }
+    &.bajo { background: rgba($signal-red, 0.16); color: $signal-red; }
   }
 }
 </style>

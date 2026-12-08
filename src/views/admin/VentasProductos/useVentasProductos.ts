@@ -1,162 +1,21 @@
 import { computed, reactive, ref } from 'vue'
 import { adminApi } from '@/services/admin.api'
+import {
+  nuevaVentaForm,
+  nuevoProductoForm,
+  type ClienteLite,
+  type FiltroCobro,
+  type LineaForm,
+  type MargenProducto,
+  type NuevoClientePayload,
+  type ProductoInventario,
+  type ResumenVentas,
+  type Vendedor,
+  type Venta,
+  type nuevoAbonoForm,
+} from './ventas.types'
 
-export interface ProductoInventario {
-  _id: string
-  nombre: string
-  descripcion?: string
-  precio: number
-  precioMayorista: number
-  costo: number
-  comision: number
-  stock: number
-  activo: boolean
-}
-
-export interface ClienteLite {
-  _id: string
-  nombreOficial: string
-  codigoCasillero?: string
-  email?: string
-  telefono?: string
-}
-
-export interface NuevoClientePayload {
-  nombreOficial: string
-  cedulaRuc?: string
-  email?: string
-  telefono?: string
-  codigoCasillero?: string
-}
-
-export interface Vendedor {
-  _id: string
-  name?: string
-  email: string
-}
-
-export interface Cuota {
-  fecha: string
-  monto: number
-  pagada?: boolean
-}
-
-export type VentaEstadoPago = 'pendiente' | 'parcial' | 'pagado'
-
-export const METODOS_ABONO = ['efectivo', 'transferencia', 'tarjeta', 'deposito', 'otro'] as const
-export type MetodoAbono = (typeof METODOS_ABONO)[number]
-
-/** One payment against a sale, as the API returns it. */
-export interface Abono {
-  _id: string
-  monto: number
-  fecha: string
-  metodo: MetodoAbono
-  referencia: string
-  notas: string
-  registradoPorNombre: string
-  createdAt: string
-}
-
-export interface Venta {
-  _id: string
-  fecha: string
-  clienteNombre: string
-  productoNombre: string
-  cantidad: number
-  metodoPago: string
-  subtotal: number
-  costoUnitario: number
-  comisionUnitaria: number
-  total: number
-  valorPagado: number
-  saldo: number
-  estadoPago: VentaEstadoPago
-  esCredito: boolean
-  abonos: Abono[]
-  cuotas: Cuota[]
-  vendedorNombre: string
-  /** Ventas con varios items; las viejas no lo traen. */
-  items?: { productoNombre: string; cantidad: number; precioUnitario: number; subtotal: number }[]
-}
-
-/** Totals for the whole filtered set, not just the page of rows on screen. */
-export interface ResumenVentas {
-  ventas: number
-  total: number
-  cobrado: number
-  pendiente: number
-  conSaldo: number
-  costo: number
-  comision: number
-  /** Subtotal (sin envío) − costo − comisión, del rango filtrado. */
-  margen: number
-  /** Lo vendido en productos, sin envío. */
-  vendido?: number
-}
-
-/** Una fila del resumen por producto: lo vendido, lo que se va en costo y comisión, y lo que queda. */
-export interface MargenProducto {
-  producto: string
-  unidades: number
-  vendido: number
-  costo: number
-  comision: number
-  margen: number
-}
-
-/** Primer y último día de un mes 'YYYY-MM', como los pide el filtro desde/hasta. */
-export function rangoDeMes(mes: string) {
-  const [y = 0, m = 0] = mes.split('-').map(Number)
-  const ultimo = new Date(Date.UTC(y, m, 0)).getUTCDate()
-  return { desde: `${mes}-01`, hasta: `${mes}-${String(ultimo).padStart(2, '0')}` }
-}
-
-/** Margen de una venta: precio de los productos (sin envío) − costo − comisión. */
-export const margenVenta = (v: Pick<Venta, 'subtotal' | 'cantidad' | 'costoUnitario' | 'comisionUnitaria'>) =>
-  (Number(v.subtotal) || 0) - ((Number(v.costoUnitario) || 0) + (Number(v.comisionUnitaria) || 0)) * (Number(v.cantidad) || 0)
-
-export type FiltroCobro = 'todas' | 'con_saldo' | 'pagado'
-
-export function nuevoAbonoForm() {
-  return {
-    monto: 0,
-    fecha: new Date().toISOString().slice(0, 10),
-    metodo: 'efectivo' as MetodoAbono,
-    referencia: '',
-    notas: '',
-  }
-}
-
-export function nuevoProductoForm() {
-  return { nombre: '', descripcion: '', precio: 0, precioMayorista: 0, costo: 0, comision: 0, stock: 0 }
-}
-
-/** Un item del formulario de venta. */
-export function nuevaLinea() {
-  return { productoId: '', cantidad: 1, precioModo: 'automatico' as 'automatico' | 'manual', precioUnitario: 0 }
-}
-export type LineaForm = ReturnType<typeof nuevaLinea>
-
-export function nuevaVentaForm() {
-  return {
-    fecha: new Date().toISOString().slice(0, 10),
-    vendedorNombre: '',
-    vendedorId: '',
-    clienteId: '',
-    clienteNombre: '',
-    clienteEmail: '',
-    items: [nuevaLinea()] as LineaForm[],
-    metodoEntrega: 'retiro_oficina' as 'retiro_oficina' | 'envio',
-    valorEnvio: 0,
-    metodoPago: '',
-    pagoConfirmado: false,
-    esCredito: false,
-    abono: 0,
-    cuotas: [] as Cuota[],
-    observacion: '',
-  }
-}
+export * from './ventas.types'
 
 export function useVentasProductos() {
   const inventario = ref<ProductoInventario[]>([])
@@ -194,6 +53,18 @@ export function useVentasProductos() {
     ventaForm.esCredito ? Math.max(total.value - (Number(ventaForm.abono) || 0), 0) : 0,
   )
   const cuotasSuman = computed(() => ventaForm.cuotas.reduce((a, c) => a + (Number(c.monto) || 0), 0))
+
+  /** Unidades pedidas por producto, sumando si se repite en dos items. */
+  const pedidas = computed(() => {
+    const m = new Map<string, number>()
+    for (const l of ventaForm.items) if (l.productoId) m.set(l.productoId, (m.get(l.productoId) ?? 0) + (Number(l.cantidad) || 0))
+    return m
+  })
+  /** La venta se rechaza si no alcanza el stock; se avisa antes de enviarla. */
+  function sinStock(l: LineaForm) {
+    const p = productoDe(l.productoId)
+    return !!p && (pedidas.value.get(l.productoId) ?? 0) > p.stock
+  }
 
   function queryFiltro() {
     const q = new URLSearchParams()
@@ -381,7 +252,7 @@ export function useVentasProductos() {
   return reactive({
     inventario, ventas, resumen, porProducto, filtroCobro, desde, hasta, busqueda, editandoId, recordatorios, vendedores, clientesResultados,
     loading, buscandoCliente, productoForm, ventaForm, productoDe,
-    precioLinea, subtotal, envioAplica, total, saldoCredito, cuotasSuman,
+    precioLinea, sinStock, subtotal, envioAplica, total, saldoCredito, cuotasSuman,
     loadAll, recargarVentas, setFiltroCobro, buscarCliente, crearCliente, crearProducto,
     toggleProducto, crearVenta, registrarAbono, eliminarAbono,
     descargarVentas, descargarStock, editarProducto, cancelarEdicion, reiniciarStock, vaciarStock,

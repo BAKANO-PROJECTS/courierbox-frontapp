@@ -162,7 +162,7 @@ $cream: $ink-100;
 .apply-button {
   border: 0;
   padding: 0 $space-4;
-  color: $ink-1000;
+  color: #06060A;
   font-weight: 800;
   cursor: pointer;
   background: $brand-orange;
