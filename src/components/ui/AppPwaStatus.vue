@@ -118,6 +118,7 @@ onBeforeUnmount(() => {
 
 <style scoped lang="scss">
 @use '@/styles/tokens/colors' as *;
+@use '@/components/ui/tones' as *;
 @use '@/styles/tokens/space' as *;
 @use '@/styles/tokens/motion' as *;
 
@@ -145,7 +146,7 @@ onBeforeUnmount(() => {
   background: rgba($ink-800, 0.95);
   border: 1px solid rgba($ink-500, 0.3);
   backdrop-filter: blur(10px);
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 12px 30px $shadow-pop;
   color: $ink-100;
   font-size: 0.85rem;
 
@@ -191,7 +192,7 @@ onBeforeUnmount(() => {
     background: $ink-900;
     text-align: center;
     color: $ink-100;
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    box-shadow: 0 24px 60px $shadow-pop;
 
     h2 {
       margin: 0 0 $space-3;
@@ -229,7 +230,7 @@ onBeforeUnmount(() => {
     border: none;
     border-radius: $radius-pill;
     background: $brand-orange;
-    color: $ink-1000;
+    color: $on-orange;
     font: inherit;
     font-weight: 700;
     font-size: 0.95rem;

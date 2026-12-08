@@ -28,17 +28,15 @@ const { oscuro, alternar } = useTheme()
       >
         <i class="fa-solid" :class="oscuro ? 'fa-sun' : 'fa-moon'" aria-hidden="true" />
       </button>
-      <span
+      <button
+        type="button"
         class="user-avatar"
         :title="userDisplayName"
-        tabindex="0"
-        role="button"
         aria-label="Abrir opciones de usuario"
         @click="emit('logout')"
-        @keydown.enter="emit('logout')"
       >
         {{ userInitial }}
-      </span>
+      </button>
     </div>
   </header>
 </template>
@@ -46,6 +44,7 @@ const { oscuro, alternar } = useTheme()
 <style scoped lang="scss">
 @use '@/styles/tokens/colors' as *;
 @use '@/styles/tokens/space' as *;
+@use '@/components/ui/tones' as *;
 
 .top-bar {
   display: flex;
@@ -53,7 +52,7 @@ const { oscuro, alternar } = useTheme()
   justify-content: space-between;
   padding: $space-5 $space-8;
   border-bottom: 1px solid rgba($ink-500, 0.08);
-  background: rgba($ink-1000, 0.6);
+  background: rgba($ink-1000, 0.72);
   backdrop-filter: blur(12px);
   position: sticky;
   top: 0;
@@ -96,8 +95,8 @@ const { oscuro, alternar } = useTheme()
     justify-content: center;
     width: 36px;
     height: 36px;
-    background: rgba($ink-600, 0.3);
-    border: 1px solid rgba($ink-500, 0.2);
+    background: rgba($ink-800, 0.6);
+    border: 1px solid rgba($ink-500, 0.25);
     border-radius: 10px;
     color: $fg-dark;
     cursor: pointer;
@@ -124,11 +123,13 @@ const { oscuro, alternar } = useTheme()
   width: 36px;
   height: 36px;
   background: linear-gradient(135deg, $brand-orange, $brand-orange-deep);
-  color: $ink-1000;
+  color: $on-orange;
   border-radius: 10px;
   display: flex;
   align-items: center;
   justify-content: center;
+  border: none;
+  font: inherit;
   font-weight: 700;
   font-size: 0.85rem;
   cursor: pointer;

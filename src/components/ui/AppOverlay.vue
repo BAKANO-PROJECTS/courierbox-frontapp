@@ -89,6 +89,7 @@ function onBackdrop() {
 
 <style scoped lang="scss">
 @use '@/styles/tokens/colors' as *;
+@use '@/components/ui/tones' as *;
 @use '@/styles/tokens/space' as *;
 @use '@/styles/tokens/motion' as *;
 
@@ -144,7 +145,7 @@ function onBackdrop() {
   display: flex;
   justify-content: center;
   padding: $space-4;
-  background: rgba($ink-1000, 0.82);
+  background: $scrim;
   backdrop-filter: blur(6px);
   overflow-y: auto;
   overscroll-behavior: contain;

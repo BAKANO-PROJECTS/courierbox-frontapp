@@ -39,6 +39,7 @@ function navigate(path: string) {
       :user-email="menu.userEmail.value"
       :user-initial="menu.userInitial.value"
       @toggle="sidebarExpanded = !sidebarExpanded"
+      @close="sidebarMobileOpen = false"
       @navigate="navigate"
       @logout="showLogoutConfirm = true"
     />

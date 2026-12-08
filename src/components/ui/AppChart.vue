@@ -6,7 +6,7 @@
  * "Conversaciones" labels and were never imported anywhere. Chart.js pieces are
  * registered once here rather than per component.
  */
-import { computed } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { Bar, Line } from 'vue-chartjs'
 import {
   BarElement,
@@ -56,8 +56,53 @@ const props = withDefaults(
 
 const PALETA = ['#F08A1F', '#2BBB92', '#2094D2', '#FFB347', '#E5484D']
 
-const GRID = 'rgba(245, 244, 241, 0.08)'
-const TICK = '#B7B6B0'
+/**
+ * Canvas cannot read CSS, so the ink colours are resolved from the live theme
+ * (`--ink-*` hold light-dark() values) and re-read whenever the scheme flips.
+ * The dark values are the fallback when nothing can be resolved (tests, SSR).
+ */
+const OSCURO = { tick: 'rgb(183, 182, 176)', title: 'rgb(245, 244, 241)', panel: 'rgb(20, 20, 26)' }
+const raiz = ref<HTMLElement | null>(null)
+const tinta = ref(OSCURO)
+
+function resolver(variable: string, fallback: string): string {
+  if (!raiz.value) return fallback
+  const probe = document.createElement('span')
+  probe.style.color = `var(${variable})`
+  raiz.value.appendChild(probe)
+  const color = getComputedStyle(probe).color
+  probe.remove()
+  return /^rgb/.test(color) ? color : fallback
+}
+
+function leerTinta() {
+  tinta.value = {
+    tick: resolver('--ink-300', OSCURO.tick),
+    title: resolver('--ink-100', OSCURO.title),
+    panel: resolver('--ink-800', OSCURO.panel),
+  }
+}
+
+/** `rgb(r, g, b)` → the same colour at `alpha`; anything else is returned as is. */
+function alfa(color: string, alpha: number): string {
+  const m = color.match(/rgba?\(([\d.]+),?\s*([\d.]+),?\s*([\d.]+)/)
+  return m ? `rgba(${m[1]}, ${m[2]}, ${m[3]}, ${alpha})` : color
+}
+
+let observer: MutationObserver | null = null
+const esquema = typeof window !== 'undefined' ? window.matchMedia?.('(prefers-color-scheme: dark)') : undefined
+
+onMounted(() => {
+  leerTinta()
+  observer = new MutationObserver(leerTinta)
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-area'] })
+  esquema?.addEventListener?.('change', leerTinta)
+})
+
+onBeforeUnmount(() => {
+  observer?.disconnect()
+  esquema?.removeEventListener?.('change', leerTinta)
+})
 
 function fmt(value: number): string {
   return props.moneda
@@ -90,40 +135,44 @@ const chartData = computed(() => ({
   }),
 }))
 
-const chartOptions = computed<ChartOptions<'bar' | 'line'>>(() => ({
-  responsive: true,
-  maintainAspectRatio: false,
-  interaction: { mode: 'index', intersect: false },
-  plugins: {
-    legend: {
-      display: props.mostrarLeyenda && props.series.length > 1,
-      labels: { color: TICK, boxWidth: 12, boxHeight: 12, usePointStyle: true },
-    },
-    tooltip: {
-      backgroundColor: '#14141A',
-      borderColor: 'rgba(245,244,241,0.12)',
-      borderWidth: 1,
-      titleColor: '#F5F4F1',
-      bodyColor: '#B7B6B0',
-      padding: 10,
-      callbacks: {
-        label: (ctx: any) => ` ${ctx.dataset.label}: ${fmt(ctx.parsed.y)}`,
+const chartOptions = computed<ChartOptions<'bar' | 'line'>>(() => {
+  const { tick: TICK, title, panel } = tinta.value
+  const GRID = alfa(title, 0.08)
+  return {
+    responsive: true,
+    maintainAspectRatio: false,
+    interaction: { mode: 'index', intersect: false },
+    plugins: {
+      legend: {
+        display: props.mostrarLeyenda && props.series.length > 1,
+        labels: { color: TICK, boxWidth: 12, boxHeight: 12, usePointStyle: true },
+      },
+      tooltip: {
+        backgroundColor: panel,
+        borderColor: alfa(title, 0.12),
+        borderWidth: 1,
+        titleColor: title,
+        bodyColor: TICK,
+        padding: 10,
+        callbacks: {
+          label: (ctx: any) => ` ${ctx.dataset.label}: ${fmt(ctx.parsed.y)}`,
+        },
       },
     },
-  },
-  scales: {
-    x: { grid: { display: false }, ticks: { color: TICK, maxRotation: 0, autoSkipPadding: 16 } },
-    y: {
-      beginAtZero: true,
-      grid: { color: GRID },
-      ticks: { color: TICK, callback: (v: any) => fmt(Number(v)) },
+    scales: {
+      x: { grid: { display: false }, ticks: { color: TICK, maxRotation: 0, autoSkipPadding: 16 } },
+      y: {
+        beginAtZero: true,
+        grid: { color: GRID },
+        ticks: { color: TICK, callback: (v: any) => fmt(Number(v)) },
+      },
     },
-  },
-}))
+  }
+})
 </script>
 
 <template>
-  <div class="chart" :style="{ height: alto }">
+  <div ref="raiz" class="chart" :style="{ height: alto }">
     <p v-if="vacio" class="chart__empty">
       <i class="fa-solid fa-chart-simple" aria-hidden="true" />
       Sin datos en este período

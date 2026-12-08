@@ -1,0 +1,21 @@
+// Colours the ink scale cannot express. Each one has to stay readable on the light
+// AND the dark surface, so it picks its value from the active color-scheme
+// (see styles/base/_theme.scss). The public site is always dark, so it gets the
+// second value.
+
+/** Text and icons on a $brand-orange fill: a fixed dark ink reads in both schemes. */
+$on-orange: #06060A;
+
+/** Status text on the page surface (the light values keep 4.5:1 on white). */
+$danger-text: light-dark(#B42F34, #ff8a8f);
+$success-text: light-dark(#1A7656, #9ae6b4);
+$info-text: light-dark(#1765A0, #6db6ff);
+$sky-text: light-dark(#1D5FD6, #60a5fa);
+$teal-text: light-dark(#0F766E, #5eead4);
+
+/** Dims the page behind modals, drawers and sheets. */
+$scrim: light-dark(rgba(14, 14, 18, 0.42), rgba(6, 6, 10, 0.78));
+
+/** Drop shadows: a dark-mode shadow is a smudge on a light page, so they soften. */
+$shadow-pop: light-dark(rgba(14, 14, 18, 0.14), rgba(0, 0, 0, 0.45));
+$shadow-soft: light-dark(rgba(14, 14, 18, 0.08), rgba(0, 0, 0, 0.2));

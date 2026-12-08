@@ -186,7 +186,8 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, transparent, rgba(#fff, 0.06), transparent);
+  /* A white sweep: strong on the light greys, faint on the dark ones. */
+  background: linear-gradient(90deg, transparent, light-dark(rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.06)), transparent);
   transform: translateX(-100%);
   animation: shimmer 1.35s infinite;
 }

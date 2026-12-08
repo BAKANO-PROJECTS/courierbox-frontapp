@@ -1,0 +1,201 @@
+@use '@/styles/tokens/colors' as *;
+@use '@/components/ui/tones' as *;
+@use '@/styles/tokens/space' as *;
+
+/* Overlay fades; the card rises and settles with a slight overshoot.
+   Leaving is faster than entering so dismissing never feels sluggish. */
+.modal-enter-active {
+  transition: opacity 0.28s ease;
+
+  .modal-card {
+    transition:
+      opacity 0.34s ease,
+      transform 0.42s cubic-bezier(0.16, 1.02, 0.3, 1);
+  }
+}
+
+.modal-leave-active {
+  transition: opacity 0.2s ease;
+
+  .modal-card {
+    transition:
+      opacity 0.18s ease,
+      transform 0.2s cubic-bezier(0.4, 0, 1, 1);
+  }
+}
+
+.modal-enter-from,
+.modal-leave-to {
+  opacity: 0;
+
+  .modal-card {
+    opacity: 0;
+    transform: translateY(18px) scale(0.965);
+  }
+}
+
+.modal-leave-to .modal-card {
+  transform: translateY(8px) scale(0.985);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modal-enter-active,
+  .modal-leave-active {
+    transition-duration: 0.01ms;
+
+    .modal-card {
+      transition-duration: 0.01ms;
+      transform: none !important;
+    }
+  }
+
+  .modal-enter-from .modal-card,
+  .modal-leave-to .modal-card {
+    transform: none;
+  }
+}
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: $scrim;
+  backdrop-filter: blur(6px);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: $space-4;
+
+  @media (max-width: 640px) {
+    align-items: flex-start;
+    padding: $space-2;
+  }
+}
+
+.modal-card {
+  background: $ink-900;
+  color: $ink-100;
+  border: 1px solid rgba($ink-500, 0.15);
+  border-radius: 20px;
+  box-shadow: 0 24px 64px $shadow-pop;
+  width: 100%;
+  text-align: left;
+  position: relative;
+  will-change: transform, opacity;
+
+  /* Flex layout to enforce strict heights for scrolling */
+  height: calc(100svh - 4rem) !important;
+  max-height: 800px !important;
+  overflow: hidden !important;
+  display: flex !important;
+  flex-direction: column !important;
+
+  &.is-fit {
+    height: auto !important;
+    max-height: calc(100svh - 4rem) !important;
+  }
+  padding: 0 !important;
+
+  &:focus {
+    outline: none;
+  }
+
+  @media (max-width: 640px) {
+    max-width: none !important;
+    border-radius: 16px;
+    height: calc(100svh - 2rem) !important;
+    margin-top: $space-2;
+  }
+}
+
+.modal-close-btn {
+  position: absolute;
+  top: $space-3;
+  right: $space-3;
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba($ink-500, 0.18);
+  border-radius: 10px;
+  background: rgba($ink-800, 0.8);
+  color: $ink-300;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  z-index: 2;
+
+  &:hover {
+    color: $fg-dark;
+    border-color: rgba($signal-red, 0.35);
+    background: rgba($signal-red, 0.12);
+  }
+
+  &:focus-visible {
+    outline: 2px solid $brand-orange;
+    outline-offset: 2px;
+  }
+}
+
+.modal-scroll {
+  flex: 1 1 auto;
+  /* Sin min-height:0 el hijo flex crece al tamaño del contenido y la card
+     (overflow:hidden) lo recorta: nada desborda, así que ni la rueda ni el
+     dedo tienen qué scrollear. */
+  min-height: 0;
+  overflow-y: auto;
+  padding: $space-8;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+
+  @media (max-width: 640px) {
+    padding: $space-4;
+  }
+
+  h3 {
+    text-align: center;
+    font-size: 1.15rem;
+    margin: 0 0 $space-6;
+
+    @media (max-width: 640px) {
+      font-size: 1.05rem;
+      margin-bottom: $space-4;
+    }
+  }
+}
+
+.modal-icon-box {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto $space-4;
+  font-size: 1.2rem;
+
+  &.info {
+    background: rgba($brand-orange, 0.12);
+    color: $brand-orange;
+  }
+  &.warn {
+    background: rgba($signal-red, 0.12);
+    color: $danger-text;
+  }
+  &.success {
+    background: rgba($signal-green, 0.12);
+    color: $success-text;
+  }
+}
+
+.modal-actions-fixed {
+  flex: 0 0 auto;
+  padding: $space-4 $space-8;
+  background: $ink-900;
+  border-top: 1px solid rgba($ink-500, 0.15);
+
+  @media (max-width: 640px) {
+    padding: $space-4;
+  }
+}

@@ -136,6 +136,7 @@ function onDrop(event: DragEvent) {
 <style scoped lang="scss">
 @use 'sass:color';
 @use '@/styles/tokens/colors' as *;
+@use '@/components/ui/tones' as *;
 @use '@/styles/tokens/space' as *;
 
 .app-file-upload {
@@ -170,7 +171,7 @@ function onDrop(event: DragEvent) {
     &:hover {
       border-color: rgba($brand-orange, 0.45);
       transform: translateY(-1px);
-      box-shadow: 0 16px 30px rgba(0, 0, 0, 0.16);
+      box-shadow: 0 16px 30px $shadow-soft;
     }
   }
 
@@ -201,7 +202,7 @@ function onDrop(event: DragEvent) {
   &__error {
     margin: 0;
     font-size: 0.8rem;
-    color: #ff8a8f;
+    color: $danger-text;
   }
 }
 
@@ -252,7 +253,7 @@ function onDrop(event: DragEvent) {
   border-radius: 12px;
   padding: 0.75rem 1rem;
   background: $brand-orange;
-  color: $ink-1000;
+  color: $on-orange;
   font-family: inherit;
   font-weight: 600;
   cursor: pointer;
