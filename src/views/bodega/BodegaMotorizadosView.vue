@@ -182,7 +182,7 @@ onMounted(load)
 }
 .card-main { display: flex; align-items: center; gap: $space-3; }
 .avatar {
-  width: 42px; height: 42px; border-radius: 50%; background: $brand-orange; color: $ink-1000;
+  width: 42px; height: 42px; border-radius: 50%; background: $brand-orange; color: #06060A;
   display: flex; align-items: center; justify-content: center; font-weight: 800;
 }
 .card-main strong { display: block; color: $fg-dark; }
@@ -192,7 +192,7 @@ onMounted(load)
 .sk { height: 74px; border-radius: 14px; background: $ink-800; animation: pulse 1.4s infinite; }
 
 .btn { display: inline-flex; align-items: center; gap: $space-2; border-radius: 12px; padding: $space-3 $space-4; font-weight: 700; cursor: pointer; border: 1px solid transparent; }
-.btn.primary { background: $brand-orange; color: $ink-1000; &:disabled { opacity: 0.5; cursor: not-allowed; } }
+.btn.primary { background: $brand-orange; color: #06060A; &:disabled { opacity: 0.5; cursor: not-allowed; } }
 .btn.ghost { background: transparent; border-color: rgba($ink-500, 0.5); color: $ink-300; }
 .btn.danger { background: rgba($signal-red, 0.14); color: $signal-red; border-color: rgba($signal-red, 0.4); }
 .btn.danger.ghost { background: transparent; }

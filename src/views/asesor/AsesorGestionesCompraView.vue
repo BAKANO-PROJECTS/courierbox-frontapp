@@ -14,15 +14,18 @@
     <div class="kpi-row">
       <div class="kpi-card">
         <span class="kpi-label">Gestiones este mes</span>
-        <span class="kpi-value">{{ stats.totalGestiones }}</span>
+        <AppSkeleton v-if="statsLoading" variant="title" width="90px" />
+        <span v-else class="kpi-value">{{ stats.totalGestiones }}</span>
       </div>
       <div class="kpi-card kpi-highlight">
         <span class="kpi-label">Total gestionado</span>
-        <span class="kpi-value">${{ stats.sumaValorTotal.toFixed(2) }}</span>
+        <AppSkeleton v-if="statsLoading" variant="title" width="90px" />
+        <span v-else class="kpi-value">${{ stats.sumaValorTotal.toFixed(2) }}</span>
       </div>
       <div class="kpi-card">
         <span class="kpi-label">Mis comisiones</span>
-        <span class="kpi-value">${{ stats.sumaComision.toFixed(2) }}</span>
+        <AppSkeleton v-if="statsLoading" variant="title" width="90px" />
+        <span v-else class="kpi-value">${{ stats.sumaComision.toFixed(2) }}</span>
       </div>
     </div>
 
@@ -40,8 +43,8 @@
     </div>
 
     <!-- Lista -->
-    <div v-if="loading" class="skeleton-list">
-      <div v-for="i in 4" :key="i" class="skeleton-item"></div>
+    <div v-if="loading" aria-busy="true">
+      <AppSkeleton variant="card" height="80px" :count="4" gap="0.5rem" />
     </div>
     <div v-else class="gestion-list">
       <div
@@ -79,6 +82,7 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import AppButton from '@/components/ui/AppButton.vue'
+import AppSkeleton from '@/components/ui/AppSkeleton.vue'
 import { gestionesCompraAPI } from '@/services/gestiones_compra.api'
 import type { GestionCompra, GestionesStats } from '@/services/gestiones_compra.api'
 import { formatDate as formatCalendarDate } from '@/utils/format'
@@ -86,6 +90,7 @@ import { formatDate as formatCalendarDate } from '@/utils/format'
 const gestiones = ref<GestionCompra[]>([])
 const stats = ref<GestionesStats>({ totalGestiones: 0, sumaValorTotal: 0, sumaComision: 0, sumaCostoVenta: 0, sumaMargenNeto: 0, sumaValorPagado: 0, sumaSaldoPendiente: 0, ventasConfirmadas: 0, comisionGanada: 0, porEstado: {}, porEstadoPago: {} })
 const loading = ref(true)
+const statsLoading = ref(true)
 const page = ref(1)
 const pages = ref(1)
 const filters = ref({ estado: '' })
@@ -125,8 +130,13 @@ async function load() {
 }
 
 async function loadStats() {
-  const now = new Date()
-  stats.value = await gestionesCompraAPI.getStatsMensuales({ año: now.getFullYear(), mes: now.getMonth() + 1 })
+  statsLoading.value = true
+  try {
+    const now = new Date()
+    stats.value = await gestionesCompraAPI.getStatsMensuales({ año: now.getFullYear(), mes: now.getMonth() + 1 })
+  } finally {
+    statsLoading.value = false
+  }
 }
 
 function setEstado(estado: string) {
@@ -197,10 +207,7 @@ onMounted(() => { load(); loadStats() })
 .estado-completado { background: rgba(43,187,146,0.25); color: $signal-green; }
 .estado-cancelado { background: rgba(229,72,77,0.15); color: $signal-red; }
 
-.skeleton-list { display: flex; flex-direction: column; gap: $space-2; }
-.skeleton-item { height: 80px; background: $ink-700; border-radius: 12px; animation: pulse 1.4s infinite; }
 .empty-state { text-align: center; padding: $space-8; color: $ink-400; display: flex; flex-direction: column; gap: $space-4; align-items: center; }
 .pagination { display: flex; align-items: center; justify-content: center; gap: $space-3; }
 .page-info { color: $ink-300; font-size: 0.85rem; }
-@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
 </style>

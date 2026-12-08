@@ -92,6 +92,6 @@ const emit = defineEmits<{ refrescar: []; anular: [retiro: RetiroCounter] }>()
   border-radius: $radius-pill;
   font-size: 0.72rem;
 
-  &.danger { background: rgba($signal-red, 0.15); color: #ff8a8f; }
+  &.danger { background: rgba($signal-red, 0.15); color: $signal-red; }
 }
 </style>

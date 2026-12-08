@@ -209,7 +209,7 @@ async function confirmar() {
 .foto-tag { position: absolute; left: 4px; bottom: 4px; display: inline-flex; align-items: center; gap: 4px; background: rgba(0,0,0,0.65); color: $brand-orange; font-size: 0.62rem; font-weight: 700; padding: 2px 6px; border-radius: 6px; }
 .foto.done .foto-tag { color: $signal-green; }
 .foto.error .foto-tag { color: $signal-red; }
-.foto.pending .foto-tag { color: $ink-300; }
+.foto.pending .foto-tag { color: #B7B6B0; }
 
 .hint-sm { color: $ink-400; font-size: 0.76rem; }
 .hidden { display: none; }
@@ -230,7 +230,7 @@ async function confirmar() {
 .rm-foot { display: flex; justify-content: flex-end; gap: $space-3; }
 
 .btn { display: inline-flex; align-items: center; gap: $space-2; border-radius: 12px; padding: $space-3 $space-4; font-weight: 700; cursor: pointer; border: 1px solid transparent; }
-.btn.primary { background: $brand-orange; color: $ink-1000; &:disabled { opacity: 0.5; cursor: not-allowed; } }
+.btn.primary { background: $brand-orange; color: #06060A; &:disabled { opacity: 0.5; cursor: not-allowed; } }
 .btn.ghost { background: transparent; border-color: rgba($ink-500, 0.5); color: $ink-300; }
 
 .sending {

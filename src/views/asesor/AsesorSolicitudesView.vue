@@ -7,7 +7,9 @@ import { computed, onMounted, ref } from 'vue'
 import AppSkeleton from '@/components/ui/AppSkeleton.vue'
 import { solicitudesApi, type Solicitud } from '@/services/solicitudes.api'
 import { useToastStore } from '@/stores/toast.store'
-import { whatsappUrl } from '@/config/contact'
+import AppConfirmModal from '@/components/ui/AppConfirmModal.vue'
+import SolicitudCard from './Solicitudes/SolicitudCard.vue'
+import { estadoLabels, money } from './Solicitudes/solicitud.utils'
 
 const toast = useToastStore()
 
@@ -24,13 +26,6 @@ const filtros: Array<{ value: '' | Solicitud['estado']; label: string }> = [
   { value: 'descartada', label: 'Descartadas' },
   { value: '', label: 'Todas' },
 ]
-
-const estadoLabels: Record<Solicitud['estado'], string> = {
-  nueva: 'Nueva',
-  contactada: 'Contactada',
-  convertida: 'Convertida',
-  descartada: 'Descartada',
-}
 
 const totalEstimado = computed(() =>
   solicitudes.value.reduce((sum, s) => sum + (Number(s.totalEstimado) || 0), 0),
@@ -72,22 +67,18 @@ async function cambiar(s: Solicitud, estado: Solicitud['estado']) {
   }
 }
 
-function money(n: number) {
-  return `$${(Number(n) || 0).toFixed(2)}`
+/** Descartar saca la solicitud de la cola: se confirma antes. */
+const porDescartar = ref<Solicitud | null>(null)
+
+function pedirCambio(s: Solicitud, estado: Solicitud['estado']) {
+  if (estado === 'descartada') porDescartar.value = s
+  else cambiar(s, estado)
 }
 
-function folio(id: string) {
-  return id.slice(-8).toUpperCase()
-}
-
-function fecha(iso: string) {
-  return new Date(iso).toLocaleString('es-EC', { dateStyle: 'medium', timeStyle: 'short' })
-}
-
-function contactar(s: Solicitud) {
-  return whatsappUrl(
-    `Hola ${s.clienteNombre}, soy de Courier Box. Recibimos tu solicitud #${folio(s._id)} por ${money(s.totalEstimado)}. Te confirmo disponibilidad.`,
-  )
+async function confirmarDescarte() {
+  if (!porDescartar.value) return
+  await cambiar(porDescartar.value, 'descartada')
+  porDescartar.value = null
 }
 
 onMounted(cargar)
@@ -131,63 +122,27 @@ onMounted(cargar)
     </p>
 
     <ul v-else class="lista">
-      <li v-for="s in solicitudes" :key="s._id" class="card">
-        <div class="card__main">
-          <div class="card__id">
-            <strong>{{ s.clienteNombre }}</strong>
-            <span class="muted">#{{ folio(s._id) }} · {{ fecha(s.createdAt) }}</span>
-            <span class="muted">
-              <template v-if="s.clienteEmail">{{ s.clienteEmail }}</template>
-              <template v-if="s.clienteEmail && s.clienteTelefono"> · </template>
-              <template v-if="s.clienteTelefono">{{ s.clienteTelefono }}</template>
-            </span>
-          </div>
-
-          <div class="card__nums">
-            <span class="muted">{{ s.items.length }} producto(s)</span>
-            <strong>{{ money(s.totalEstimado) }}</strong>
-            <span class="muted">comisión {{ money(s.comisionEstimada) }}</span>
-          </div>
-
-          <div class="card__actions">
-            <span class="tag" :class="`is-${s.estado}`">{{ estadoLabels[s.estado] }}</span>
-            <button type="button" class="link" @click="expandida = expandida === s._id ? null : s._id">
-              {{ expandida === s._id ? 'Ocultar' : 'Ver links' }}
-            </button>
-            <a class="btn wa sm" :href="contactar(s)" target="_blank" rel="noopener">
-              <i class="fa-brands fa-whatsapp" aria-hidden="true" /> Contactar
-            </a>
-          </div>
-        </div>
-
-        <div v-if="expandida === s._id" class="card__detalle">
-          <ul class="items">
-            <li v-for="(it, i) in s.items" :key="i">
-              <a :href="it.url" target="_blank" rel="noopener noreferrer">{{ it.titulo || it.url }}</a>
-              <span class="muted">
-                x{{ it.cantidad }} · {{ money(it.valorProducto) }}
-                <template v-if="it.valorEnvio"> + {{ money(it.valorEnvio) }} envío</template>
-              </span>
-              <span v-if="it.notas" class="muted">{{ it.notas }}</span>
-            </li>
-          </ul>
-          <p v-if="s.comisionDetalle" class="muted detalle">{{ s.comisionDetalle }}</p>
-
-          <div class="estados">
-            <button
-              v-for="e in (['contactada', 'convertida', 'descartada'] as const)"
-              :key="e"
-              type="button"
-              class="btn ghost sm"
-              :disabled="actualizando === s._id || s.estado === e"
-              @click="cambiar(s, e)"
-            >
-              Marcar {{ estadoLabels[e].toLowerCase() }}
-            </button>
-          </div>
-        </div>
-      </li>
+      <SolicitudCard
+        v-for="s in solicitudes"
+        :key="s._id"
+        :s="s"
+        :abierta="expandida === s._id"
+        :actualizando="actualizando === s._id"
+        @toggle="expandida = expandida === s._id ? null : s._id"
+        @cambiar="(e) => pedirCambio(s, e)"
+      />
     </ul>
+
+    <AppConfirmModal
+      :open="!!porDescartar"
+      title="Descartar solicitud"
+      :message="`La solicitud de ${porDescartar?.clienteNombre ?? ''} saldrá de la cola de nuevas. Úsalo solo si no se va a comprar.`"
+      confirm-label="Descartar"
+      loading-label="Descartando…"
+      :confirm-loading="!!porDescartar && actualizando === porDescartar._id"
+      @cancel="porDescartar = null"
+      @confirm="confirmarDescarte"
+    />
   </div>
 </template>
 
@@ -241,70 +196,6 @@ onMounted(cargar)
 
 .lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: $space-2; }
 
-.card {
-  border-radius: $radius-lg;
-  border: 1px solid rgba($ink-500, 0.18);
-  background: $ink-900;
-  overflow: hidden;
-}
-
-.card__main {
-  display: flex;
-  align-items: center;
-  gap: $space-4;
-  padding: $space-4;
-  flex-wrap: wrap;
-}
-
-.card__id { flex: 1 1 220px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.card__nums { flex: 0 0 auto; display: flex; flex-direction: column; gap: 2px; text-align: right; }
-.card__nums strong { color: $brand-orange; font-size: 1.1rem; font-variant-numeric: tabular-nums; }
-.card__actions { flex: 0 0 auto; display: flex; align-items: center; gap: $space-3; flex-wrap: wrap; }
-
-.muted {
-  color: $ink-400;
-  font-size: 0.8rem;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.card__detalle {
-  border-top: 1px solid rgba($ink-500, 0.15);
-  background: $ink-850;
-  padding: $space-4;
-  display: flex;
-  flex-direction: column;
-  gap: $space-3;
-}
-
-.items {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: $space-2;
-
-  li { display: flex; flex-direction: column; gap: 1px; }
-  a { color: $brand-orange; font-size: 0.85rem; word-break: break-all; }
-}
-
-.detalle { font-style: italic; }
-
-.estados { display: flex; gap: $space-2; flex-wrap: wrap; }
-
-.tag {
-  padding: 3px $space-3;
-  border-radius: $radius-pill;
-  font-size: 0.72rem;
-  font-weight: 700;
-
-  &.is-nueva { background: rgba($brand-orange, 0.15); color: $brand-orange; }
-  &.is-contactada { background: rgba($signal-blue, 0.15); color: $signal-blue; }
-  &.is-convertida { background: rgba($signal-green, 0.15); color: $signal-green; }
-  &.is-descartada { background: rgba($ink-500, 0.25); color: $ink-400; }
-}
-
 .empty {
   display: flex;
   align-items: center;
@@ -313,17 +204,6 @@ onMounted(cargar)
   padding: $space-10;
   margin: 0;
   color: $ink-500;
-}
-
-.link {
-  background: none;
-  border: none;
-  padding: 0;
-  color: $brand-orange;
-  font: inherit;
-  font-size: 0.82rem;
-  cursor: pointer;
-  &:hover { text-decoration: underline; }
 }
 
 .btn {
@@ -341,8 +221,6 @@ onMounted(cargar)
   text-decoration: none;
 
   &:disabled { opacity: 0.5; cursor: not-allowed; }
-  &.sm { min-height: 34px; font-size: 0.8rem; }
   &.ghost { background: rgba($ink-700, 0.8); border-color: rgba($ink-500, 0.25); color: $ink-200; }
-  &.wa { background: rgba(37, 211, 102, 0.14); border-color: rgba(37, 211, 102, 0.4); color: #4ce08a; }
 }
 </style>

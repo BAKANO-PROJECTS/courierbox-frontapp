@@ -154,7 +154,7 @@ const emit = defineEmits<{ emitir: []; datos: [] }>()
   cursor: pointer;
   transition: background $dur-fast ease, opacity $dur-fast ease, transform $dur-fast ease;
 
-  &.primary { background: $brand-orange; color: $ink-1000; }
+  &.primary { background: $brand-orange; color: #06060A; }
   &:disabled { opacity: 0.5; cursor: not-allowed; }
   &:active:not(:disabled) { transform: translateY(1px); }
 }

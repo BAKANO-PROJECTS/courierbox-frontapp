@@ -176,7 +176,7 @@ const totalSpent = computed(
 
   &.state-comprado,
   &.state-entregado { background: rgba($signal-green, 0.15); color: $signal-green; }
-  &.state-en_proceso { background: rgba($signal-blue, 0.14); color: #7fa3ff; }
+  &.state-en_proceso { background: rgba($signal-blue, 0.14); color: $signal-blue; }
   &.state-pendiente { background: rgba($brand-orange, 0.16); color: $brand-orange; }
   &.state-borrador,
   &.state-cancelado { background: rgba($ink-500, 0.18); color: $ink-300; }

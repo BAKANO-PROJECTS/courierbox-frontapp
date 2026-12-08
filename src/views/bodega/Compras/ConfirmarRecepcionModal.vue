@@ -96,7 +96,7 @@ const emit = defineEmits<{ close: []; confirmar: []; retry: [] }>()
   cursor: pointer;
   border: 1px solid transparent;
 
-  &.primary { background: $brand-orange; color: $ink-1000; }
+  &.primary { background: $brand-orange; color: #06060A; }
   &.ghost { background: transparent; border-color: rgba($ink-500, 0.5); color: $ink-300; }
 }
 

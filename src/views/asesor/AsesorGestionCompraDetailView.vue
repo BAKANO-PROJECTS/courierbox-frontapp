@@ -8,10 +8,11 @@ import AppInput from '@/components/ui/AppInput.vue'
 import type { GestionCompraStage } from '@/services/gestiones_compra.api'
 import StageReader from './GestionDetalle/StageReader.vue'
 import GestionGaleria from './GestionDetalle/GestionGaleria.vue'
+import GestionResumen from './GestionDetalle/GestionResumen.vue'
+import AppSkeleton from '@/components/ui/AppSkeleton.vue'
 import {
   STAGE_STEPS,
   estadoLabel,
-  formatDate,
   formatDateTime,
   useGestionDetalle,
 } from './GestionDetalle/useGestionDetalle'
@@ -59,49 +60,7 @@ onMounted(async () => {
 
     <section class="content-grid">
       <div class="content-main">
-        <article class="card info-card">
-          <div class="panel-head"><h3><i class="fa-solid fa-user" aria-hidden="true" /> Cliente</h3></div>
-          <div class="info-list">
-            <div class="info-row"><span>Nombre</span><strong>{{ g.contacto.value?.nombre ?? '—' }}</strong></div>
-            <div v-if="g.contacto.value?.email" class="info-row">
-              <span>Email</span>
-              <a :href="`mailto:${g.contacto.value.email}`" class="link">{{ g.contacto.value.email }}</a>
-            </div>
-            <div v-if="g.contacto.value?.telefono" class="info-row">
-              <span>Teléfono</span><strong>{{ g.contacto.value.telefono }}</strong>
-            </div>
-          </div>
-        </article>
-
-        <article class="card info-card">
-          <div class="panel-head"><h3><i class="fa-solid fa-dollar-sign" aria-hidden="true" /> Resumen</h3></div>
-          <div class="info-list">
-            <div class="info-row">
-              <span>Valor total</span><strong class="orange">${{ g.gestion.value.valorTotal.toFixed(2) }}</strong>
-            </div>
-            <div class="info-row">
-              <span>Reserva</span>
-              <span class="inline-row">
-                <strong>${{ g.gestion.value.valorReserva.toFixed(2) }}</strong>
-                <span v-if="g.gestion.value.reservaConfirmada" class="chip green">Confirmada</span>
-                <span v-else class="chip muted">Pendiente</span>
-              </span>
-            </div>
-            <div class="info-row">
-              <span>Página de compra</span>
-              <a :href="g.gestion.value.paginaCompra" target="_blank" rel="noopener" class="link">
-                {{ g.gestion.value.paginaCompra }}
-              </a>
-            </div>
-            <div class="info-row">
-              <span>Entrega tentativa</span>
-              <strong>{{ formatDate(g.gestion.value.fechaEntregaTentativa) }}</strong>
-            </div>
-            <div v-if="g.gestion.value.notas" class="info-row">
-              <span>Notas</span><span class="muted">{{ g.gestion.value.notas }}</span>
-            </div>
-          </div>
-        </article>
+        <GestionResumen :gestion="g.gestion.value" :contacto="g.contacto.value" />
 
         <GestionGaleria
           :fotos="g.galleryPhotos.value"
@@ -163,7 +122,14 @@ onMounted(async () => {
     </section>
   </div>
 
-  <div v-else-if="g.loading.value" class="loading-state">Cargando gestión...</div>
+  <div v-else-if="g.loading.value" class="page" aria-busy="true">
+    <AppSkeleton variant="card" height="140px" />
+    <AppSkeleton variant="card" height="90px" />
+    <section class="content-grid">
+      <AppSkeleton variant="card" height="220px" :count="2" gap="1.25rem" />
+      <AppSkeleton variant="card" height="200px" :count="2" gap="1.25rem" />
+    </section>
+  </div>
 </template>
 
 <style scoped lang="scss">
@@ -257,36 +223,6 @@ onMounted(async () => {
 
 .info-card { padding: $space-5; }
 
-.info-list { display: flex; flex-direction: column; }
-
-.info-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: $space-3;
-  padding: $space-3 0;
-  border-bottom: 1px solid $ink-700;
-
-  &:last-child { border-bottom: none; }
-  span:first-child { color: $ink-300; font-size: 0.82rem; }
-}
-
-.inline-row { display: flex; align-items: center; gap: $space-2; flex-wrap: wrap; }
-.orange { color: $brand-orange; font-weight: 700; }
-.muted { color: $ink-400; }
-.link { color: $brand-orange; word-break: break-all; }
-
-.chip {
-  padding: 3px 10px;
-  border-radius: 999px;
-  font-size: 0.72rem;
-  font-weight: 700;
-
-  &.green { background: rgba($signal-green, 0.15); color: $signal-green; }
-  &.muted { background: $ink-700; color: $ink-300; }
-}
-
-.select-input,
 .date-input {
   background: $ink-1000;
   border: 1px solid $ink-500;
@@ -298,8 +234,6 @@ onMounted(async () => {
 
   &:focus { border-color: rgba($brand-orange, 0.5); }
 }
-
-.select-input { width: 100%; }
 
 .field-group {
   display: flex;
@@ -357,11 +291,5 @@ onMounted(async () => {
   &.estado-borrador { background: rgba($ink-500, 0.2); color: $ink-300; }
   &.estado-completado { background: rgba($signal-green, 0.25); color: $signal-green; }
   &.estado-cancelado { background: rgba($signal-red, 0.15); color: $signal-red; }
-}
-
-.loading-state {
-  padding: $space-8;
-  text-align: center;
-  color: $ink-400;
 }
 </style>

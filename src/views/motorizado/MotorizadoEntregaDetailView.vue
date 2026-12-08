@@ -163,7 +163,7 @@ onMounted(e.load)
 
   &.estado-entregado { background: rgba($signal-green, 0.15); color: $signal-green; }
   &.estado-en_ruta { background: rgba($brand-orange, 0.16); color: $brand-orange; }
-  &.estado-asignado { background: rgba($signal-blue, 0.16); color: #7fa3ff; }
+  &.estado-asignado { background: rgba($signal-blue, 0.16); color: $signal-blue; }
 }
 
 .dir-link,

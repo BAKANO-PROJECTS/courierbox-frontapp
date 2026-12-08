@@ -2,40 +2,19 @@ import { computed, ref, watch } from 'vue'
 import {
   calcularTotalesLocal,
   facturacionApi,
-  type ClienteFacturable,
   type DatoFaltante,
-  type DatosPerfil,
-  type EstadoSri,
-  type FacturaDetalle,
   type FacturaEmitida,
-  type FacturaHistorial,
-  type PerfilFacturacion,
   type PaqueteFacturable,
   type Tarifas,
   type TotalesFactura,
   type ValidacionFactura,
 } from '@/services/facturacion.api'
 import { useToastStore } from '@/stores/toast.store'
+import { errorMsg, NUEVO_PERFIL, SRI_UI } from './facturacion.ui'
+import { useFacturacionHistorial } from './useFacturacionHistorial'
+import { useFacturacionPerfiles } from './useFacturacionPerfiles'
 
-/** Valor centinela de `perfilId` mientras el counter escribe un perfil nuevo. */
-export const NUEVO_PERFIL = '__nuevo__'
-
-export function money(value: number) {
-  return `$${(Number(value) || 0).toFixed(2)}`
-}
-
-/** Cómo se lee cada estado del SRI en pantalla. */
-export const SRI_UI: Record<EstadoSri, { label: string; tono: 'ok' | 'proceso' | 'error' | 'neutro' }> = {
-  autorizado: { label: 'Autorizada por el SRI', tono: 'ok' },
-  enviado: { label: 'Enviada al SRI, esperando autorización', tono: 'proceso' },
-  firmado: { label: 'Firmada, pendiente de envío', tono: 'proceso' },
-  sin_enviar: { label: 'Registrada, sin enviar al SRI', tono: 'proceso' },
-  rechazado: { label: 'Rechazada por el SRI', tono: 'error' },
-  error: { label: 'No se pudo consultar el SRI', tono: 'error' },
-  simulado: { label: 'Simulada: Contifico no está configurado', tono: 'neutro' },
-}
-
-export type FormularioCliente = Pick<ClienteFacturable, 'nombreOficial' | 'cedulaRuc' | 'email' | 'telefono' | 'direccion'>
+export { money, NUEVO_PERFIL, SRI_UI, type FormularioCliente } from './facturacion.ui'
 
 /**
  * Counter invoicing. Search a client's packages, tick what goes on the invoice,
@@ -61,58 +40,19 @@ export function useFacturacion() {
   /** Lo que el servidor dice del cliente elegido: datos, totales y qué falta. */
   const validacion = ref<ValidacionFactura | null>(null)
   const validando = ref(false)
-  const guardandoCliente = ref(false)
   const consumidorFinal = ref(false)
-
-  /** A quién se factura: 'principal' (los datos del cliente), un perfil alterno, o NUEVO_PERFIL mientras se crea uno. */
-  const perfilId = ref('principal')
-  const perfiles = ref<PerfilFacturacion[]>([])
-
-  /** Facturas ya emitidas, para que el counter vea número, estado SRI y PDF sin salir. */
-  const facturas = ref<FacturaHistorial[]>([])
-  const cargandoHistorial = ref(false)
-  const filtroHistorial = ref('')
-  const sincronizandoId = ref<string | null>(null)
-  /** La factura abierta en detalle y la caja abierta en detalle. */
-  const facturaAbierta = ref<FacturaDetalle | null>(null)
-  const cargandoDetalle = ref(false)
-  const paqueteAbierto = ref<PaqueteFacturable | null>(null)
-
-  async function abrirFactura(facturaId: string) {
-    cargandoDetalle.value = true
-    facturaAbierta.value = null
-    try {
-      facturaAbierta.value = await facturacionApi.detalle(facturaId)
-    } catch (error) {
-      fail(error, 'No se pudo abrir la factura')
-    } finally {
-      cargandoDetalle.value = false
-    }
-  }
 
   /** Qué se ve: las cajas por facturar o las facturas ya emitidas. */
   const vista = ref<'pendientes' | 'facturadas' | 'anuladas'>('pendientes')
-  /** Filtro por estado en el SRI dentro de «Facturadas». */
-  const filtroSri = ref<'todas' | 'autorizadas' | 'proceso' | 'rechazadas'>('todas')
-
-  const facturasFiltradas = computed(() => {
-    const f = filtroSri.value
-    if (f === 'todas') return facturas.value
-    return facturas.value.filter((x) => {
-      const t = SRI_UI[x.estadoSri]?.tono
-      if (f === 'autorizadas') return x.estadoSri === 'autorizado'
-      if (f === 'rechazadas') return t === 'error'
-      return t === 'proceso'
-    })
-  })
-  const conteoSri = computed(() => ({
-    todas: facturas.value.length,
-    autorizadas: facturas.value.filter((x) => x.estadoSri === 'autorizado').length,
-    proceso: facturas.value.filter((x) => SRI_UI[x.estadoSri]?.tono === 'proceso').length,
-    rechazadas: facturas.value.filter((x) => SRI_UI[x.estadoSri]?.tono === 'error').length,
-  }))
+  /** La caja abierta en detalle. */
+  const paqueteAbierto = ref<PaqueteFacturable | null>(null)
 
   const seleccionados = computed(() => paquetes.value.filter((p) => selectedIds.value.has(p._id)))
+
+  const perfilesApi = useFacturacionPerfiles({ validacion, seleccionados, paquetes, consumidorFinal, validar })
+  const { perfilId, perfiles } = perfilesApi
+  const historial = useFacturacionHistorial({ lastFactura, buscar })
+  const { cargarHistorial } = historial
 
   const cliente = computed(() => {
     const v = validacion.value?.cliente
@@ -195,8 +135,7 @@ export function useFacturacion() {
   })
 
   function fail(error: unknown, fallback: string) {
-    const e = error as { data?: { error?: string }; message?: string }
-    toast.showNotification(e?.data?.error || e?.message || fallback, 'error')
+    toast.showNotification(errorMsg(error, fallback), 'error')
   }
 
   async function cargarConfiguracion() {
@@ -258,135 +197,6 @@ export function useFacturacion() {
       fail(error, 'No se pudo revisar los datos del cliente')
     } finally {
       validando.value = false
-    }
-  }
-
-  /** Guarda lo que el counter completó (en el perfil elegido) y vuelve a validar con eso. */
-  async function completarCliente(datos: Partial<FormularioCliente>): Promise<boolean> {
-    if (perfilId.value !== 'principal' && perfilId.value !== NUEVO_PERFIL) {
-      const actual = perfiles.value.find((p) => p.id === perfilId.value)
-      return guardarPerfil(perfilId.value, {
-        etiqueta: actual?.etiqueta ?? '',
-        razonSocial: datos.nombreOficial ?? actual?.razonSocial ?? '',
-        identificacion: datos.cedulaRuc ?? actual?.identificacion ?? '',
-        email: datos.email ?? actual?.email ?? '',
-        telefono: datos.telefono ?? actual?.telefono ?? '',
-        direccion: datos.direccion ?? actual?.direccion ?? '',
-      })
-    }
-    const clienteId = validacion.value?.cliente.id || seleccionados.value[0]?.masterClienteId?._id
-    if (!clienteId) return false
-    guardandoCliente.value = true
-    try {
-      const actualizado = await facturacionApi.completarCliente(clienteId, datos)
-      // Que la lista también muestre el dato nuevo, sin volver a buscar.
-      for (const p of paquetes.value) {
-        if (p.masterClienteId?._id === actualizado.id) Object.assign(p.masterClienteId, actualizado)
-      }
-      toast.showNotification('Datos del cliente guardados', 'success')
-      await validar()
-      return true
-    } catch (error) {
-      fail(error, 'No se pudieron guardar los datos')
-      return false
-    } finally {
-      guardandoCliente.value = false
-    }
-  }
-
-  /** Cambia a quién se factura y vuelve a revisar qué falta con esos datos. */
-  async function elegirPerfil(id: string) {
-    perfilId.value = id
-    consumidorFinal.value = false
-    // Mientras se escribe un perfil nuevo no hay nada que validar todavía.
-    if (id !== NUEVO_PERFIL) await validar()
-  }
-
-  /** Crea (perfilId vacío) o edita un perfil de facturación, y lo deja elegido. */
-  async function guardarPerfil(id: string | null, datos: Partial<DatosPerfil>): Promise<boolean> {
-    const clienteId = validacion.value?.cliente.id || seleccionados.value[0]?.masterClienteId?._id
-    if (!clienteId) return false
-    guardandoCliente.value = true
-    try {
-      const r = await facturacionApi.guardarPerfil(clienteId, id, datos)
-      perfiles.value = r.perfiles
-      perfilId.value = r.perfil.id
-      if (r.perfil.principal) {
-        for (const p of paquetes.value) {
-          if (p.masterClienteId?._id === clienteId) Object.assign(p.masterClienteId, { nombreOficial: r.perfil.razonSocial, cedulaRuc: r.perfil.identificacion, email: r.perfil.email, telefono: r.perfil.telefono, direccion: r.perfil.direccion })
-        }
-      }
-      toast.showNotification(id ? 'Datos de facturación guardados' : 'Datos de facturación agregados', 'success')
-      await validar()
-      return true
-    } catch (error) {
-      fail(error, 'No se pudieron guardar los datos de facturación')
-      return false
-    } finally {
-      guardandoCliente.value = false
-    }
-  }
-
-  async function eliminarPerfil(id: string): Promise<boolean> {
-    const clienteId = validacion.value?.cliente.id
-    if (!clienteId || id === 'principal') return false
-    try {
-      perfiles.value = await facturacionApi.eliminarPerfil(clienteId, id)
-      if (perfilId.value === id) perfilId.value = 'principal'
-      await validar()
-      return true
-    } catch (error) {
-      fail(error, 'No se pudo eliminar')
-      return false
-    }
-  }
-
-  async function cargarHistorial() {
-    cargandoHistorial.value = true
-    try {
-      const q = filtroHistorial.value.trim()
-      const [vigentes, nulas] = await Promise.all([facturacionApi.historial(q), facturacionApi.historial(q, 50, 'anuladas')])
-      facturas.value = vigentes
-      anuladas.value = nulas
-    } catch {
-      // El counter sigue pudiendo facturar aunque el historial no cargue.
-    } finally {
-      cargandoHistorial.value = false
-    }
-  }
-
-  /** Las facturas anuladas, aparte: como «Facturas anuladas» en la plataforma anterior. */
-  const anuladas = ref<FacturaHistorial[]>([])
-  const anulando = ref(false)
-
-  /** Anula y refresca: la factura pasa a anuladas y sus cajas vuelven a «Por facturar». */
-  async function anular(facturaId: string, motivo: string) {
-    anulando.value = true
-    try {
-      const r = await facturacionApi.anular(facturaId, motivo)
-      toast.showNotification(`Factura anulada. ${r.paquetesLiberados} caja(s) volvieron a «Por facturar».`, 'success')
-      await Promise.all([cargarHistorial(), buscar()])
-      return true
-    } catch (e: any) {
-      toast.showNotification(e?.data?.error || e?.message || 'No se pudo anular la factura', 'error')
-      return false
-    } finally {
-      anulando.value = false
-    }
-  }
-
-  /** Vuelve a preguntar al SRI por una factura del historial. */
-  async function actualizarSriDe(facturaId: string) {
-    sincronizandoId.value = facturaId
-    try {
-      const f = await facturacionApi.sincronizarSri(facturaId)
-      facturas.value = facturas.value.map((x) => (x._id === facturaId ? { ...x, estadoSri: f.estadoSri, autorizacionSri: f.autorizacionSri, pdfUrl: f.pdfUrl, xmlUrl: f.xmlUrl, mensajeSri: f.mensajeSri, numeroFactura: f.numeroFactura } : x))
-      if (lastFactura.value?.facturaId === facturaId) lastFactura.value = f
-      if (facturaAbierta.value?._id === facturaId) facturaAbierta.value = { ...facturaAbierta.value, estadoSri: f.estadoSri, autorizacionSri: f.autorizacionSri, pdfUrl: f.pdfUrl, xmlUrl: f.xmlUrl, mensajeSri: f.mensajeSri, numeroFactura: f.numeroFactura }
-    } catch (error) {
-      fail(error, 'No se pudo consultar el SRI')
-    } finally {
-      sincronizandoId.value = null
     }
   }
 
@@ -460,69 +270,17 @@ export function useFacturacion() {
 
   cargarConfiguracion()
 
-  let historialTimer: number | undefined
-  watch(filtroHistorial, () => {
-    window.clearTimeout(historialTimer)
-    historialTimer = window.setTimeout(cargarHistorial, 350)
-  })
-
   return {
-    perfilId,
-    perfiles,
-    elegirPerfil,
-    guardarPerfil,
-    eliminarPerfil,
-    facturas,
-    facturaAbierta,
-    cargandoDetalle,
-    abrirFactura,
-    paqueteAbierto,
-    facturasFiltradas,
-    conteoSri,
-    vista,
-    filtroSri,
-    cargandoHistorial,
-    filtroHistorial,
-    sincronizandoId,
-    cargarHistorial,
-    anuladas,
-    anulando,
-    anular,
-    actualizarSriDe,
-    query,
-    cargarPendientes,
-    tarifas,
-    ivaPorcentaje,
-    ivaOpciones,
-    guardandoIva,
-    cambiarIva,
-    searching,
-    searched,
-    paquetes,
-    selectedIds,
-    emitting,
-    lastFactura,
-    sincronizando,
-    validacion,
-    validando,
-    guardandoCliente,
-    consumidorFinal,
-    consumidorFinalPosible,
-    sinIdentificacion,
-    faltantes,
-    faltantesRequeridos,
-    seleccionados,
-    cliente,
-    clientesDistintos,
-    totales,
-    puedeFacturar,
-    toggle,
-    seleccionarTodos,
-    limpiar,
-    iniciarDesde,
-    validar,
-    completarCliente,
-    emitir,
-    actualizarSri,
+    ...perfilesApi,
+    ...historial,
+    paqueteAbierto, vista, query, cargarPendientes,
+    tarifas, ivaPorcentaje, ivaOpciones, guardandoIva, cambiarIva,
+    searching, searched, paquetes, selectedIds, emitting, lastFactura, sincronizando,
+    validacion, validando, consumidorFinal, consumidorFinalPosible, sinIdentificacion,
+    faltantes, faltantesRequeridos, seleccionados, cliente, clientesDistintos, totales, puedeFacturar,
+    toggle, seleccionarTodos, limpiar, iniciarDesde, validar, emitir, actualizarSri,
   }
 }
+
+/** Lo que devuelve useFacturacion, para pasarlo entero a las secciones de la vista. */
+export type Facturacion = ReturnType<typeof useFacturacion>

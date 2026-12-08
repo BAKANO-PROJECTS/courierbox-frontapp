@@ -5,8 +5,9 @@ import { useRouter } from 'vue-router'
 import type { GestionCompra } from '@/services/gestiones_compra.api'
 import RecibirModal from './Compras/RecibirModal.vue'
 import ConfirmarRecepcionModal from './Compras/ConfirmarRecepcionModal.vue'
+import AppSkeleton from '@/components/ui/AppSkeleton.vue'
+import ComprasFiltros from './Compras/ComprasFiltros.vue'
 import {
-  RANGE_PRESETS,
   asesorNombre,
   clienteEmail,
   clienteNombre,
@@ -48,37 +49,10 @@ onMounted(c.load)
       </div>
     </header>
 
-    <section class="filters">
-      <div class="search">
-        <i class="fa-solid fa-magnifying-glass" aria-hidden="true" />
-        <input v-model="c.q.value" placeholder="Buscar cliente o tienda..." />
-      </div>
+    <ComprasFiltros :c="c" />
 
-      <div class="presets">
-        <button
-          v-for="p in RANGE_PRESETS"
-          :key="p.key"
-          :class="{ active: c.rangePreset.value === p.key }"
-          @click="c.setPreset(p.key)"
-        >
-          {{ p.label }}
-        </button>
-      </div>
-
-      <div class="range">
-        <label>Desde <input v-model="c.desde.value" type="date" @change="c.rangePreset.value = 'custom'" /></label>
-        <label>Hasta <input v-model="c.hasta.value" type="date" @change="c.rangePreset.value = 'custom'" /></label>
-      </div>
-
-      <div class="estado-filter">
-        <button :class="{ active: c.estadoFiltro.value === 'todos' }" @click="c.estadoFiltro.value = 'todos'">Todos</button>
-        <button :class="{ active: c.estadoFiltro.value === 'por_recibir' }" @click="c.estadoFiltro.value = 'por_recibir'">Por recibir</button>
-        <button :class="{ active: c.estadoFiltro.value === 'en_bodega' }" @click="c.estadoFiltro.value = 'en_bodega'">En bodega</button>
-      </div>
-    </section>
-
-    <div v-if="c.loading.value" class="skeletons">
-      <div v-for="i in 4" :key="i" class="sk" />
+    <div v-if="c.loading.value" class="skeletons" aria-busy="true">
+      <AppSkeleton v-for="i in 4" :key="i" class="sk" variant="card" height="150px" />
     </div>
 
     <p v-else-if="!c.filtered.value.length" class="empty">No hay compras que coincidan con el filtro.</p>
@@ -159,82 +133,6 @@ onMounted(c.load)
   p { margin: 0; color: $ink-300; max-width: 680px; }
 }
 
-.filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: $space-3;
-  align-items: center;
-}
-
-.search {
-  display: flex;
-  align-items: center;
-  gap: $space-2;
-  flex: 1 1 260px;
-  padding: 0 $space-3;
-  border-radius: 12px;
-  border: 1px solid rgba($ink-500, 0.3);
-  background: $ink-900;
-
-  > i { color: $ink-400; }
-
-  input {
-    flex: 1;
-    min-height: 42px;
-    border: none;
-    background: transparent;
-    color: $fg-dark;
-    font: inherit;
-    outline: none;
-  }
-}
-
-.presets,
-.estado-filter {
-  display: flex;
-  gap: $space-2;
-  flex-wrap: wrap;
-
-  button {
-    border: 1px solid rgba($ink-500, 0.35);
-    background: transparent;
-    color: $ink-300;
-    border-radius: 999px;
-    padding: 6px 14px;
-    font-family: inherit;
-    font-size: 0.82rem;
-    cursor: pointer;
-
-    &.active { border-color: $brand-orange; background: rgba($brand-orange, 0.1); color: $brand-orange; }
-  }
-}
-
-.range {
-  display: flex;
-  gap: $space-3;
-  flex-wrap: wrap;
-
-  label {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    color: $ink-400;
-    font-size: 0.72rem;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-  }
-
-  input {
-    background: $ink-1000;
-    border: 1px solid $ink-500;
-    border-radius: 10px;
-    color: $fg-dark;
-    padding: 6px 10px;
-    font-family: inherit;
-    color-scheme: dark;
-  }
-}
-
 .grid,
 .skeletons {
   display: flex;
@@ -313,10 +211,6 @@ onMounted(c.load)
 .sk {
   flex: 1 1 300px;
   max-width: 420px;
-  height: 150px;
-  border-radius: 16px;
-  background: $ink-800;
-  animation: pulse 1.4s infinite;
 }
 
 .btn {
@@ -332,17 +226,7 @@ onMounted(c.load)
   border: 1px solid transparent;
 
   &.sm { font-size: 0.82rem; }
-  &.primary { background: $brand-orange; color: $ink-1000; }
+  &.primary { background: $brand-orange; color: #06060A; }
   &.ghost { background: transparent; border-color: rgba($ink-500, 0.5); color: $ink-300; }
-}
-
-@keyframes pulse {
-  0%,
-  100% { opacity: 1; }
-  50% { opacity: 0.55; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .sk { animation: none; }
 }
 </style>

@@ -176,7 +176,7 @@ onMounted(c.loadConfigs)
   background: $brand-orange;
   border: none;
   border-radius: 12px;
-  color: $ink-1000;
+  color: #06060A;
   font-weight: 700;
   font-size: 1rem;
   font-family: inherit;

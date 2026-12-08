@@ -36,7 +36,7 @@ export function useAsesorDashboard() {
     sumaComision: 0,
     recentGestiones: [] as GestionCompra[],
   })
-  const loading = ref(false)
+  const loading = ref(true)
 
   async function load() {
     loading.value = true

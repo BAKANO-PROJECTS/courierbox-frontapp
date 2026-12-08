@@ -5,6 +5,8 @@
  */
 import { ref } from 'vue'
 import AppSignaturePad from '@/components/ui/AppSignaturePad.vue'
+import AppConfirmModal from '@/components/ui/AppConfirmModal.vue'
+import EntregaFallida from './EntregaFallida.vue'
 
 defineProps<{
   estado: string
@@ -31,6 +33,13 @@ const emit = defineEmits<{
 }>()
 
 const fileInput = ref<HTMLInputElement | null>(null)
+/** Entregar cierra la entrega y avisa al cliente: se confirma antes. */
+const confirmandoEntrega = ref(false)
+
+function onConfirmarEntrega() {
+  confirmandoEntrega.value = false
+  emit('entregar')
+}
 
 function onFoto(event: Event) {
   const input = event.target as HTMLInputElement
@@ -93,24 +102,23 @@ function onFoto(event: Event) {
 
       <p v-if="error" class="error">{{ error }}</p>
 
-      <button class="deliver-btn" :disabled="!puedeEntregar || saving" @click="emit('entregar')">
+      <button class="deliver-btn" :disabled="!puedeEntregar || saving" @click="confirmandoEntrega = true">
         <i class="fa-solid fa-check" aria-hidden="true" />
         {{ saving ? 'Guardando...' : 'Marcar como entregado' }}
       </button>
       <p class="hint">Se guardará como evidencia y se enviará el comprobante al cliente por correo.</p>
 
-      <div class="failure-box">
-        <label>¿No se pudo entregar?</label>
-        <textarea v-model="motivoFallido" rows="2" placeholder="Indica el motivo obligatorio" />
-        <button
-          type="button"
-          class="failure-btn"
-          :disabled="!motivoFallido.trim() || saving"
-          @click="emit('fallido')"
-        >
-          <i class="fa-solid fa-triangle-exclamation" aria-hidden="true" /> Registrar entrega fallida
-        </button>
-      </div>
+      <AppConfirmModal
+        :open="confirmandoEntrega"
+        title="Marcar como entregado"
+        :message="`Se cerrará la entrega a nombre de ${recibe.nombre} ${recibe.apellido} y el cliente recibirá el comprobante por correo. No se puede deshacer.`"
+        confirm-label="Sí, entregado"
+        variant="info"
+        @cancel="confirmandoEntrega = false"
+        @confirm="onConfirmarEntrega"
+      />
+
+      <EntregaFallida v-model:motivo="motivoFallido" :saving="saving" @fallido="emit('fallido')" />
     </template>
   </section>
 </template>
@@ -223,7 +231,7 @@ textarea {
 
 .deliver-btn {
   background: $brand-orange;
-  color: $ink-1000;
+  color: #06060A;
   border: none;
   border-radius: 14px;
   padding: $space-4;
@@ -270,38 +278,7 @@ textarea {
   }
 }
 
-.failure-box {
-  display: flex;
-  flex-direction: column;
-  gap: $space-2;
-  padding-top: $space-4;
-  border-top: 1px solid rgba($signal-red, 0.3);
-
-  label { color: $signal-red; font-weight: 700; }
-}
-
-.failure-btn {
-  align-self: flex-start;
-  display: inline-flex;
-  align-items: center;
-  gap: $space-2;
-  border: 1px solid $signal-red;
-  border-radius: 10px;
-  padding: $space-3 $space-4;
-  background: rgba($signal-red, 0.12);
-  color: #ff8a8f;
-  font-family: inherit;
-  font-weight: 800;
-  cursor: pointer;
-  transition: transform 180ms ease, background 180ms ease;
-
-  &:hover:not(:disabled) { transform: translateY(-2px); background: rgba($signal-red, 0.2); }
-  &:disabled { opacity: 0.45; cursor: not-allowed; }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .route-start,
-  .failure-btn { transition: none; }
-  .failure-btn:hover:not(:disabled) { transform: none; }
+  .route-start { transition: none; }
 }
 </style>
