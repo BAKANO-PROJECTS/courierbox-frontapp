@@ -10,17 +10,24 @@ import JsBarcode from 'jsbarcode'
 import logoMark from '@/assets/logo/courierbox-mark.png'
 import type { Warehouse } from '@/services/paquetes.api'
 import { datoReal, formatoPorId, type FormatoEtiqueta } from './etiqueta-formatos'
+import { tipoEnvio, type PiezaEtiqueta } from './etiqueta-piezas'
 
 const props = defineProps<{
   paquete: Warehouse
   formato: string
   /** El catálogo de Aliados; sin él, los formatos de siempre. */
   formatos?: FormatoEtiqueta[]
+  /** Warehouse con piezas: esta etiqueta es de una sola pieza. */
+  pieza?: PiezaEtiqueta
 }>()
 
 const f = computed(() => formatoPorId(props.formato, props.formatos))
 const referencia = computed(() => props.paquete.wr || props.paquete.sh || props.paquete.trackingOriginal || '')
 const cliente = computed(() => props.paquete.masterClienteId)
+const item = computed(() => props.pieza?.item ?? referencia.value)
+const tracking = computed(() => (props.pieza ? props.pieza.tracking : props.paquete.trackingOriginal) || '—')
+const peso = computed(() => Number(props.pieza ? props.pieza.pesoLb : props.paquete.pesoLb) || 0)
+const descripcion = computed(() => (props.pieza ? props.pieza.descripcion : props.paquete.contenido) || 'Sin descripción')
 const consignee = computed(() => cliente.value?.nombreOficial || props.paquete.consigneeLimpio || props.paquete.consigneeNombre || '')
 const direccion = computed(() => datoReal(props.paquete.direccion) || datoReal(cliente.value?.direccion) || '')
 const destino = computed(() => datoReal(props.paquete.ciudad) || 'Ecuador')
@@ -69,7 +76,7 @@ watch([referencia, () => props.formato], () => queueMicrotask(dibujar), { flush:
       </div>
       <div class="etq__tipo">
         <span class="rot">TIPO ENVÍO</span>
-        <span>Aéreo</span>
+        <span data-test="tipo-envio">{{ tipoEnvio(paquete) }}</span>
       </div>
     </header>
 
@@ -97,21 +104,21 @@ watch([referencia, () => props.formato], () => queueMicrotask(dibujar), { flush:
     <section class="etq__grid">
       <div class="celda celda--peso">
         <span class="rot">PESO</span>
-        <strong>{{ (Number(paquete.pesoLb) || 0).toFixed(2) }} lb</strong>
+        <strong>{{ peso.toFixed(2) }} lb</strong>
       </div>
       <div class="celda">
         <span class="rot">{{ f.rotuloTracking || 'TRACKING' }}</span>
-        <span class="mono">{{ paquete.trackingOriginal || '—' }}</span>
+        <span class="mono">{{ tracking }}</span>
       </div>
       <div class="celda celda--peso">
         <span class="rot">ITEM</span>
-        <span class="mono">{{ referencia }}</span>
+        <span class="mono" data-test="item">{{ item }}</span>
       </div>
       <div class="celda">
         <span class="rot">DESCRIPCIÓN</span>
       </div>
     </section>
-    <p class="etq__desc">{{ paquete.contenido || 'Sin descripción' }}</p>
+    <p class="etq__desc">{{ descripcion }}</p>
 
     <svg v-if="f.barrasAbajo" ref="barrasAbajo" class="etq__barras-abajo" role="img" :aria-label="`Código de barras ${referencia}`" />
 

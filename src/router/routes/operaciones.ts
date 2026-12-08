@@ -45,6 +45,12 @@ export const operacionesRoutes: RouteRecordRaw[] = [
         meta: { title: "Counter digital · Courier Box" },
       },
       {
+        path: "warehouses/nuevo",
+        name: "BodegaWarehouseNuevo",
+        component: () => import("@/views/admin/AdminWarehouseNuevoView.vue"),
+        meta: { title: "Bodega · Nuevo warehouse · Courier Box" },
+      },
+      {
         path: "warehouses",
         name: "BodegaWarehouses",
         component: () => import("@/views/admin/AdminWarehousesView.vue"),

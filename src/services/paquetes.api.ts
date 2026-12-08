@@ -23,6 +23,26 @@ export interface Warehouse {
   estado: EstadoPaquete
   notas?: string
   createdAt: string
+  /** Sólo en warehouses creados en CourierBox (no en los importados del Excel de TP). */
+  instrucciones?: 'ninguna' | 'aereo' | 'maritimo' | 'terrestre'
+  tipo?: 'ninguno' | 'refrigerado' | 'express'
+  shipperNombre?: string
+  imagenUrl?: string
+  firmaNombre?: string
+  firmaUrl?: string
+  piezas?: {
+    carrier: string
+    tracking: string
+    descripcion: string
+    valor: number
+    largo: number
+    ancho: number
+    alto: number
+    pesoLb: number
+    cantidad: number
+    volumen: number
+    pesoVol: number
+  }[]
   masterClienteId?: {
     _id: string
     nombreOficial?: string
