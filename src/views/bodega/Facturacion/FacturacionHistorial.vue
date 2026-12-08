@@ -122,7 +122,7 @@ function identificacionDe(fx: FacturaHistorial) {
   border-radius: $radius-pill; border: 1px solid rgba($ink-500, 0.3); background: $ink-850; color: $ink-300;
   font: inherit; font-size: 0.84rem; font-weight: 600; cursor: pointer; transition: all $dur-fast ease;
   b { padding: 1px 8px; border-radius: $radius-pill; background: rgba($ink-500, 0.3); font-size: 0.76rem; color: $ink-200; }
-  &.ok i { color: $signal-green; } &.proceso i { color: $signal-amber; } &.error i { color: $signal-red; }
+  &.ok i { color: $signal-green-text; } &.proceso i { color: $signal-amber-text; } &.error i { color: $signal-red-text; }
   &.active { border-color: $brand-orange; background: rgba($brand-orange, 0.12); color: $fg-dark; b { background: $brand-orange; color: #06060A; } }
 }
 
@@ -133,13 +133,13 @@ function identificacionDe(fx: FacturaHistorial) {
   border-left-width: 4px;
   &.tono-ok { border-left-color: $signal-green; } &.tono-proceso { border-left-color: $signal-amber; } &.tono-error { border-left-color: $signal-red; } &.tono-neutro { border-left-color: $ink-500; }
   &__top { display: flex; justify-content: space-between; gap: $space-3; align-items: flex-start; > div { display: flex; flex-direction: column; } small { color: $ink-400; font-size: 0.76rem; } }
-  &__num { font-family: inherit; font-weight: 700; font-size: 1.05rem; color: $fg-dark; font-variant-numeric: tabular-nums; i { font-size: 0.7rem; color: $brand-orange; margin-left: 4px; } }
-  &__abrir { display: flex; flex-direction: column; align-items: flex-start; background: none; border: none; padding: 0; font: inherit; text-align: left; cursor: pointer; small { color: $ink-400; font-size: 0.76rem; } &:hover .tarjeta__num { color: $brand-orange; } }
+  &__num { font-family: inherit; font-weight: 700; font-size: 1.05rem; color: $fg-dark; font-variant-numeric: tabular-nums; i { font-size: 0.7rem; color: $brand-orange-text; margin-left: 4px; } }
+  &__abrir { display: flex; flex-direction: column; align-items: flex-start; background: none; border: none; padding: 0; font: inherit; text-align: left; cursor: pointer; small { color: $ink-400; font-size: 0.76rem; } &:hover .tarjeta__num { color: $brand-orange-text; } }
   &__cliente { strong { display: block; color: $fg-dark; font-size: 0.95rem; } small { color: $ink-400; font-size: 0.78rem; } }
   &__cajas { display: flex; flex-wrap: wrap; gap: 6px; .caja { font-size: 0.74rem; padding: 3px 8px; border-radius: $radius-sm; background: rgba($ink-500, 0.25); color: $ink-200; font-variant-numeric: tabular-nums; } }
   &__bottom { display: flex; justify-content: space-between; align-items: center; gap: $space-3; flex-wrap: wrap; border-top: 1px solid rgba($ink-500, 0.15); padding-top: $space-3; }
-  &__total { color: $brand-orange; font-weight: 700; font-size: 1.1rem; font-variant-numeric: tabular-nums; small { color: $ink-400; font-weight: 400; font-size: 0.78rem; } .pagada { color: $signal-green; } }
-  &__acciones { display: flex; gap: $space-3; align-items: center; a { color: $brand-orange; text-decoration: none; font-size: 0.84rem; display: inline-flex; gap: 5px; align-items: center; } }
+  &__total { color: $brand-orange-text; font-weight: 700; font-size: 1.1rem; font-variant-numeric: tabular-nums; small { color: $ink-400; font-weight: 400; font-size: 0.78rem; } .pagada { color: $signal-green-text; } }
+  &__acciones { display: flex; gap: $space-3; align-items: center; a { color: $brand-orange-text; text-decoration: none; font-size: 0.84rem; display: inline-flex; gap: 5px; align-items: center; } }
 }
 .lista-enter-active { transition: opacity $dur-base ease, transform $dur-base $ease-spring; }
 .lista-leave-active { transition: opacity $dur-fast ease; position: absolute; }

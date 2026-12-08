@@ -38,7 +38,7 @@
 
     .mono { font-variant-numeric: tabular-nums; font-family: monospace; font-size: 0.8rem; }
     .cell-sub { color: $ink-400; font-size: 0.75rem; margin-top: 2px; }
-    .costo { color: $brand-orange; font-weight: 700; }
+    .costo { color: $brand-orange-text; font-weight: 700; }
   }
 }
 
@@ -49,9 +49,9 @@
     font-size: 0.7rem;
     font-weight: 600;
 
-    &.badge-blue { background: rgba($signal-blue, 0.12); color: $signal-blue; }
-    &.badge-orange { background: rgba($brand-orange, 0.12); color: $brand-orange; }
-    &.badge-green { background: rgba($signal-green, 0.12); color: $signal-green; }
+    &.badge-blue { background: rgba($signal-blue, 0.12); color: $signal-blue-text; }
+    &.badge-orange { background: rgba($brand-orange, 0.12); color: $brand-orange-text; }
+    &.badge-green { background: rgba($signal-green, 0.12); color: $signal-green-text; }
     &.badge-gray { background: rgba($ink-500, 0.15); color: $ink-400; }
   }
 }
@@ -103,7 +103,7 @@
     cursor: pointer;
     transition: all 0.2s;
 
-    &:hover { border-color: rgba($brand-orange, 0.3); color: $brand-orange; }
+    &:hover { border-color: rgba($brand-orange, 0.3); color: $brand-orange-text; }
   }
 
   .btn-sm {
@@ -132,7 +132,7 @@
     text-align: left;
     cursor: pointer;
 
-    &:hover { color: $brand-orange; }
+    &:hover { color: $brand-orange-text; }
   }
 }
 
@@ -194,7 +194,7 @@
       margin: 0 auto $space-4;
       font-size: 1.2rem;
 
-      &.info { background: rgba($brand-orange, 0.12); color: $brand-orange; }
+      &.info { background: rgba($brand-orange, 0.12); color: $brand-orange-text; }
     }
 
     h3 { font-size: 1.15rem; margin: 0 0 $space-4; }
@@ -232,7 +232,7 @@
     justify-content: center;
     gap: $space-3;
     padding: $space-12 0;
-    color: $ink-500;
+    color: $ink-400;
 
     i { font-size: 1.5rem; }
   }

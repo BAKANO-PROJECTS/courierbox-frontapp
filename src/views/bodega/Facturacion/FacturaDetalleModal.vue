@@ -112,7 +112,7 @@ const ESTADO_PAGO: Record<string, { label: string; tono: string }> = {
 @include ui.buttons;
 
 .fdm { background: $ink-900; border: 1px solid rgba($ink-500, 0.15); border-radius: $radius-lg; width: min(100%, 760px); max-height: calc(100svh - 2rem); display: flex; flex-direction: column; overflow: hidden; }
-.fdm__head { display: flex; justify-content: space-between; align-items: flex-start; gap: $space-4; padding: $space-5; border-bottom: 1px solid rgba($ink-500, 0.15); border-top: 4px solid $ink-500;
+.fdm__head { display: flex; justify-content: space-between; align-items: flex-start; gap: $space-4; padding: $space-5; border-bottom: 1px solid rgba($ink-500, 0.15); border-top: 4px solid $ink-600;
   &.tono-ok { border-top-color: $signal-green; } &.tono-proceso { border-top-color: $signal-amber; } &.tono-error { border-top-color: $signal-red; }
   .eyebrow { display: block; color: $ink-400; font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 600; margin-bottom: 4px; }
   h3 { margin: 0 0 $space-2; font-size: 1.35rem; font-variant-numeric: tabular-nums; }
@@ -120,16 +120,16 @@ const ESTADO_PAGO: Record<string, { label: string; tono: string }> = {
   .close { width: 34px; height: 34px; flex: 0 0 auto; border-radius: $radius-sm; border: 1px solid rgba($ink-500, 0.2); background: rgba($ink-800, 0.8); color: $ink-300; cursor: pointer; &:hover { color: $fg-dark; } }
 }
 .fdm__body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: $space-5; display: flex; flex-direction: column; gap: $space-5; }
-.fdm__foot { display: flex; justify-content: flex-end; gap: $space-3; flex-wrap: wrap; padding: $space-4 $space-5; border-top: 1px solid rgba($ink-500, 0.15); .btn { text-decoration: none; } .wa { background: rgba(37, 211, 102, 0.14); border-color: rgba(37, 211, 102, 0.4); color: $signal-green; } }
+.fdm__foot { display: flex; justify-content: flex-end; gap: $space-3; flex-wrap: wrap; padding: $space-4 $space-5; border-top: 1px solid rgba($ink-500, 0.15); .btn { text-decoration: none; } .wa { background: rgba(37, 211, 102, 0.14); border-color: rgba(37, 211, 102, 0.4); color: $signal-green-text; } }
 .bloque { display: flex; flex-direction: column; gap: $space-3; h4 { margin: 0; font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.08em; color: $ink-400; } }
 .datos { display: grid; grid-template-columns: 1fr 1fr; gap: $space-3; @media (max-width: 560px) { grid-template-columns: 1fr; }
   > div { display: flex; flex-direction: column; gap: 2px; padding: $space-3; border-radius: $radius-md; background: $ink-850; border: 1px solid rgba($ink-500, 0.15); }
-  span { color: $ink-400; font-size: 0.74rem; } strong { color: $fg-dark; font-size: 0.92rem; overflow-wrap: anywhere; } .mono { font-variant-numeric: tabular-nums; font-size: 0.8rem; } .span-2 { grid-column: 1 / -1; } a { color: $brand-orange; } }
+  span { color: $ink-400; font-size: 0.74rem; } strong { color: $fg-dark; font-size: 0.92rem; overflow-wrap: anywhere; } .mono { font-variant-numeric: tabular-nums; font-size: 0.8rem; } .span-2 { grid-column: 1 / -1; } a { color: $brand-orange-text; } }
 .cajas { width: 100%; border-collapse: collapse; font-size: 0.88rem;
   th, td { padding: $space-2 $space-3; text-align: left; border-bottom: 1px solid rgba($ink-500, 0.15); vertical-align: top; }
   th { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em; color: $ink-400; }
-  td strong { display: block; color: $fg-dark; } td small { display: block; color: $ink-500; font-size: 0.74rem; } .num { text-align: right; white-space: nowrap; } }
-.desglose { display: flex; flex-wrap: wrap; gap: $space-4; margin: 0; > div { display: flex; flex-direction: column; gap: 2px; } dt { color: $ink-400; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; } dd { margin: 0; color: $ink-100; font-variant-numeric: tabular-nums; } .total dd { color: $brand-orange; font-weight: 700; font-size: 1.2rem; } }
+  td strong { display: block; color: $fg-dark; } td small { display: block; color: $ink-400; font-size: 0.74rem; } .num { text-align: right; white-space: nowrap; } }
+.desglose { display: flex; flex-wrap: wrap; gap: $space-4; margin: 0; > div { display: flex; flex-direction: column; gap: 2px; } dt { color: $ink-400; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; } dd { margin: 0; color: $ink-100; font-variant-numeric: tabular-nums; } .total dd { color: $brand-orange-text; font-weight: 700; font-size: 1.2rem; } }
 .sri-pill { display: inline-block; padding: 0.2rem 0.6rem; border-radius: $radius-pill; font-size: 0.74rem; font-weight: 700;
-  &--ok { background: rgba($signal-green, 0.14); color: $signal-green; } &--proceso { background: rgba($signal-amber, 0.16); color: $signal-amber; } &--error { background: rgba($signal-red, 0.16); color: $signal-red; } &--neutro { background: rgba($ink-500, 0.25); color: $ink-300; } }
+  &--ok { background: rgba($signal-green, 0.14); color: $signal-green-text; } &--proceso { background: rgba($signal-amber, 0.16); color: $signal-amber-text; } &--error { background: rgba($signal-red, 0.16); color: $signal-red-text; } &--neutro { background: rgba($ink-500, 0.25); color: $ink-300; } }
 </style>

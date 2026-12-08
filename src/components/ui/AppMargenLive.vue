@@ -112,15 +112,15 @@ const money = (n: number) => `${n < 0 ? '-' : ''}$${Math.abs(n).toFixed(2)}`
   &.is-sano {
     border-color: rgba($signal-green, 0.4);
     background: rgba($signal-green, 0.07);
-    .margen__head i { color: $signal-green; }
-    .is-result dd { color: $signal-green; }
+    .margen__head i { color: $signal-green-text; }
+    .is-result dd { color: $signal-green-text; }
   }
 
   &.is-ajustado {
     border-color: rgba($signal-amber, 0.45);
     background: rgba($signal-amber, 0.07);
-    .margen__head i { color: $signal-amber; }
-    .is-result dd { color: $signal-amber; }
+    .margen__head i { color: $signal-amber-text; }
+    .is-result dd { color: $signal-amber-text; }
   }
 
   &.is-perdida {

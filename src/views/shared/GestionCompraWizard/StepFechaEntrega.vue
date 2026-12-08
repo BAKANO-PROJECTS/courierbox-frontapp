@@ -59,7 +59,7 @@ defineExpose({
 .field-group { display: flex; flex-direction: column; gap: $space-2; }
 .field-label { color: $ink-300; font-size: 0.85rem; font-weight: 600; }
 .date-input {
-  background: $ink-700; border: 1px solid $ink-500; border-radius: 10px;
+  background: $ink-700; border: 1px solid $ink-600; border-radius: 10px;
   color: $fg-dark; padding: $space-3 $space-4; font-size: 1rem;
   outline: none; max-width: 260px;
   &:focus { border-color: $brand-orange; }
@@ -69,5 +69,5 @@ defineExpose({
   padding: $space-3 $space-4; background: $ink-700; border-radius: 8px;
   font-size: 0.9rem; color: $ink-300; text-transform: capitalize;
 }
-.field-error { color: $signal-red; font-size: 0.82rem; }
+.field-error { color: $signal-red-text; font-size: 0.82rem; }
 </style>

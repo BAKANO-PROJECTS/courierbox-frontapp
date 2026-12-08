@@ -101,7 +101,7 @@ const emit = defineEmits<{ toggle: [id: string]; 'select-all': []; clear: [] }>(
   &:focus-within { border-color: rgba($brand-orange, 0.5); }
 }
 
-.search__spin { color: $brand-orange; }
+.search__spin { color: $brand-orange-text; }
 
 .results-head {
   display: flex;

@@ -63,11 +63,11 @@ defineProps<{ resumen: ReturnType<typeof useIngresoCarga>['resumen']['value']; a
 
   span { color: $ink-400; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; }
   strong { font-size: 1.7rem; color: $fg-dark; font-variant-numeric: tabular-nums; display: block; }
-  small { color: $ink-500; font-size: 0.76rem; }
+  small { color: $ink-400; font-size: 0.76rem; }
 
-  &.ok strong { color: $signal-green; }
-  &.nuevo strong { color: $brand-orange; }
-  &.aviso strong { color: $signal-amber; }
+  &.ok strong { color: $signal-green-text; }
+  &.nuevo strong { color: $brand-orange-text; }
+  &.aviso strong { color: $signal-amber-text; }
   &.is-zero strong { color: $ink-400; }
 }
 

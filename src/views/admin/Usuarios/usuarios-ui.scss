@@ -23,7 +23,7 @@
 
     &.danger:hover {
       background: rgba($signal-red, 0.15);
-      color: $signal-red;
+      color: $signal-red-text;
       border-color: rgba($signal-red, 0.2);
     }
   }
@@ -51,7 +51,7 @@
       margin: 0 auto $space-4;
       font-size: 1.2rem;
 
-      &.danger { background: rgba($signal-red, 0.12); color: $signal-red; }
+      &.danger { background: rgba($signal-red, 0.12); color: $signal-red-text; }
     }
 
     h3 {
@@ -134,7 +134,7 @@
         font-size: 0.9rem;
         transition: all 0.25s;
 
-        &::placeholder { color: $ink-500; }
+        &::placeholder { color: $ink-400; }
 
         &:focus {
           outline: none;
@@ -157,13 +157,13 @@
 
         input {
           padding-left: 2.75rem;
-          &:focus ~ i { color: $brand-orange; }
+          &:focus ~ i { color: $brand-orange-text; }
         }
       }
 
       .field-hint {
         font-size: 0.7rem;
-        color: $ink-500;
+        color: $ink-400;
         margin-top: $space-1;
       }
     }
@@ -177,7 +177,7 @@
       border: 1px solid rgba($signal-red, 0.15);
       border-radius: 10px;
       background: rgba($signal-red, 0.08);
-      color: $signal-red;
+      color: $signal-red-text;
       font-size: 0.85rem;
     }
   }

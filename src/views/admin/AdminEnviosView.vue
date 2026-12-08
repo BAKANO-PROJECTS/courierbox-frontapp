@@ -107,13 +107,6 @@ watchDebounced(envios.filtroBusqueda, envios.load, { debounce: 350 })
 
 <template>
   <div class="envios-page">
-    <div class="page-header">
-      <div>
-        <h1 class="page-title">Envíos a Domicilio</h1>
-        <p class="page-subtitle">Gestiona envíos de última milla y proveedores logísticos</p>
-      </div>
-    </div>
-
     <EnviosResumen :resumen="envios.resumen.value" :loading="envios.loading.value" />
 
     <div class="tabs">

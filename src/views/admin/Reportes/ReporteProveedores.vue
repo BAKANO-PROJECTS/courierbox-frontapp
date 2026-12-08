@@ -65,7 +65,7 @@ $cream: $ink-100;
 }
 
 .provider-rank {
-  color: $brand-orange;
+  color: $brand-orange-text;
   font-size: 0.78rem;
   font-weight: 800;
 }

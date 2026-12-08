@@ -94,7 +94,7 @@ const totalSpent = computed(
 .history-label {
   display: inline-flex;
   margin-bottom: 2px;
-  color: $brand-orange;
+  color: $brand-orange-text;
   font-size: 0.72rem;
   font-weight: 700;
   text-transform: uppercase;
@@ -175,9 +175,9 @@ const totalSpent = computed(
   font-weight: 700;
 
   &.state-comprado,
-  &.state-entregado { background: rgba($signal-green, 0.15); color: $signal-green; }
-  &.state-en_proceso { background: rgba($signal-blue, 0.14); color: $signal-blue; }
-  &.state-pendiente { background: rgba($brand-orange, 0.16); color: $brand-orange; }
+  &.state-entregado { background: rgba($signal-green, 0.15); color: $signal-green-text; }
+  &.state-en_proceso { background: rgba($signal-blue, 0.14); color: $signal-blue-text; }
+  &.state-pendiente { background: rgba($brand-orange, 0.16); color: $brand-orange-text; }
   &.state-borrador,
   &.state-cancelado { background: rgba($ink-500, 0.18); color: $ink-300; }
 }

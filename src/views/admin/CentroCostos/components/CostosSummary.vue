@@ -142,7 +142,7 @@ function formatMonth(key: string) {
     border-color: rgba($brand-orange, 0.2);
 
     strong {
-      color: $brand-orange;
+      color: $brand-orange-text;
     }
   }
 }

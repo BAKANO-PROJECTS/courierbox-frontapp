@@ -197,7 +197,7 @@ function confirmar() {
   padding: $space-5;
   border-bottom: 1px solid rgba($ink-500, 0.15);
 
-  .eyebrow { display: block; color: $brand-orange; font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 700; margin-bottom: 4px; }
+  .eyebrow { display: block; color: $brand-orange-text; font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 700; margin-bottom: 4px; }
   h3 { margin: 0 0 2px; font-size: 1.05rem; text-wrap: balance; }
   p { margin: 0; color: $ink-400; font-size: 0.85rem; }
 
@@ -240,13 +240,13 @@ function confirmar() {
 .label { color: $ink-400; font-size: 0.78rem; }
 .lista { display: flex; flex-direction: column; gap: $space-2; }
 .mini-loading { padding: $space-2 0; }
-.nada { margin: 0; color: $ink-500; font-size: 0.82rem; }
+.nada { margin: 0; color: $ink-400; font-size: 0.82rem; }
 
 .sug-row {
   position: relative;
   transition: border-color $dur-fast ease, background $dur-fast ease, transform $dur-fast ease;
   &:active { transform: scale(0.995); }
-  .check { margin-left: auto; color: $signal-green; flex: 0 0 auto; }
+  .check { margin-left: auto; color: $signal-green-text; flex: 0 0 auto; }
   &.nuevo { border-style: dashed; }
   &.nuevo.selected { border-style: solid; }
 }
@@ -259,7 +259,7 @@ function confirmar() {
   place-items: center;
   border-radius: 50%;
   background: rgba($brand-orange, 0.14);
-  color: $brand-orange;
+  color: $brand-orange-text;
 }
 
 .elegido {
@@ -273,7 +273,7 @@ function confirmar() {
   border: 1px solid rgba($signal-green, 0.3);
   color: $ink-200;
   font-size: 0.85rem;
-  i { color: $signal-green; }
+  i { color: $signal-green-text; }
 }
 
 // Las listas entran escalonadas y el resumen elegido sube al aparecer.

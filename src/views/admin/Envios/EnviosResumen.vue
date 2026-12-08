@@ -52,6 +52,6 @@ defineProps<{ resumen: ResumenEnvios | null; loading: boolean }>()
 
   span { color: $ink-400; font-size: 0.8rem; }
   strong { display: block; margin: $space-2 0; font-size: 1.8rem; }
-  small { color: $ink-500; }
+  small { color: $ink-400; }
 }
 </style>

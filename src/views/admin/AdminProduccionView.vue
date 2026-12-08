@@ -62,13 +62,6 @@ onMounted(load)
 
 <template>
   <div class="page-shell">
-    <div class="page-header">
-      <div>
-        <h2 class="page-title">Ventas diarias</h2>
-        <p class="page-subtitle">Registro diario de lo facturado por courier, gestión de compra y ventas</p>
-      </div>
-    </div>
-
     <ProduccionFiltros v-model:periodo="periodo" v-model:rango="rangoManual" />
 
     <div v-if="loading" class="stats-grid" aria-busy="true">
@@ -145,12 +138,12 @@ onMounted(load)
 .page-shell { display: flex; flex-direction: column; gap: $space-6; }
 .page-header { display: flex; justify-content: space-between; align-items: flex-end; gap: $space-4; flex-wrap: wrap; }
 
-.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: $space-4; }
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(clamp(150px, 30vw, 200px), 1fr)); gap: $space-4; }
 .panel, .stat-card, .list-row { background: rgba($ink-900, .7); border: 1px solid rgba($ink-500, .12); border-radius: $radius-lg; padding: $space-5; }
 .stat-card.total { border-color: rgba($brand-orange, .45); }
 .stat-card span { color: $ink-400; font-size: .85rem; }
 .stat-card strong { display: block; font-size: 1.7rem; margin-top: $space-2; font-variant-numeric: tabular-nums; }
-.libras-card strong { color: $brand-orange; }
+.libras-card strong { color: $brand-orange-text; }
 
 .panel h3 { margin: 0; font-size: 1.1rem; }
 .section-hint { color: $ink-400; margin: 0 0 $space-3; font-size: .85rem; max-width: 60ch; }
@@ -160,7 +153,7 @@ onMounted(load)
 .list-row { display: flex; justify-content: space-between; align-items: center; gap: $space-3; flex-wrap: wrap; padding: $space-4 $space-5; }
 .breakdown { display: flex; gap: $space-3; flex-wrap: wrap; color: $ink-400; font-size: .82rem; }
 .row-total { text-align: right; }
-.row-total strong { color: $brand-orange; font-variant-numeric: tabular-nums; }
+.row-total strong { color: $brand-orange-text; font-variant-numeric: tabular-nums; }
 .list-row p, .empty { color: $ink-400; margin: 0; }
 .empty { margin-top: $space-3; font-size: .88rem; }
 .count { color: $ink-400; font-size: .85rem; margin: $space-1 0 0; }
@@ -170,8 +163,8 @@ onMounted(load)
 .month-card header { color: $ink-400; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; }
 .month-libras { font-size: 1.5rem; }
 .month-delta { font-size: .82rem; color: $ink-400; }
-.month-delta.up { color: $signal-green; }
-.month-delta.down { color: $signal-red; }
+.month-delta.up { color: $signal-green-text; }
+.month-delta.down { color: $signal-red-text; }
 .month-card footer { color: $ink-400; font-size: .78rem; margin-top: $space-1; }
 
 </style>

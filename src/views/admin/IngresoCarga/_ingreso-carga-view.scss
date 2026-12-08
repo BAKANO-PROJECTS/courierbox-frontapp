@@ -39,7 +39,7 @@
   background: $ink-900;
 }
 
-.banner.manual { border-color: rgba($brand-orange, 0.35); background: rgba($brand-orange, 0.06); > i { color: $brand-orange; } }
+.banner.manual { border-color: rgba($brand-orange, 0.35); background: rgba($brand-orange, 0.06); > i { color: $brand-orange-text; } }
 
 .banner {
   display: flex;
@@ -52,16 +52,16 @@
   color: $ink-200;
   font-size: 0.92rem;
 
-  > i { color: $signal-green; margin-top: 3px; }
+  > i { color: $signal-green-text; margin-top: 3px; }
   strong { color: $fg-dark; }
-  a { color: $brand-orange; }
+  a { color: $brand-orange-text; }
   > div { display: flex; flex-direction: column; gap: $space-2; }
   &__acciones { display: flex; align-items: center; gap: $space-3; flex-wrap: wrap; margin-top: $space-1; small { color: $ink-400; } }
 
   &.con-pendientes {
     border-color: rgba($signal-amber, 0.4);
     background: rgba($signal-amber, 0.08);
-    > i { color: $signal-amber; }
+    > i { color: $signal-amber-text; }
   }
 }
 
@@ -79,7 +79,7 @@
   flex-direction: column;
   gap: $space-1;
 
-  i { color: $signal-amber; margin-right: $space-2; }
+  i { color: $signal-amber-text; margin-right: $space-2; }
 }
 
 .acciones {

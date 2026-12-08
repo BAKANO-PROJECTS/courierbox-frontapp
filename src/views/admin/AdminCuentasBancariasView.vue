@@ -1,10 +1,6 @@
 <template>
   <div class="page">
     <div class="page-header">
-      <div>
-        <h1 class="page-title">Cuentas Bancarias</h1>
-        <p class="page-sub">Configura las cuentas de la empresa para recibir reservas</p>
-      </div>
       <AppButton variant="primary" @click="openCreate">+ Nueva cuenta</AppButton>
     </div>
 
@@ -128,16 +124,14 @@ onMounted(load)
 <style scoped lang="scss">
 @use '@/styles/tokens/colors' as *;
 @use '@/styles/tokens/space' as *;
-.page { display: flex; flex-direction: column; gap: $space-5; padding: $space-6; max-width: 800px; }
+.page { display: flex; flex-direction: column; gap: $space-5; max-width: 800px; }
 .page-header { display: flex; align-items: flex-start; justify-content: space-between; gap: $space-4; }
-.page-title { color: $fg-dark; font-size: 1.5rem; font-weight: 700; margin: 0; }
-.page-sub { color: $ink-300; font-size: 0.88rem; margin: $space-1 0 0; }
 
 .cuenta-list { display: flex; flex-direction: column; gap: $space-3; }
 .cuenta-card {
   display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
   gap: $space-3; padding: $space-4 $space-5;
-  background: $ink-900; border: 1px solid $ink-500; border-radius: 12px;
+  background: $ink-900; border: 1px solid $ink-600; border-radius: 12px;
   &.inactive { opacity: 0.5; }
 }
 .cuenta-info { display: flex; align-items: center; flex-wrap: wrap; gap: $space-3; }
@@ -149,10 +143,12 @@ onMounted(load)
   padding: 2px 8px; border-radius: 4px;
 }
 .inactive-chip {
-  font-size: 0.72rem; background: rgba($signal-red, 0.15); color: $signal-red;
+  font-size: 0.72rem; background: rgba($signal-red, 0.15); color: $signal-red-text;
   padding: 2px 8px; border-radius: 4px;
 }
 .cuenta-actions { display: flex; gap: $space-2; }
 .form-grid { display: flex; flex-direction: column; gap: $space-4; }
 .empty-state { color: $ink-400; padding: $space-6; text-align: center; }
+/* El título vive en la barra superior: aquí sólo quedan las acciones. */
+.page-header { justify-content: flex-end; }
 </style>

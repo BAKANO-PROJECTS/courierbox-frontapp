@@ -109,7 +109,6 @@ const tarifaTexto = (a: Aliado) => {
   <div class="al">
     <header class="head">
       <div>
-        <h1>Aliados y tarifas</h1>
         <p>La tarifa por libra de Courier Box y los couriers aliados: cómo se reconocen en el manifiesto, cómo sale su etiqueta y si tienen precio especial.</p>
       </div>
       <button type="button" class="btn primary" data-test="nuevo-aliado" @click="abrir(null)">
@@ -179,7 +178,7 @@ const tarifaTexto = (a: Aliado) => {
 .panel { display: flex; flex-direction: column; gap: $space-4; padding: $space-5; background: $ink-900; border: 1px solid rgba($ink-500, 0.15); border-radius: $radius-lg; min-width: 0;
   @media (max-width: 640px) { padding: $space-4; } }
 .muted { color: $ink-400; font-size: 0.84rem; }
-.error { color: $signal-red; margin: 0; }
+.error { color: $signal-red-text; margin: 0; }
 .btn.sm { min-height: 36px; padding: 0 $space-3; font-size: 0.84rem; }
 
 .base { flex-direction: row; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
@@ -202,7 +201,7 @@ const tarifaTexto = (a: Aliado) => {
   &__txt { flex: 1 1 200px; display: flex; flex-direction: column; gap: 2px; min-width: 0;
     strong { color: $fg-dark; display: flex; align-items: center; gap: $space-2; } }
   &__tarifa { color: $ink-300; font-size: 0.86rem; font-variant-numeric: tabular-nums;
-    &.especial { color: $brand-orange; font-weight: 700; } } }
-.pill { font-style: normal; font-size: 0.68rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: rgba($brand-orange, 0.14); color: $brand-orange;
+    &.especial { color: $brand-orange-text; font-weight: 700; } } }
+.pill { font-style: normal; font-size: 0.68rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: rgba($brand-orange, 0.14); color: $brand-orange-text;
   &--off { background: rgba($ink-500, 0.2); color: $ink-300; } }
 </style>

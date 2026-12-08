@@ -156,12 +156,12 @@ onBeforeUnmount(() => {
 
   &.is-offline {
     border-color: rgba($signal-amber, 0.45);
-    color: $signal-amber;
+    color: $signal-amber-text;
   }
 
   &.is-online {
     border-color: rgba($signal-green, 0.45);
-    color: $signal-green;
+    color: $signal-green-text;
   }
 
   @media (max-width: 480px) {
@@ -216,7 +216,7 @@ onBeforeUnmount(() => {
     align-items: center;
     justify-content: center;
     background: rgba($brand-orange, 0.14);
-    color: $brand-orange;
+    color: $brand-orange-text;
     font-size: 1.4rem;
   }
 

@@ -186,7 +186,7 @@ onMounted(load)
   display: flex; align-items: center; justify-content: center; font-weight: 800;
 }
 .card-main strong { display: block; color: $fg-dark; }
-.card-main span { color: $ink-400; font-size: 0.82rem; }
+.card-main span:not(.avatar) { color: $ink-400; font-size: 0.82rem; }
 .empty { color: $ink-400; text-align: center; padding: $space-6 0; }
 .skeletons { display: flex; flex-direction: column; gap: $space-3; }
 .sk { height: 74px; border-radius: 14px; background: $ink-800; animation: pulse 1.4s infinite; }
@@ -194,7 +194,7 @@ onMounted(load)
 .btn { display: inline-flex; align-items: center; gap: $space-2; border-radius: 12px; padding: $space-3 $space-4; font-weight: 700; cursor: pointer; border: 1px solid transparent; }
 .btn.primary { background: $brand-orange; color: #06060A; &:disabled { opacity: 0.5; cursor: not-allowed; } }
 .btn.ghost { background: transparent; border-color: rgba($ink-500, 0.5); color: $ink-300; }
-.btn.danger { background: rgba($signal-red, 0.14); color: $signal-red; border-color: rgba($signal-red, 0.4); }
+.btn.danger { background: rgba($signal-red, 0.14); color: $signal-red-text; border-color: rgba($signal-red, 0.4); }
 .btn.danger.ghost { background: transparent; }
 
 .card-modal { width: min(520px, 100%); background: $ink-900; border: 1px solid $ink-700; border-radius: 20px; padding: $space-5; display: flex; flex-direction: column; gap: $space-4; }
@@ -206,18 +206,18 @@ onMounted(load)
 .row { display: flex; gap: $space-3; }
 .fg { display: flex; flex-direction: column; gap: 6px; flex: 1; }
 .fg label { color: $ink-300; font-size: 0.82rem; font-weight: 600; }
-.fg .opt { color: $ink-500; font-weight: 400; }
+.fg .opt { color: $ink-400; font-weight: 400; }
 .fg input {
-  background: $ink-1000; border: 1px solid $ink-500; border-radius: 10px; color: $fg-dark;
+  background: $ink-1000; border: 1px solid $ink-600; border-radius: 10px; color: $fg-dark;
   padding: $space-3; font-family: inherit; outline: none;
   &:focus { border-color: $brand-orange; }
 }
 .check { display: flex; align-items: center; gap: $space-2; color: $ink-300; font-size: 0.88rem; }
-.err { color: $signal-red; font-size: 0.85rem; margin: 0; }
-.ok { color: $signal-green; font-size: 0.85rem; margin: 0; strong { color: $fg-dark; } }
+.err { color: $signal-red-text; font-size: 0.85rem; margin: 0; }
+.ok { color: $signal-green-text; font-size: 0.85rem; margin: 0; strong { color: $fg-dark; } }
 .cm-foot { display: flex; justify-content: flex-end; gap: $space-3; }
 .cm-foot.center { justify-content: center; }
-.del-icon { width: 56px; height: 56px; border-radius: 50%; background: rgba($signal-red, 0.14); color: $signal-red; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; }
+.del-icon { width: 56px; height: 56px; border-radius: 50%; background: rgba($signal-red, 0.14); color: $signal-red-text; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; }
 .card-modal.small h3 { margin: 0; color: $fg-dark; }
 .card-modal.small p { margin: 0; color: $ink-300; strong { color: $fg-dark; } }
 

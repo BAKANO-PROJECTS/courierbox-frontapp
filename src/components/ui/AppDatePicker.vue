@@ -208,7 +208,7 @@ onUnmounted(() => {
     text-overflow: ellipsis;
     white-space: nowrap;
 
-    &.is-placeholder { color: $ink-500; }
+    &.is-placeholder { color: $ink-400; }
   }
 
   &__icon { color: $ink-400; }

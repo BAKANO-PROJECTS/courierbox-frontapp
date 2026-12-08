@@ -173,7 +173,7 @@ onMounted(c.load)
   font-size: 0.8rem;
 }
 
-.valor { color: $brand-orange; font-weight: 800; }
+.valor { color: $brand-orange-text; font-weight: 800; }
 
 .card-actions {
   display: flex;
@@ -186,7 +186,7 @@ onMounted(c.load)
 }
 
 .recibido-note {
-  color: $signal-green;
+  color: $signal-green-text;
   font-size: 0.82rem;
   display: inline-flex;
   align-items: center;
@@ -202,8 +202,8 @@ onMounted(c.load)
   font-size: 0.72rem;
   font-weight: 700;
 
-  &.ok { background: rgba($signal-green, 0.15); color: $signal-green; }
-  &.wait { background: rgba($brand-orange, 0.14); color: $brand-orange; }
+  &.ok { background: rgba($signal-green, 0.15); color: $signal-green-text; }
+  &.wait { background: rgba($brand-orange, 0.14); color: $brand-orange-text; }
 }
 
 .empty { color: $ink-400; text-align: center; padding: $space-6 0; }

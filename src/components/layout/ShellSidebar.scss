@@ -206,7 +206,7 @@
   /* Tint, orange text, bolder label and an edge bar: never colour alone. */
   &.active {
     background: rgba($brand-orange, 0.1);
-    color: $brand-orange;
+    color: $brand-orange-text;
 
     .nav-label { font-weight: 650; }
     .nav-icon-wrapper { background: rgba($brand-orange, 0.16); }

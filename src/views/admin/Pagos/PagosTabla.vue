@@ -106,14 +106,14 @@ const motivo = (p: PagoFactura) => (p.estado === 'devuelto' ? p.devueltoMotivo :
 
 .check { width: 2.5rem; input { width: 18px; height: 18px; accent-color: $brand-orange; cursor: pointer; } }
 .numero { font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.chip { margin-left: $space-1; padding: 0.05rem 0.45rem; border-radius: $radius-pill; background: rgba($signal-blue, 0.15); color: $signal-blue; font-size: 0.68rem; }
-.comprobante { display: block; margin-top: 2px; color: $brand-orange; font-size: 0.74rem; font-weight: 500; }
+.chip { margin-left: $space-1; padding: 0.05rem 0.45rem; border-radius: $radius-pill; background: rgba($signal-blue, 0.15); color: $signal-blue-text; font-size: 0.68rem; }
+.comprobante { display: block; margin-top: 2px; color: $brand-orange-text; font-size: 0.74rem; font-weight: 500; }
 .linea { display: block; }
 small.linea, .muted { color: $ink-400; font-size: 0.74rem; }
-.motivo { color: $signal-red; }
+.motivo { color: $signal-red-text; }
 .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .nowrap { white-space: nowrap; }
-.nota { max-width: 220px; overflow-wrap: anywhere; }
+.nota { min-width: 5.5rem; max-width: 220px; overflow-wrap: break-word; }
 .vacio { text-align: center; color: $ink-400; padding: $space-8 $space-4; }
 
 .acciones { white-space: nowrap; }
@@ -129,8 +129,8 @@ small.linea, .muted { color: $ink-400; font-size: 0.74rem; }
 
   &:hover { color: $fg-dark; border-color: rgba($ink-500, 0.5); }
   &:focus-visible { outline: 2px solid $brand-orange; outline-offset: 1px; }
-  &.ok { color: $signal-green; border-color: rgba($signal-green, 0.4); }
-  &.mal:hover { color: $signal-red; border-color: rgba($signal-red, 0.5); }
+  &.ok { color: $signal-green-text; border-color: rgba($signal-green, 0.4); }
+  &.mal:hover { color: $signal-red-text; border-color: rgba($signal-red, 0.5); }
 }
 
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

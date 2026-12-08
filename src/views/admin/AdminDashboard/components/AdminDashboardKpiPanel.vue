@@ -86,8 +86,8 @@ function handleCardClick(card: KpiCard) {
     font-size: 1rem;
 
     &.purple { background: rgba($signal-blue, 0.12); color: $info-text; }
-    &.orange { background: rgba($brand-orange, 0.12); color: $brand-orange; }
-    &.green { background: rgba($signal-green, 0.12); color: $signal-green; }
+    &.orange { background: rgba($brand-orange, 0.12); color: $brand-orange-text; }
+    &.green { background: rgba($signal-green, 0.12); color: $signal-green-text; }
     &.blue { background: rgba($signal-blue, 0.12); color: $sky-text; }
     &.teal { background: rgba(#14b8a6, 0.12); color: $teal-text; }
     &.red { background: rgba($signal-red, 0.12); color: $danger-text; }
@@ -102,7 +102,7 @@ function handleCardClick(card: KpiCard) {
 
     .stat-value { font-size: 1.45rem; font-weight: 800; line-height: 1.05; }
     .stat-label { font-size: 0.82rem; color: $ink-300; }
-    .stat-note { font-size: 0.72rem; color: $ink-500; }
+    .stat-note { font-size: 0.72rem; color: $ink-400; }
   }
 }
 </style>

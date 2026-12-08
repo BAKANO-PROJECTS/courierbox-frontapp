@@ -89,7 +89,7 @@ const emit = defineEmits<{ copy: [link: string]; remove: [payment: PaymentLink] 
     align-items: center;
     gap: $space-2;
 
-    i { color: $brand-orange; font-size: 0.9rem; }
+    i { color: $brand-orange-text; font-size: 0.9rem; }
   }
 }
 
@@ -138,10 +138,10 @@ const emit = defineEmits<{ copy: [link: string]; remove: [payment: PaymentLink] 
   letter-spacing: 0.04em;
   display: inline-block;
 
-  &.badge-success { background: rgba($signal-green, 0.12); color: $signal-green; border: 1px solid rgba($signal-green, 0.2); }
-  &.badge-warning { background: rgba($signal-amber, 0.12); color: $signal-amber; border: 1px solid rgba($signal-amber, 0.2); }
-  &.badge-danger { background: rgba($signal-red, 0.12); color: $signal-red; border: 1px solid rgba($signal-red, 0.2); }
-  &.badge-info { background: rgba($signal-blue, 0.12); color: $signal-blue; border: 1px solid rgba($signal-blue, 0.2); }
+  &.badge-success { background: rgba($signal-green, 0.12); color: $signal-green-text; border: 1px solid rgba($signal-green, 0.2); }
+  &.badge-warning { background: rgba($signal-amber, 0.12); color: $signal-amber-text; border: 1px solid rgba($signal-amber, 0.2); }
+  &.badge-danger { background: rgba($signal-red, 0.12); color: $signal-red-text; border: 1px solid rgba($signal-red, 0.2); }
+  &.badge-info { background: rgba($signal-blue, 0.12); color: $signal-blue-text; border: 1px solid rgba($signal-blue, 0.2); }
 }
 
 .state-box {
@@ -176,7 +176,7 @@ const emit = defineEmits<{ copy: [link: string]; remove: [payment: PaymentLink] 
 
   &.danger:hover {
     background: rgba($signal-red, 0.15);
-    color: $signal-red;
+    color: $signal-red-text;
     border-color: rgba($signal-red, 0.2);
   }
 }

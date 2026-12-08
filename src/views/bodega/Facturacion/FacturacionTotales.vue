@@ -102,7 +102,7 @@ const emit = defineEmits<{ emitir: []; datos: [] }>()
     dt { color: $ink-400; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; }
     dd { margin: 0; font-variant-numeric: tabular-nums; color: $ink-100; font-size: 0.95rem; }
 
-    .is-total dd { color: $brand-orange; font-size: 1.25rem; font-weight: 700; }
+    .is-total dd { color: $brand-orange-text; font-size: 1.25rem; font-weight: 700; }
   }
 }
 
@@ -112,7 +112,7 @@ const emit = defineEmits<{ emitir: []; datos: [] }>()
   background: none;
   border: none;
   padding: 0;
-  color: $brand-orange;
+  color: $brand-orange-text;
   font: inherit;
   font-size: 0.82rem;
   cursor: pointer;
@@ -135,7 +135,7 @@ const emit = defineEmits<{ emitir: []; datos: [] }>()
   align-items: center;
   gap: $space-2;
   margin: 0;
-  color: $signal-amber;
+  color: $signal-amber-text;
   font-size: 0.8rem;
   flex: 1 0 100%;
 }

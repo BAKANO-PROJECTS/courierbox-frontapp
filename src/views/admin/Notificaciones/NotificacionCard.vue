@@ -98,8 +98,8 @@ const emit = defineEmits<{
     box-shadow: 0 14px 38px rgba(#000, 0.3);
   }
 
-  &--enviada { border-left-color: ui.$success; }
-  &--fallida { border-left-color: ui.$danger; }
+  &--enviada { border-left-color: ui.$success-text; }
+  &--fallida { border-left-color: ui.$danger-text; }
   &--enviando { border-left-color: $brand-orange; }
 }
 
@@ -125,7 +125,7 @@ const emit = defineEmits<{
   flex: 0 0 42px;
   align-items: center;
   justify-content: center;
-  color: $brand-orange;
+  color: $brand-orange-text;
   background: rgba($brand-orange, 0.12);
   border-radius: 12px;
 }
@@ -136,7 +136,7 @@ const emit = defineEmits<{
   flex: 1;
   flex-direction: column;
 
-  .event-name { color: $brand-orange; font-size: 0.72rem; font-weight: 750; text-transform: uppercase; }
+  .event-name { color: $brand-orange-text; font-size: 0.72rem; font-weight: 750; text-transform: uppercase; }
   strong { overflow: hidden; color: ui.$cream; font-size: 1rem; text-overflow: ellipsis; white-space: nowrap; }
   .created-at { color: ui.$cream-muted; font-size: 0.75rem; }
 }
@@ -144,17 +144,17 @@ const emit = defineEmits<{
 .status-pill {
   flex-shrink: 0;
   padding: 5px 10px;
-  color: ui.$warning;
+  color: ui.$warning-text;
   background: rgba(ui.$warning, 0.12);
   border: 1px solid rgba(ui.$warning, 0.3);
   border-radius: 999px;
   font-size: 0.72rem;
   font-weight: 750;
 
-  &--enviada { color: ui.$success; background: rgba(ui.$success, 0.12); border-color: rgba(ui.$success, 0.3); }
-  &--fallida { color: ui.$danger; background: rgba(ui.$danger, 0.12); border-color: rgba(ui.$danger, 0.3); }
-  &--enviando { color: $brand-orange; background: rgba($brand-orange, 0.12); border-color: rgba($brand-orange, 0.3); }
-  &--parcial { color: ui.$warning; background: rgba(ui.$warning, 0.14); border-color: rgba(ui.$warning, 0.35); }
+  &--enviada { color: ui.$success-text; background: rgba(ui.$success, 0.12); border-color: rgba(ui.$success, 0.3); }
+  &--fallida { color: ui.$danger-text; background: rgba(ui.$danger, 0.12); border-color: rgba(ui.$danger, 0.3); }
+  &--enviando { color: $brand-orange-text; background: rgba($brand-orange, 0.12); border-color: rgba($brand-orange, 0.3); }
+  &--parcial { color: ui.$warning-text; background: rgba(ui.$warning, 0.14); border-color: rgba(ui.$warning, 0.35); }
 }
 
 .details {
@@ -178,7 +178,7 @@ const emit = defineEmits<{
   span { color: ui.$cream-muted; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
   strong { color: ui.$cream; font-size: 0.88rem; }
   small { overflow: hidden; color: ui.$cream-muted; font-size: 0.7rem; text-overflow: ellipsis; white-space: nowrap; }
-  code { width: fit-content; color: $brand-orange; font-size: 0.75rem; }
+  code { width: fit-content; color: $brand-orange-text; font-size: 0.75rem; }
   .date-value { font-size: 0.78rem; }
 }
 
@@ -187,7 +187,7 @@ const emit = defineEmits<{
   align-items: flex-start;
   gap: $space-3;
   padding: $space-3 $space-4;
-  color: ui.$danger;
+  color: ui.$danger-text;
   background: rgba(ui.$danger, 0.08);
   border: 1px solid rgba(ui.$danger, 0.24);
   border-radius: 12px;
@@ -195,7 +195,7 @@ const emit = defineEmits<{
   i { margin-top: 3px; }
   div { display: flex; min-width: 0; flex-direction: column; gap: 2px; }
   span { font-size: 0.7rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }
-  p { margin: 0; color: ui.$danger; font-size: 0.82rem; line-height: 1.5; overflow-wrap: anywhere; }
+  p { margin: 0; color: ui.$danger-text; font-size: 0.82rem; line-height: 1.5; overflow-wrap: anywhere; }
 }
 
 .card-action {

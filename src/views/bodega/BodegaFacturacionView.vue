@@ -139,7 +139,7 @@ async function onEmitir() {
   <div class="fact">
     <header class="head">
       <div>
-        <h1>Facturación en counter</h1>
+        <h1 class="shell-dup">Facturación en counter</h1>
         <p>Selecciona los paquetes, revisa el total y emite la factura electrónica a Contifico.</p>
       </div>
       <div class="iva" data-test="iva-global">
@@ -281,8 +281,8 @@ async function onEmitir() {
 
   &__label { color: $ink-400; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; }
   &__select { width: 100%; }
-  &__valor { font-size: 1.2rem; color: $brand-orange; }
-  small { color: $ink-500; font-size: 0.74rem; }
+  &__valor { font-size: 1.2rem; color: $brand-orange-text; }
+  small { color: $ink-400; font-size: 0.74rem; }
 }
 
 .bar-enter-active,

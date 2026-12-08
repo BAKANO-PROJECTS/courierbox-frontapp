@@ -69,7 +69,7 @@ function onChange(event: Event) {
   align-items: center;
   justify-content: center;
   font-size: 1.3rem;
-  color: $brand-orange;
+  color: $brand-orange-text;
 }
 
 .csv-desc {
@@ -84,7 +84,7 @@ function onChange(event: Event) {
   text-align: center;
   margin-bottom: 1.5rem;
 
-  .file-name { margin-top: 0.5rem; color: $brand-orange; }
+  .file-name { margin-top: 0.5rem; color: $brand-orange-text; }
 }
 
 .submit-btn {
@@ -110,7 +110,7 @@ function onChange(event: Event) {
 
   p { margin-bottom: 0.35rem; color: $muted-dark; font-size: 0.95rem; }
 
-  .match-success { color: $signal-green; font-size: 1.1rem; margin-top: 0.5rem; }
+  .match-success { color: $signal-green-text; font-size: 1.1rem; margin-top: 0.5rem; }
 }
 
 .loader {

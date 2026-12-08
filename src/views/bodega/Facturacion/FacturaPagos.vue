@@ -54,14 +54,14 @@ const ESTADO: Record<string, { label: string; tono: string }> = {
   > div { display: flex; flex-direction: column; gap: 2px; }
   dt { color: $ink-400; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; }
   dd { margin: 0; color: $fg-dark; font-variant-numeric: tabular-nums; font-weight: 600; }
-  .ok { color: $signal-green; } .pendiente { color: $brand-orange; } }
+  .ok { color: $signal-green-text; } .pendiente { color: $brand-orange-text; } }
 .pagos { width: 100%; border-collapse: collapse; font-size: 0.84rem;
   th, td { padding: $space-2; text-align: left; vertical-align: top; border-bottom: 1px solid rgba($ink-500, 0.15); color: $fg-dark; }
   thead th { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.06em; color: $ink-400; }
   small { display: block; color: $ink-400; font-size: 0.72rem; font-weight: 400; }
   .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; } }
 .pill { display: inline-block; padding: 0.15rem 0.5rem; border-radius: $radius-pill; font-size: 0.72rem; font-weight: 700; white-space: nowrap;
-  &--ok { background: rgba($signal-green, 0.14); color: $signal-green; } &--proceso { background: rgba($signal-amber, 0.16); color: $signal-amber; }
-  &--error { background: rgba($signal-red, 0.16); color: $signal-red; } &--neutro { background: rgba($ink-500, 0.25); color: $ink-300; } }
-.legado { margin: 0; color: $ink-300; font-size: 0.86rem; a { margin-left: $space-2; color: $brand-orange; } }
+  &--ok { background: rgba($signal-green, 0.14); color: $signal-green-text; } &--proceso { background: rgba($signal-amber, 0.16); color: $signal-amber-text; }
+  &--error { background: rgba($signal-red, 0.16); color: $signal-red-text; } &--neutro { background: rgba($ink-500, 0.25); color: $ink-300; } }
+.legado { margin: 0; color: $ink-300; font-size: 0.86rem; a { margin-left: $space-2; color: $brand-orange-text; } }
 </style>

@@ -55,11 +55,11 @@ const autorizada = computed(() => props.factura?.estadoSri === 'autorizado')
 @include ui.buttons;
 .anm { background: $ink-900; border: 1px solid rgba($ink-500, 0.15); border-radius: $radius-lg; width: min(100%, 520px); display: flex; flex-direction: column; overflow: hidden; }
 .anm__head { padding: $space-5; border-bottom: 1px solid rgba($ink-500, 0.15);
-  .eyebrow { display: block; color: $signal-red; font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 700; margin-bottom: 4px; }
+  .eyebrow { display: block; color: $signal-red-text; font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 700; margin-bottom: 4px; }
   h3 { margin: 0 0 2px; font-size: 1.15rem; } p { margin: 0; color: $ink-400; font-size: 0.86rem; } }
 .anm__body { padding: $space-5; display: flex; flex-direction: column; gap: $space-3; }
 .nota { margin: 0; color: $ink-300; font-size: 0.88rem; }
-.aviso { margin: 0; display: flex; gap: $space-2; padding: $space-3; border-radius: $radius-md; background: rgba($signal-amber, 0.1); border: 1px solid rgba($signal-amber, 0.35); color: $ink-200; font-size: 0.85rem; i { color: $signal-amber; margin-top: 2px; } }
+.aviso { margin: 0; display: flex; gap: $space-2; padding: $space-3; border-radius: $radius-md; background: rgba($signal-amber, 0.1); border: 1px solid rgba($signal-amber, 0.35); color: $ink-200; font-size: 0.85rem; i { color: $signal-amber-text; margin-top: 2px; } }
 .campo { display: flex; flex-direction: column; gap: 6px; span { color: $ink-400; font-size: 0.78rem; }
   textarea { resize: vertical; min-height: 84px; padding: $space-3; border-radius: $radius-md; border: 1px solid rgba($ink-500, 0.3); background: $ink-850; color: $fg-dark; font: inherit; outline: none; &:focus { border-color: rgba($brand-orange, 0.5); } } }
 .anm__foot { display: flex; justify-content: flex-end; gap: $space-3; padding: $space-4 $space-5; border-top: 1px solid rgba($ink-500, 0.15); }

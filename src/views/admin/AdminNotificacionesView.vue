@@ -106,7 +106,7 @@ onMounted(n.cargar)
 
   .eyebrow {
     margin-bottom: $space-2;
-    color: $brand-orange;
+    color: $brand-orange-text;
     font-size: 0.7rem;
     font-weight: 800;
     letter-spacing: 0.14em;
@@ -138,9 +138,9 @@ onMounted(n.cargar)
   &:last-child { border-right: 0; }
   span { color: ui.$cream-muted; font-size: 0.7rem; text-transform: uppercase; }
   strong { color: ui.$cream; font-size: 1.4rem; }
-  &--danger strong { color: ui.$danger; }
-  &--warning strong { color: ui.$warning; }
-  &--success strong { color: ui.$success; }
+  &--danger strong { color: ui.$danger-text; }
+  &--warning strong { color: ui.$warning-text; }
+  &--success strong { color: ui.$success-text; }
 }
 
 .notification-list {
@@ -163,10 +163,10 @@ onMounted(n.cargar)
 }
 
 .feedback--error {
-  color: ui.$danger;
+  color: ui.$danger-text;
   border-color: rgba(ui.$danger, 0.35);
 
-  i { color: ui.$danger; }
+  i { color: ui.$danger-text; }
 
   button {
     @include ui.interactive-button;
@@ -191,7 +191,7 @@ onMounted(n.cargar)
     height: 52px;
     align-items: center;
     justify-content: center;
-    color: $brand-orange;
+    color: $brand-orange-text;
     background: rgba($brand-orange, 0.12);
     border-radius: 50%;
     font-size: 1.2rem;

@@ -117,13 +117,13 @@ const err = (k: keyof CajaManual) => (intento.value ? errores.value[k] : undefin
 @include ui.fields;
 .cmm { background: $ink-900; border: 1px solid rgba($ink-500, 0.15); border-radius: $radius-lg; width: min(100%, 720px); max-height: calc(100svh - 2rem); display: flex; flex-direction: column; overflow: hidden; }
 .cmm__head { display: flex; justify-content: space-between; align-items: flex-start; gap: $space-4; padding: $space-5; border-bottom: 1px solid rgba($ink-500, 0.15);
-  .eyebrow { display: block; color: $brand-orange; font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 700; margin-bottom: 4px; }
+  .eyebrow { display: block; color: $brand-orange-text; font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 700; margin-bottom: 4px; }
   h3 { margin: 0 0 2px; font-size: 1.1rem; } p { margin: 0; color: $ink-400; font-size: 0.85rem; }
   .close { width: 34px; height: 34px; flex: 0 0 auto; border-radius: $radius-sm; border: 1px solid rgba($ink-500, 0.2); background: rgba($ink-800, 0.8); color: $ink-300; cursor: pointer; &:hover { color: $fg-dark; } } }
 .cmm__body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: $space-5; display: flex; flex-direction: column; gap: $space-5; }
 .cmm__foot { display: flex; justify-content: flex-end; gap: $space-3; padding: $space-4 $space-5; border-top: 1px solid rgba($ink-500, 0.15); }
 .grid { display: grid; grid-template-columns: 1fr 1fr; gap: $space-3; @media (max-width: 640px) { grid-template-columns: 1fr; } .span-2 { grid-column: 1 / -1; } .acciones { display: flex; justify-content: flex-end; } }
-.field em { color: $signal-amber; font-size: 0.76rem; font-style: normal; }
+.field em { color: $signal-amber-text; font-size: 0.76rem; font-style: normal; }
 .field.mal input { border-color: rgba($signal-amber, 0.7); }
 .check { display: flex; align-items: center; gap: $space-2; color: $ink-200; font-size: 0.9rem; input { width: 18px; height: 18px; accent-color: $brand-orange; } }
 .cola { display: flex; flex-direction: column; gap: $space-2; .label { color: $ink-400; font-size: 0.78rem; }

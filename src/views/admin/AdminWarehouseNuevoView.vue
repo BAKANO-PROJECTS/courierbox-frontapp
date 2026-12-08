@@ -60,7 +60,7 @@ function cancelar() {
   <div class="nw">
     <header class="nw__head">
       <div>
-        <h1>Nuevo warehouse</h1>
+        <h1 class="shell-dup">Nuevo warehouse</h1>
         <p>Ingreso de carga caja por caja. El número de warehouse se asigna al guardar.</p>
       </div>
       <div v-if="ultimo" class="nw__ultimo" role="status" data-test="ultimo">
@@ -129,13 +129,18 @@ function cancelar() {
   h1 { margin: 0; font-size: 1.5rem; } p { margin: 4px 0 0; color: $ink-400; font-size: 0.9rem; } }
 .nw__ultimo { display: flex; align-items: center; gap: $space-3; padding: $space-2 $space-4; border-radius: $radius-pill; background: rgba($signal-green, 0.12); border: 1px solid rgba($signal-green, 0.4); color: $ink-200; font-size: 0.85rem;
   strong { color: $fg-dark; font-family: 'JetBrains Mono', ui-monospace, monospace; } }
-.nw__link { background: none; border: none; padding: 0; color: $brand-orange; font: inherit; font-weight: 600; cursor: pointer; &:hover { text-decoration: underline; } }
+.nw__link { background: none; border: none; padding: 0; color: $brand-orange-text; font: inherit; font-weight: 600; cursor: pointer; &:hover { text-decoration: underline; } }
 .nw__form { display: flex; flex-direction: column; gap: $space-4; }
 .nw__clientes { display: grid; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); gap: $space-4; }
 .nw__error { margin: 0; padding: $space-3 $space-4; border-radius: $radius-md; background: rgba($signal-red, 0.1); border: 1px solid rgba($signal-red, 0.4); color: $fg-dark; font-size: 0.9rem;
-  i { color: $signal-red; } &:focus-visible { outline: 2px solid $signal-red; outline-offset: 2px; } }
+  i { color: $signal-red-text; } &:focus-visible { outline: 2px solid $signal-red; outline-offset: 2px; } }
 .nw__foot { position: sticky; bottom: 0; z-index: 2; display: flex; justify-content: flex-end; align-items: center; gap: $space-3; flex-wrap: wrap; padding: $space-3 $space-4; border-radius: $radius-lg; background: $ink-900; border: 1px solid rgba($ink-500, 0.2); box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.18); }
 .nw__tot { display: flex; gap: $space-5; margin: 0 auto 0 0; flex-wrap: wrap;
   dt { color: $ink-400; font-size: 0.72rem; } dd { margin: 0; color: $fg-dark; font-weight: 700; font-variant-numeric: tabular-nums; } }
+// Phone: totals on one line and the three actions side by side, so the sticky bar stays short.
+@media (max-width: 560px) {
+  .nw__foot { gap: $space-2; padding: $space-2 $space-3; > :not(dl) { flex: 1 1 0; min-width: 0; padding-inline: $space-2; } }
+  .nw__tot { flex-basis: 100%; justify-content: space-between; gap: $space-3; }
+}
 .nw__exito { margin: $space-3 0 0; color: $ink-200; text-align: center; strong { color: $fg-dark; font-family: 'JetBrains Mono', ui-monospace, monospace; } }
 </style>

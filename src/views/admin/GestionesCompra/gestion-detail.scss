@@ -52,9 +52,9 @@ $signal-purple: light-dark(#7C3AED, #A78BFA);
   font-size: 0.8rem;
 }
 
-.page { display: flex; flex-direction: column; gap: $space-5; padding: $space-6; }
+.page { display: flex; flex-direction: column; gap: $space-5; }
 .page-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: $space-3; }
-.btn-back { background: none; border: none; color: $brand-orange; cursor: pointer; font-size: 0.9rem; }
+.btn-back { background: none; border: none; color: $brand-orange-text; cursor: pointer; font-size: 0.9rem; }
 .header-right { display: flex; align-items: center; gap: $space-3; }
 
 .detail-grid {
@@ -64,7 +64,7 @@ $signal-purple: light-dark(#7C3AED, #A78BFA);
 .detail-sidebar { display: flex; flex: 1 1 280px; min-width: 0; flex-direction: column; gap: $space-4; }
 
 .detail-card {
-  background: $ink-900; border: 1px solid $ink-500; border-radius: 12px;
+  background: $ink-900; border: 1px solid $ink-600; border-radius: 12px;
   padding: $space-5;
 }
 .card-title { color: $fg-dark; font-size: 0.9rem; font-weight: 700; margin: 0 0 $space-4; text-transform: uppercase; letter-spacing: 0.04em; }
@@ -86,25 +86,25 @@ $signal-purple: light-dark(#7C3AED, #A78BFA);
   small { color: $ink-300; }
 }
 .timeline-icon { width: 40px; height: 40px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; }
-.timeline-step.created .timeline-icon { color: $signal-blue; background: rgba($signal-blue, .16); }
+.timeline-step.created .timeline-icon { color: $signal-blue-text; background: rgba($signal-blue, .16); }
 .timeline-step.paid.done { border-color: $signal-green; }
-.timeline-step.paid .timeline-icon { color: $signal-green; background: rgba($signal-green, .14); }
+.timeline-step.paid .timeline-icon { color: $signal-green-text; background: rgba($signal-green, .14); }
 .timeline-step.delivered.done { border-color: $signal-purple; }
 .timeline-step.delivered .timeline-icon { color: $signal-purple; background: rgba($signal-purple, .16); }
 @media (prefers-reduced-motion: reduce) { .timeline-step { transition: none; } }
-.orange { color: $brand-orange; font-size: 1.1rem; }
-.green { color: $signal-green; }
-.red { color: $signal-red; }
+.orange { color: $brand-orange-text; font-size: 1.1rem; }
+.green { color: $signal-green-text; }
+.red { color: $signal-red-text; }
 .muted { color: $ink-400; }
-.link { color: $brand-orange; font-size: 0.85rem; word-break: break-all; }
+.link { color: $brand-orange-text; font-size: 0.85rem; word-break: break-all; }
 
 .reserva-group { display: flex; align-items: center; gap: $space-2; flex-wrap: wrap; }
 .chip { padding: 3px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; }
-.chip.green { background: rgba($signal-green, 0.15); color: $signal-green; }
+.chip.green { background: rgba($signal-green, 0.15); color: $signal-green-text; }
 
 .estado-buttons { display: flex; flex-wrap: wrap; gap: $space-2; }
 .estado-btn {
-  padding: $space-2 $space-4; border-radius: 8px; border: 1px solid $ink-500;
+  padding: $space-2 $space-4; border-radius: 8px; border: 1px solid $ink-600;
   background: $ink-700; color: $ink-300; cursor: pointer; font-size: 0.85rem;
   transition: all 0.15s;
   &:hover { border-color: $brand-orange; color: $fg-dark; }
@@ -121,10 +121,10 @@ $signal-purple: light-dark(#7C3AED, #A78BFA);
 .estado-badge {
   display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 600;
 }
-.estado-activa { background: rgba($signal-green, 0.15); color: $signal-green; }
+.estado-activa { background: rgba($signal-green, 0.15); color: $signal-green-text; }
 .estado-borrador { background: rgba($ink-400, 0.2); color: $ink-300; }
-.estado-completado { background: rgba($signal-green, 0.25); color: $signal-green; }
-.estado-cancelado { background: rgba($signal-red, 0.15); color: $signal-red; }
+.estado-completado { background: rgba($signal-green, 0.25); color: $signal-green-text; }
+.estado-cancelado { background: rgba($signal-red, 0.15); color: $signal-red-text; }
 
 .audit-list { display: flex; flex-direction: column; gap: $space-3; }
 .audit-entry {
@@ -133,7 +133,7 @@ $signal-purple: light-dark(#7C3AED, #A78BFA);
   &:last-child { border-bottom: none; }
 }
 .audit-action { font-size: 0.82rem; font-weight: 700; color: $fg-dark; text-transform: capitalize; }
-.audit-who { font-size: 0.78rem; color: $brand-orange; }
+.audit-who { font-size: 0.78rem; color: $brand-orange-text; }
 .audit-date { font-size: 0.72rem; color: $ink-400; }
 .audit-notes { font-size: 0.78rem; color: $ink-300; }
 

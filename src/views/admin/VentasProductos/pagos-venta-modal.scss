@@ -28,7 +28,7 @@
     div { display: flex; flex-direction: column; gap: 2px; }
     dt { font-size: 0.75rem; color: $ink-400; }
     dd { margin: 0; font-weight: 700; color: $ink-100; font-variant-numeric: tabular-nums; }
-    .debe dd { color: $brand-orange; }
+    .debe dd { color: $brand-orange-text; }
   }
 
   .historial h4,
@@ -67,7 +67,7 @@
     gap: $space-2;
     margin: 0;
     font-size: 0.9rem;
-    color: $signal-green;
+    color: $signal-green-text;
   }
 
   .alta { display: flex; flex-direction: column; gap: $space-3; }
@@ -94,7 +94,7 @@
   }
 
   .field-note { color: $ink-400; font-size: 0.78rem; }
-  .field-error { color: $signal-red; font-size: 0.78rem; }
+  .field-error { color: $signal-red-text; font-size: 0.78rem; }
 
   .form-actions { display: flex; justify-content: flex-end; gap: $space-3; }
 
@@ -112,7 +112,7 @@
 
   .btn-ghost { background: transparent; border-color: rgba($ink-500, 0.35); color: $ink-300; }
   .btn-primary { background: $brand-orange; color: #06060A; display: inline-flex; align-items: center; gap: $space-2; }
-  .btn-danger { background: rgba($signal-red, 0.16); border-color: rgba($signal-red, 0.45); color: $signal-red; padding: 0.4rem 0.8rem; font-size: 0.8rem; }
+  .btn-danger { background: rgba($signal-red, 0.16); border-color: rgba($signal-red, 0.45); color: $signal-red-text; padding: 0.4rem 0.8rem; font-size: 0.8rem; }
 
   .btn-icon {
     background: transparent;
@@ -122,7 +122,7 @@
     cursor: pointer;
     padding: 0.35rem 0.6rem;
 
-    &:hover:not(:disabled) { color: $signal-red; border-color: rgba($signal-red, 0.45); }
+    &:hover:not(:disabled) { color: $signal-red-text; border-color: rgba($signal-red, 0.45); }
     &:disabled { opacity: 0.5; cursor: not-allowed; }
   }
 }

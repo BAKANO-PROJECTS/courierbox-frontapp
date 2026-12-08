@@ -51,10 +51,6 @@ onMounted(loadOrders)
 <template>
   <div class="orders-page">
     <div class="page-header">
-      <div>
-        <h1 class="page-title">Órdenes históricas</h1>
-        <p class="page-subtitle">Archivo de solo lectura. Las operaciones nuevas viven en Gestiones de Compra.</p>
-      </div>
       <router-link :to="{ name: 'AsesorVentas' }" class="btn-primary">
         <i class="fa-solid fa-plus" /> Nueva gestión
       </router-link>
@@ -160,7 +156,7 @@ onMounted(loadOrders)
   justify-content: center;
   gap: $space-3;
   padding: $space-12 0;
-  color: $ink-500;
+  color: $ink-400;
 
   i {
     font-size: 2rem;
@@ -177,7 +173,10 @@ onMounted(loadOrders)
 }
 
 .btn-link {
-  color: $brand-orange;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px; // tap target
+  color: $brand-orange-text;
   text-decoration: none;
   font-weight: 600;
 
@@ -191,4 +190,6 @@ onMounted(loadOrders)
   flex-direction: column;
   gap: $space-3;
 }
+/* El título vive en la barra superior: aquí sólo quedan las acciones. */
+.page-header { justify-content: flex-end; }
 </style>

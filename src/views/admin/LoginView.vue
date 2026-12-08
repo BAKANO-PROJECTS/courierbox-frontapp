@@ -171,7 +171,7 @@ input {
   outline: none;
   transition: border-color $dur-fast ease, box-shadow $dur-fast ease;
 
-  &::placeholder { color: $ink-500; }
+  &::placeholder { color: $ink-400; }
 
   &:focus {
     border-color: rgba($brand-orange, 0.65);
@@ -236,7 +236,7 @@ input {
      "not yet" instead of "broken button". */
   &:disabled {
     background: $ink-800;
-    color: $ink-500;
+    color: $ink-400;
     border: 1px solid rgba($ink-500, 0.28);
     cursor: not-allowed;
   }
@@ -251,8 +251,8 @@ input {
   padding-top: $space-4;
   border-top: 1px solid rgba($ink-500, 0.16);
 
-  p { margin: 0; color: $ink-500; font-size: 0.82rem; line-height: 1.6; }
-  a { color: $brand-orange; text-decoration: none; }
+  p { margin: 0; color: $ink-400; font-size: 0.82rem; line-height: 1.6; }
+  a { color: $brand-orange-text; text-decoration: none; }
   a:hover { text-decoration: underline; }
 }
 

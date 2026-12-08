@@ -81,7 +81,7 @@ const CHOICES = [
   align-items: center;
   gap: 8px;
   font-size: 0.72rem;
-  color: $brand-orange;
+  color: $brand-orange-text;
   text-transform: uppercase;
   letter-spacing: 0.08em;
 }
@@ -89,7 +89,7 @@ const CHOICES = [
 .tm-close {
   background: transparent;
   border: 1px solid rgba($brand-orange, 0.25);
-  color: $brand-orange;
+  color: $brand-orange-text;
   border-radius: 12px;
   padding: $space-2 $space-3;
   cursor: pointer;
@@ -108,7 +108,7 @@ const CHOICES = [
   text-align: left;
   padding: $space-4 $space-5;
   border-radius: 18px;
-  border: 2px solid $ink-500;
+  border: 2px solid $ink-600;
   background: $ink-900;
   color: $fg-dark;
   font-family: inherit;
@@ -123,7 +123,7 @@ const CHOICES = [
     height: 46px;
     border-radius: 12px;
     background: rgba($brand-orange, 0.12);
-    color: $brand-orange;
+    color: $brand-orange-text;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -139,7 +139,7 @@ const CHOICES = [
     margin-top: 4px;
     font-size: 0.7rem;
     font-weight: 700;
-    color: $brand-orange;
+    color: $brand-orange-text;
     background: rgba($brand-orange, 0.12);
     border-radius: 999px;
     padding: 3px 10px;

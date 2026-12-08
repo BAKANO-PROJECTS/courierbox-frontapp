@@ -93,7 +93,7 @@ function quitarItem(i: number) {
 @include fields;
 @include buttons;
 
-.field-hint.error { color: $signal-red; }
+.field-hint.error { color: $signal-red-text; }
 
 /* Un item por fila: producto ancho, luego cantidad, precio y quitar. */
 .item-row {

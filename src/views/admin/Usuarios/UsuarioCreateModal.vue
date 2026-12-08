@@ -142,7 +142,7 @@ watch(
   &.selected {
     border-color: $brand-orange;
     background: rgba($brand-orange, 0.12);
-    color: $brand-orange;
+    color: $brand-orange-text;
   }
 
   i { font-size: 0.8rem; }

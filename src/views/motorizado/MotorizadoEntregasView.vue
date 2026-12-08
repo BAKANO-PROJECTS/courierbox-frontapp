@@ -99,7 +99,7 @@ onMounted(load)
   flex: 1; padding: $space-3; border-radius: 12px; cursor: pointer;
   background: $ink-900; border: 1px solid $ink-700; color: $ink-300; font-weight: 700;
   display: flex; align-items: center; justify-content: center; gap: $space-2;
-  &.active { border-color: $brand-orange; color: $brand-orange; background: rgba($brand-orange, 0.08); }
+  &.active { border-color: $brand-orange; color: $brand-orange-text; background: rgba($brand-orange, 0.08); }
 }
 .count {
   min-width: 22px; padding: 0 6px; border-radius: 999px; background: $ink-700;
@@ -107,7 +107,7 @@ onMounted(load)
 }
 .list { display: flex; flex-direction: column; gap: $space-3; }
 .card {
-  background: $ink-900; border: 1px solid $ink-700; border-left: 4px solid $ink-500;
+  background: $ink-900; border: 1px solid $ink-700; border-left: 4px solid $ink-600;
   border-radius: 14px; padding: $space-4; cursor: pointer; transition: transform 0.12s, border-color 0.12s;
   &:active { transform: scale(0.99); }
   &.estado-entregado { border-left-color: $signal-green; opacity: 0.85; }
@@ -118,13 +118,13 @@ onMounted(load)
 .card-head strong { color: $fg-dark; font-size: 1rem; }
 .dir { margin: 0 0 $space-3; color: $ink-300; font-size: 0.88rem; line-height: 1.4; }
 .card-foot { display: flex; align-items: center; justify-content: space-between; color: $ink-400; font-size: 0.82rem; }
-.valor { color: $brand-orange; font-weight: 800; font-size: 0.95rem; }
+.valor { color: $brand-orange-text; font-weight: 800; font-size: 0.95rem; }
 .badge { padding: 3px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; background: $ink-700; color: $ink-300; }
-.badge.estado-entregado { background: rgba(43,187,146,0.15); color: $signal-green; }
-.badge.estado-en_ruta { background: rgba(240,138,31,0.16); color: $brand-orange; }
-.badge.estado-asignado { background: rgba(84,132,255,0.16); color: $signal-blue; }
+.badge.estado-entregado { background: rgba(43,187,146,0.15); color: $signal-green-text; }
+.badge.estado-en_ruta { background: rgba(240,138,31,0.16); color: $brand-orange-text; }
+.badge.estado-asignado { background: rgba(84,132,255,0.16); color: $signal-blue-text; }
 .empty { text-align: center; color: $ink-400; padding: $space-6 0; display: flex; flex-direction: column; gap: $space-2; align-items: center; }
-.empty i { font-size: 1.6rem; color: $ink-500; }
+.empty i { font-size: 1.6rem; color: $ink-400; }
 .skeletons { display: flex; flex-direction: column; gap: $space-3; }
 .sk-card { height: 96px; border-radius: 14px; background: $ink-800; animation: pulse 1.4s infinite; }
 .refresh {

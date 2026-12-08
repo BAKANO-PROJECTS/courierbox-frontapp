@@ -11,6 +11,10 @@ $black-raised: $ink-850;
 $success: $signal-green;
 $danger: $signal-red;
 $warning: $signal-amber;
+// Text versions: the fills fail contrast on the light surface.
+$success-text: $signal-green-text;
+$danger-text: $signal-red-text;
+$warning-text: $signal-amber-text;
 
 @mixin surface {
   background: $black-soft;

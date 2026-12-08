@@ -137,7 +137,7 @@ const fieldId = computed(() => props.id ?? `input-${Math.random().toString(36).s
 
   &__error {
     font-size: 0.875rem;
-    color: $signal-red;
+    color: $signal-red-text;
   }
 }
 </style>

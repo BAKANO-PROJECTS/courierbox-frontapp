@@ -117,7 +117,7 @@ async function handleSearchTracking() {
     display: flex; align-items: center; gap: $space-3;
     margin-bottom: $space-5; padding-bottom: $space-4;
     border-bottom: 1px solid rgba($ink-500, 0.08);
-    h3 { font-size: 1rem; font-weight: 600; margin: 0; display: flex; align-items: center; gap: $space-2; i { color: $brand-orange; font-size: 0.9rem; } }
+    h3 { font-size: 1rem; font-weight: 600; margin: 0; display: flex; align-items: center; gap: $space-2; i { color: $brand-orange-text; font-size: 0.9rem; } }
   }
 }
 
@@ -132,14 +132,14 @@ async function handleSearchTracking() {
   input {
     background: rgba($ink-1000, 0.5); border: 1px solid rgba($ink-500, 0.3); color: $fg-dark;
     padding: 0.75rem 1rem; border-radius: 10px; font-size: 0.9rem; transition: all 0.25s; width: 100%;
-    &::placeholder { color: $ink-500; }
+    &::placeholder { color: $ink-400; }
     &:focus { outline: none; border-color: $brand-orange; box-shadow: 0 0 0 3px rgba($brand-orange, 0.1); background: rgba($ink-1000, 0.8); }
   }
 }
 
 .form-error {
   display: flex; align-items: center; gap: $space-2;
-  background: rgba($signal-red, 0.08); color: $signal-red;
+  background: rgba($signal-red, 0.08); color: $signal-red-text;
   padding: $space-3 $space-4; border-radius: 10px; font-size: 0.85rem; border: 1px solid rgba($signal-red, 0.15); margin: 0;
 }
 
@@ -170,7 +170,7 @@ async function handleSearchTracking() {
     .cost-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: $space-3;
       > div { background: rgba($ink-800, 0.3); padding: $space-3 $space-4; border-radius: 10px; display: flex; flex-direction: column; gap: 4px;
         span { font-size: 0.75rem; color: $ink-400; } strong { font-weight: 600; } }
-      .cost-total strong { color: $brand-orange; }
+      .cost-total strong { color: $brand-orange-text; }
     }
   }
 
@@ -179,7 +179,7 @@ async function handleSearchTracking() {
       .event-dot { width: 10px; height: 10px; border-radius: 50%; background: $brand-orange; margin-left: calc(-1 * (#{$space-4} + 5px)); margin-top: 4px; flex-shrink: 0; }
       .event-date { font-size: 0.78rem; color: $ink-400; }
       .event-desc { font-size: 0.9rem; margin-top: 2px; }
-      .event-action { font-size: 0.8rem; color: $brand-orange; margin-top: 2px; }
+      .event-action { font-size: 0.8rem; color: $brand-orange-text; margin-top: 2px; }
     }
   }
 

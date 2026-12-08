@@ -125,7 +125,7 @@ const emit = defineEmits<{
 }
 
 .sug__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sin-sug { color: $ink-500; font-size: 0.8rem; align-self: center; }
+.sin-sug { color: $ink-400; font-size: 0.8rem; align-self: center; }
 
 .grupo__actions {
   flex: 0 0 auto;
@@ -153,7 +153,7 @@ const emit = defineEmits<{
 
   td { padding: $space-2; border-bottom: 1px solid rgba($ink-500, 0.1); color: $ink-200; }
   .num { text-align: right; font-variant-numeric: tabular-nums; }
-  .mono { font-family: ui-monospace, monospace; color: $brand-orange; }
+  .mono { font-family: ui-monospace, monospace; color: $brand-orange-text; }
 }
 
 .muestra-nota { margin: 0 0 $space-3; color: $ink-400; font-size: 0.8rem; }

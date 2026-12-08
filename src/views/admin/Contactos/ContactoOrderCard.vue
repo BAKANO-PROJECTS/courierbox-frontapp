@@ -73,7 +73,7 @@ const truncate = (value = '', max = 60) => (value.length > max ? `${value.slice(
   border: 1px solid rgba($brand-orange, 0.3);
   border-radius: 10px;
   padding: $space-2 $space-3;
-  color: $brand-orange;
+  color: $brand-orange-text;
   background: transparent;
   font-family: inherit;
   cursor: pointer;
@@ -103,16 +103,16 @@ const truncate = (value = '', max = 60) => (value.length > max ? `${value.slice(
   color: $ink-300;
 
   &.status-pendiente,
-  &.status-en_envio { background: rgba($signal-blue, 0.12); color: $signal-blue; }
-  &.status-en_proceso { background: rgba($brand-orange, 0.12); color: $brand-orange; }
+  &.status-en_envio { background: rgba($signal-blue, 0.12); color: $signal-blue-text; }
+  &.status-en_proceso { background: rgba($brand-orange, 0.12); color: $brand-orange-text; }
   &.status-comprado,
-  &.status-entregado { background: rgba($signal-green, 0.12); color: $signal-green; }
+  &.status-entregado { background: rgba($signal-green, 0.12); color: $signal-green-text; }
 }
 
 .order-amount {
   margin-left: auto;
   font-weight: 700;
-  color: $brand-orange;
+  color: $brand-orange-text;
   font-size: 0.9rem;
 }
 

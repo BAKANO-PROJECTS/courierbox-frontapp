@@ -146,7 +146,7 @@ thead th { position: sticky; top: 0; background: $ink-850; color: $ink-400; font
 tbody tr { border-top: 1px solid rgba($ink-500, 0.12); }
 tbody th { color: $ink-400; font-weight: 600; }
 tr.mal { background: rgba($signal-red, 0.06); }
-tr.err td { color: $signal-red; font-size: 0.78rem; padding-top: 0; }
+tr.err td { color: $signal-red-text; font-size: 0.78rem; padding-top: 0; }
 .num { text-align: right; }
 .calc { color: $ink-300; font-variant-numeric: tabular-nums; }
 .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
@@ -155,8 +155,8 @@ input { min-height: 36px; padding: 0 $space-2; border-radius: $radius-sm; border
   &[aria-invalid='true'] { border-color: $signal-red; } }
 .w-carrier { width: 6rem; } .w-tracking { width: 11rem; } .w-desc { width: 10rem; } .w-num { width: 4rem; text-align: right; }
 .quitar { width: 36px; height: 36px; border-radius: $radius-sm; border: 1px solid transparent; background: none; color: $ink-400; cursor: pointer;
-  &:hover:not(:disabled) { color: $signal-red; border-color: rgba($signal-red, 0.4); } &:disabled { opacity: 0.3; cursor: not-allowed; } }
+  &:hover:not(:disabled) { color: $signal-red-text; border-color: rgba($signal-red, 0.4); } &:disabled { opacity: 0.3; cursor: not-allowed; } }
 .agregar { display: inline-flex; align-items: center; gap: $space-2; min-height: 40px; padding: 0 $space-4; border-radius: $radius-md; border: 1px dashed rgba($ink-500, 0.4); background: none; color: $ink-200; font: inherit; cursor: pointer;
-  &:hover { border-color: $brand-orange; color: $brand-orange; } }
+  &:hover { border-color: $brand-orange; color: $brand-orange-text; } }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 </style>

@@ -33,7 +33,7 @@
   border-radius: 999px;
   padding: 0.35rem 0.7rem;
   background: rgba($brand-orange, 0.14);
-  color: $brand-orange;
+  color: $brand-orange-text;
   font-size: 0.72rem;
   font-weight: 700;
   text-transform: uppercase;
@@ -110,7 +110,7 @@
 
   i {
     font-size: 2rem;
-    color: $brand-orange;
+    color: $brand-orange-text;
     margin-bottom: $space-2;
   }
 
@@ -142,7 +142,7 @@
   &.primary {
     border-color: rgba($brand-orange, 0.25);
     background: rgba($brand-orange, 0.12);
-    color: $brand-orange;
+    color: $brand-orange-text;
   }
 }
 

@@ -110,7 +110,7 @@ const props = withDefaults(defineProps<Props>(), {
     background: transparent;
     color: var(--fg);
     border-color: var(--border-strong);
-    &:hover:not(:disabled) { border-color: $brand-orange; color: $brand-orange; }
+    &:hover:not(:disabled) { border-color: $brand-orange; color: $brand-orange-text; }
   }
 
   &__spinner {

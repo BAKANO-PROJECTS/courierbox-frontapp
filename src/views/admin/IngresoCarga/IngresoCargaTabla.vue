@@ -168,7 +168,7 @@ function peso(value: number) {
   td strong { display: block; color: $fg-dark; font-weight: 600; }
   td small { display: block; color: $ink-400; font-size: 0.74rem; margin-top: 2px; }
   .raw { color: $ink-200; }
-  .muted { color: $ink-500; }
+  .muted { color: $ink-400; }
   .num { text-align: right; white-space: nowrap; }
   .acc { text-align: right; white-space: nowrap; }
   .mono { font-variant-numeric: tabular-nums; }
@@ -190,17 +190,17 @@ function peso(value: number) {
   letter-spacing: 0.02em;
   white-space: nowrap;
 
-  &--ok { background: rgba($signal-green, 0.14); color: $signal-green; }
-  &--aviso { background: rgba($signal-amber, 0.16); color: $signal-amber; }
-  &--nuevo { background: rgba($brand-orange, 0.16); color: $brand-orange; }
+  &--ok { background: rgba($signal-green, 0.14); color: $signal-green-text; }
+  &--aviso { background: rgba($signal-amber, 0.16); color: $signal-amber-text; }
+  &--nuevo { background: rgba($brand-orange, 0.16); color: $brand-orange-text; }
   &--neutro { background: rgba($ink-500, 0.25); color: $ink-300; }
-  &--error { background: rgba($signal-red, 0.16); color: $signal-red; }
+  &--error { background: rgba($signal-red, 0.16); color: $signal-red-text; }
 }
 
 .paquete {
   font-size: 0.76rem;
   color: $ink-300;
-  &.nuevo { color: $signal-green; }
+  &.nuevo { color: $signal-green-text; }
 }
 
 // La fila entera hereda un matiz para escanear la columna de resultado sin leerla.

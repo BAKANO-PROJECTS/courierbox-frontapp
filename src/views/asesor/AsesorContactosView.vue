@@ -49,7 +49,6 @@ onMounted(loadContactos)
     <section class="hero">
       <div>
         <span class="eyebrow">Historial unificado</span>
-        <h1>Contactos del asesor</h1>
         <p>Consulta tus contactos con gestiones nuevas y órdenes históricas, sin modificar los registros anteriores.</p>
       </div>
       <div class="hero-actions">
@@ -131,18 +130,18 @@ onMounted(loadContactos)
   padding: $space-6; border-radius: 20px; border: 1px solid rgba($brand-orange, 0.16);
   background: linear-gradient(135deg, rgba($brand-orange, 0.12), rgba($ink-900, 0.95));
 }
-.eyebrow { display: inline-flex; margin-bottom: $space-2; color: $brand-orange; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
+.eyebrow { display: inline-flex; margin-bottom: $space-2; color: $brand-orange-text; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
 .hero h1 { margin: 0 0 $space-2; font-size: 1.6rem; }
 .hero p { margin: 0; color: $ink-300; max-width: 760px; }
 .hero-actions { display: flex; align-items: flex-end; gap: $space-3; }
 .hero-kpi { display: flex; flex-direction: column; align-items: flex-end; }
-.hero-kpi strong { color: $brand-orange; font-size: 2rem; }
+.hero-kpi strong { color: $brand-orange-text; font-size: 2rem; }
 .hero-kpi span { color: $ink-400; text-transform: uppercase; font-size: 0.72rem; }
 .search-bar { display: flex; align-items: center; gap: $space-2; background: $ink-900; border: 1px solid rgba($ink-500, 0.15); border-radius: 12px; padding: $space-2 $space-4; }
 .search-bar i { color: $ink-400; }
-.search-input { background: transparent; border: none; outline: none; color: $fg-dark; font-family: inherit; font-size: 0.9rem; min-width: 280px; }
-.btn-search { border: 1px solid rgba($brand-orange, 0.25); background: transparent; color: $brand-orange; border-radius: 12px; padding: $space-2 $space-4; cursor: pointer; }
-.loading, .empty, .detail-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: $space-3; padding: $space-10 0; color: $ink-500; }
+.search-input { background: transparent; border: none; outline: none; color: $fg-dark; font-family: inherit; font-size: 0.9rem; flex: 1; min-width: 0; }
+.btn-search { border: 1px solid rgba($brand-orange, 0.25); background: transparent; color: $brand-orange-text; border-radius: 12px; padding: $space-2 $space-4; cursor: pointer; }
+.loading, .empty, .detail-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: $space-3; padding: $space-10 0; color: $ink-400; }
 .contactos-layout { display: grid; grid-template-columns: minmax(280px, 360px) 1fr; gap: $space-4; }
 .contactos-list { display: flex; flex-direction: column; gap: $space-2; }
 .contactos-count { color: $ink-400; font-size: 0.82rem; }
@@ -151,13 +150,13 @@ onMounted(loadContactos)
   padding: $space-4; background: $ink-900; border: 1px solid rgba($ink-500, 0.12); border-radius: 14px; transition: all 0.18s;
   &:hover, &.active { border-color: rgba($brand-orange, 0.24); background: rgba($brand-orange, 0.04); }
 }
-.contacto-avatar { width: 44px; height: 44px; border-radius: 14px; display: flex; align-items: center; justify-content: center; background: rgba($brand-orange, 0.12); color: $brand-orange; font-weight: 800; }
+.contacto-avatar { width: 44px; height: 44px; border-radius: 14px; display: flex; align-items: center; justify-content: center; background: rgba($brand-orange, 0.12); color: $brand-orange-text; font-weight: 800; }
 .contacto-info { display: flex; flex-direction: column; gap: 2px; flex: 1; }
 .contacto-email, .contacto-phone, .contacto-note, .contacto-owners { font-size: 0.78rem; color: $ink-400; }
-.contacto-note { color: $brand-orange; }
+.contacto-note { color: $brand-orange-text; }
 .contacto-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
 .contacto-orders { color: $fg-dark; font-size: 0.82rem; }
-.contacto-total { color: $brand-orange; font-weight: 800; }
+.contacto-total { color: $brand-orange-text; font-weight: 800; }
 .detail-cta { display: flex; }
 .cta-card {
   display: flex; flex-direction: column; justify-content: center; gap: $space-3;
@@ -169,7 +168,7 @@ onMounted(loadContactos)
 .cta-card p { margin: 0; color: $ink-300; line-height: 1.5; }
 .cta-points { display: flex; flex-direction: column; gap: $space-2; color: $fg-dark; }
 .cta-points span { display: inline-flex; align-items: center; gap: $space-2; }
-.cta-points span::before { content: '•'; color: $brand-orange; }
+.cta-points span::before { content: '•'; color: $brand-orange-text; }
 
 @media (max-width: 980px) { .contactos-layout, .hero { grid-template-columns: 1fr; display: grid; } .hero { align-items: start; } .hero-actions { align-items: flex-start; } .hero-kpi { align-items: flex-start; } }
 </style>

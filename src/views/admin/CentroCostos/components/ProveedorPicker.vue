@@ -99,7 +99,7 @@ async function crear() {
 .provider-save-btn {
   border: 1px solid rgba($brand-orange, 0.35);
   background: rgba($brand-orange, 0.1);
-  color: $brand-orange;
+  color: $brand-orange-text;
   border-radius: 999px;
   padding: 0.3rem 0.7rem;
   font-size: 0.75rem;

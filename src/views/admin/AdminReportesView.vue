@@ -105,7 +105,7 @@ $cream: $ink-100;
 }
 
 .eyebrow {
-  color: $brand-orange;
+  color: $brand-orange-text;
   font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.14em;

@@ -72,7 +72,7 @@ const money = (n: number) => `$${(Number(n) || 0).toFixed(2)}`
 @include ui.buttons;
 .pdm { background: $ink-900; border: 1px solid rgba($ink-500, 0.15); border-radius: $radius-lg; width: min(100%, 640px); display: flex; flex-direction: column; overflow: hidden; max-height: 92vh; }
 .pdm__head { display: flex; justify-content: space-between; align-items: flex-start; gap: $space-4; padding: $space-5; border-bottom: 1px solid rgba($ink-500, 0.15);
-  .eyebrow { display: block; color: $brand-orange; font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 700; margin-bottom: 4px; }
+  .eyebrow { display: block; color: $brand-orange-text; font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 700; margin-bottom: 4px; }
   h3 { margin: 0 0 2px; font-size: 1.2rem; } p { margin: 0; color: $ink-400; font-size: 0.88rem; }
   .close { width: 34px; height: 34px; flex: 0 0 auto; border-radius: $radius-sm; border: 1px solid rgba($ink-500, 0.2); background: rgba($ink-800, 0.8); color: $ink-300; cursor: pointer; &:hover { color: $fg-dark; } } }
 .pdm__body { padding: $space-5; overflow-y: auto; }

@@ -27,7 +27,7 @@
     background: none;
     border: none;
     padding: 0;
-    color: $brand-orange;
+    color: $brand-orange-text;
     font: inherit;
     font-size: 0.82rem;
     cursor: pointer;
@@ -38,7 +38,7 @@
 
 /** The score chip plus the client row used by both the list and the modal. */
 @mixin suggestion {
-  .sug__score { color: $signal-green; font-weight: 700; flex: 0 0 auto; }
+  .sug__score { color: $signal-green-text; font-weight: 700; flex: 0 0 auto; }
 
   .sug-row {
     display: flex;

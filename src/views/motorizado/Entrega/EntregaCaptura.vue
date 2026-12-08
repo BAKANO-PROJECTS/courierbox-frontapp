@@ -158,7 +158,7 @@ function onFoto(event: Event) {
 
 .photo-box {
   position: relative;
-  border: 2px dashed $ink-500;
+  border: 2px dashed $ink-600;
   border-radius: 14px;
   min-height: 180px;
   cursor: pointer;
@@ -193,7 +193,7 @@ function onFoto(event: Event) {
   gap: $space-2;
   color: $ink-400;
 
-  i { font-size: 2rem; color: $brand-orange; }
+  i { font-size: 2rem; color: $brand-orange-text; }
 }
 
 .recibe-grid {
@@ -203,7 +203,7 @@ function onFoto(event: Event) {
 
   input {
     background: $ink-1000;
-    border: 1px solid $ink-500;
+    border: 1px solid $ink-600;
     border-radius: 10px;
     color: $fg-dark;
     padding: $space-3;
@@ -216,7 +216,7 @@ function onFoto(event: Event) {
 
 textarea {
   background: $ink-1000;
-  border: 1px solid $ink-500;
+  border: 1px solid $ink-600;
   border-radius: 10px;
   color: $fg-dark;
   padding: $space-3;
@@ -227,7 +227,7 @@ textarea {
   &:focus { border-color: $brand-orange; }
 }
 
-.error { color: $signal-red; font-size: 0.85rem; margin: 0; }
+.error { color: $signal-red-text; font-size: 0.85rem; margin: 0; }
 
 .deliver-btn {
   background: $brand-orange;
@@ -260,7 +260,7 @@ textarea {
   background: rgba($signal-blue, 0.1);
   transition: transform 180ms ease, border-color 180ms ease, opacity 180ms ease;
 
-  > i { color: $signal-blue; font-size: 1.4rem; }
+  > i { color: $signal-blue-text; font-size: 1.4rem; }
   > div { flex: 1 1 220px; display: flex; flex-direction: column; gap: 2px; }
 
   strong { color: $fg-dark; }

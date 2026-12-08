@@ -70,7 +70,7 @@ defineProps<{ f: Facturacion }>()
 @use '@/styles/tokens/motion' as *;
 @use './fact-shared';
 
-.spin { color: $brand-orange; }
+.spin { color: $brand-orange-text; }
 
 .results-head {
   display: flex;
@@ -108,7 +108,7 @@ defineProps<{ f: Facturacion }>()
   input { width: 20px; height: 20px; accent-color: $brand-orange; flex: 0 0 auto; }
 
   &__body { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-  &__tarifa { display: inline-flex; align-items: center; gap: 6px; width: fit-content; margin-top: 2px; padding: 2px 8px; border-radius: 999px; font-size: 0.74rem; font-weight: 600; color: $brand-orange; background: rgba($brand-orange, 0.12); }
+  &__tarifa { display: inline-flex; align-items: center; gap: 6px; width: fit-content; margin-top: 2px; padding: 2px 8px; border-radius: 999px; font-size: 0.74rem; font-weight: 600; color: $brand-orange-text; background: rgba($brand-orange, 0.12); }
 
   &__peso {
     flex: 0 0 auto;
@@ -130,7 +130,7 @@ defineProps<{ f: Facturacion }>()
     display: inline-flex;
     gap: 5px;
     align-items: center;
-    &:hover { color: $brand-orange; border-color: rgba($brand-orange, 0.4); }
+    &:hover { color: $brand-orange-text; border-color: rgba($brand-orange, 0.4); }
   }
 }
 

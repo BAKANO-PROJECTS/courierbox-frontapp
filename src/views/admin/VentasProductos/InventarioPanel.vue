@@ -228,7 +228,7 @@ async function toggle(p: any) {
   padding: $space-3 $space-4;
   border-radius: 12px;
   background: rgba($signal-red, 0.12);
-  color: $signal-red;
+  color: $signal-red-text;
   font-size: 0.86rem;
 
   ul { margin: $space-2 0 0; padding-left: 1.2rem; }
@@ -277,7 +277,7 @@ async function toggle(p: any) {
   tr.inactivo { opacity: 0.5; }
 
   .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .num.negativo { color: $signal-red; }
+  .num.negativo { color: $signal-red-text; }
   .acciones { text-align: right; white-space: nowrap; }
   .acciones .link-btn + .link-btn { margin-left: $space-3; }
 
@@ -292,7 +292,7 @@ async function toggle(p: any) {
     background: rgba($ink-500, 0.16);
     font-weight: 600;
 
-    &.bajo { background: rgba($signal-red, 0.16); color: $signal-red; }
+    &.bajo { background: rgba($signal-red, 0.16); color: $signal-red-text; }
   }
 }
 </style>

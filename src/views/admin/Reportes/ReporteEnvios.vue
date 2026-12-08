@@ -89,12 +89,12 @@ $cream: $ink-100;
   flex: 0 0 auto;
   padding: $space-2 $space-3;
   border-radius: $radius-pill;
-  color: $signal-green;
+  color: $signal-green-text;
   font-size: 0.72rem;
   font-weight: 800;
   background: rgba($signal-green, 0.12);
 
-  &.is-negative { color: $signal-red; background: rgba($signal-red, 0.12); }
+  &.is-negative { color: $signal-red-text; background: rgba($signal-red, 0.12); }
 }
 
 @media (max-width: 680px) {

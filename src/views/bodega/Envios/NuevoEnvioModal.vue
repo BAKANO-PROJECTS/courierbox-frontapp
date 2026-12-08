@@ -158,7 +158,7 @@ async function create() {
 @use '@/styles/tokens/colors' as *;
 @use '@/styles/tokens/space' as *;
 
-.linked-banner { display: flex; align-items: flex-start; gap: $space-2; background: rgba($signal-blue, 0.1); border: 1px solid rgba($signal-blue, 0.3); border-radius: 10px; padding: $space-3 $space-4; color: $ink-300; font-size: 0.85rem; line-height: 1.4; i { color: $signal-blue; margin-top: 2px; } }
+.linked-banner { display: flex; align-items: flex-start; gap: $space-2; background: rgba($signal-blue, 0.1); border: 1px solid rgba($signal-blue, 0.3); border-radius: 10px; padding: $space-3 $space-4; color: $ink-300; font-size: 0.85rem; line-height: 1.4; i { color: $signal-blue-text; margin-top: 2px; } }
 .btn { display: inline-flex; align-items: center; gap: $space-2; border-radius: 12px; padding: $space-3 $space-4; font-weight: 700; cursor: pointer; border: 1px solid transparent; }
 .btn.primary { background: $brand-orange; color: #06060A; &:disabled { opacity: 0.5; cursor: not-allowed; } }
 .btn.ghost { background: transparent; border-color: rgba($ink-500, 0.5); color: $ink-300; }
@@ -169,13 +169,13 @@ async function create() {
 .close { background: transparent; border: 1px solid $ink-600; color: $ink-300; border-radius: 10px; width: 34px; height: 34px; cursor: pointer; }
 .form { display: flex; flex-direction: column; gap: $space-3; }
 .modo-cards { display: flex; gap: $space-3; }
-.modo-card { flex: 1; display: flex; align-items: center; justify-content: center; gap: $space-2; padding: $space-3; border-radius: 12px; border: 2px solid $ink-500; background: $ink-1000; color: $fg-dark; cursor: pointer; font-weight: 700; i { color: $brand-orange; } &.selected { border-color: $brand-orange; background: rgba($brand-orange, 0.08); } }
+.modo-card { flex: 1; display: flex; align-items: center; justify-content: center; gap: $space-2; padding: $space-3; border-radius: 12px; border: 2px solid $ink-600; background: $ink-1000; color: $fg-dark; cursor: pointer; font-weight: 700; i { color: $brand-orange-text; } &.selected { border-color: $brand-orange; background: rgba($brand-orange, 0.08); } }
 .row { display: flex; gap: $space-3; }
 .fg { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 0; }
 .fg label { color: $ink-300; font-size: 0.82rem; font-weight: 600; }
-.fg input, .fg select, .fg textarea { background: $ink-1000; border: 1px solid $ink-500; border-radius: 10px; color: $fg-dark; padding: $space-3; font-family: inherit; outline: none; &:focus { border-color: $brand-orange; } }
+.fg input, .fg select, .fg textarea { background: $ink-1000; border: 1px solid $ink-600; border-radius: 10px; color: $fg-dark; padding: $space-3; font-family: inherit; outline: none; &:focus { border-color: $brand-orange; } }
 .file-name { color: $ink-400; font-size: 0.8rem; }
-.err { color: $signal-red; font-size: 0.85rem; margin: 0; }
+.err { color: $signal-red-text; font-size: 0.85rem; margin: 0; }
 .cm-foot { display: flex; justify-content: flex-end; gap: $space-3; }
 
 @media (max-width: 640px) { .row, .modo-cards { flex-direction: column; } }

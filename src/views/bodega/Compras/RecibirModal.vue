@@ -140,19 +140,19 @@ const emit = defineEmits<{
   padding: 6px 12px;
   border-radius: 999px;
   background: $ink-1000;
-  border: 1px solid $ink-500;
+  border: 1px solid $ink-600;
   color: $ink-300;
   cursor: pointer;
   font-family: inherit;
   font-size: 0.82rem;
   font-weight: 600;
 
-  &.selected { border-color: $brand-orange; background: rgba($brand-orange, 0.1); color: $brand-orange; }
+  &.selected { border-color: $brand-orange; background: rgba($brand-orange, 0.1); color: $brand-orange-text; }
 }
 
 textarea {
   background: $ink-1000;
-  border: 1px solid $ink-500;
+  border: 1px solid $ink-600;
   border-radius: 10px;
   color: $fg-dark;
   padding: $space-3;
@@ -173,10 +173,10 @@ textarea {
   padding: $space-3 $space-4;
 
   span { color: $ink-300; font-size: 0.82rem; display: inline-flex; align-items: center; gap: 6px; }
-  i { color: $brand-orange; }
+  i { color: $brand-orange-text; }
 }
 
-.err { color: $signal-red; font-size: 0.85rem; margin: 0; }
+.err { color: $signal-red-text; font-size: 0.85rem; margin: 0; }
 
 .cm-foot {
   display: flex;

@@ -45,14 +45,12 @@ defineProps<{
   flex-direction: column;
   gap: $space-4;
 
-  &__step { display: block; margin-bottom: $space-2; font-size: 1.05rem; color: $brand-orange; }
+  &__step { display: block; margin-bottom: $space-2; font-size: 1.05rem; color: $brand-orange-text; }
 
   &__grid {
     display: flex;
     flex-wrap: wrap;
     gap: $space-3;
-
-    @media (max-width: 980px) { flex-direction: column; }
   }
 
   &__item {

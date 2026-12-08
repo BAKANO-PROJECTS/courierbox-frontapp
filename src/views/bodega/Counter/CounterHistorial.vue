@@ -79,7 +79,7 @@ const emit = defineEmits<{ refrescar: []; anular: [retiro: RetiroCounter] }>()
   span { font-size: 0.82rem; color: $ink-400; }
 }
 
-.historial__by { color: $ink-500 !important; }
+.historial__by { color: $ink-400 !important; }
 
 .historial__actions {
   display: flex;
@@ -92,6 +92,6 @@ const emit = defineEmits<{ refrescar: []; anular: [retiro: RetiroCounter] }>()
   border-radius: $radius-pill;
   font-size: 0.72rem;
 
-  &.danger { background: rgba($signal-red, 0.15); color: $signal-red; }
+  &.danger { background: rgba($signal-red, 0.15); color: $signal-red-text; }
 }
 </style>

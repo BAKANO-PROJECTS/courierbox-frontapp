@@ -97,7 +97,7 @@ const saldo = computed(() => (props.reserva.valorTotal - props.reserva.valorRese
   height: 68px;
   border-radius: 50%;
   background: rgba($signal-green, 0.14);
-  color: $signal-green;
+  color: $signal-green-text;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -105,7 +105,7 @@ const saldo = computed(() => (props.reserva.valorTotal - props.reserva.valorRese
 }
 
 .confirmed-eyebrow {
-  color: $brand-orange;
+  color: $brand-orange-text;
   font-size: 0.74rem;
   font-weight: 800;
   letter-spacing: 0.08em;
@@ -137,7 +137,7 @@ const saldo = computed(() => (props.reserva.valorTotal - props.reserva.valorRese
   }
 }
 
-.confirmed-code { color: $brand-orange; font-weight: 800; }
+.confirmed-code { color: $brand-orange-text; font-weight: 800; }
 
 .confirmed-row {
   display: flex;
@@ -152,7 +152,7 @@ const saldo = computed(() => (props.reserva.valorTotal - props.reserva.valorRese
   span { color: $ink-300; font-size: 0.85rem; }
   strong { color: $fg-dark; font-size: 0.9rem; }
 
-  &.highlight strong { color: $brand-orange; font-size: 1.05rem; }
+  &.highlight strong { color: $brand-orange-text; font-size: 1.05rem; }
   &.image-row { flex-direction: column; align-items: flex-start; }
 
   &.image-row img {

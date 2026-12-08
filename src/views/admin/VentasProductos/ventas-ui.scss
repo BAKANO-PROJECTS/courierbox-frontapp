@@ -61,7 +61,7 @@
 
     .field-hint {
       font-size: 0.72rem;
-      color: $ink-500;
+      color: $ink-400;
       text-transform: none;
       letter-spacing: 0;
     }
@@ -255,14 +255,14 @@
     padding: 0;
     background: none;
     border: none;
-    color: $brand-orange;
+    color: $brand-orange-text;
     font-family: inherit;
     font-size: 0.8rem;
     font-weight: 600;
     cursor: pointer;
 
     &:hover { text-decoration: underline; }
-    &.danger { color: $signal-red; }
+    &.danger { color: $signal-red-text; }
   }
 }
 
@@ -293,7 +293,7 @@
   }
 
   .money {
-    color: $brand-orange;
+    color: $brand-orange-text;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
   }
@@ -310,11 +310,11 @@
     background: rgba($ink-500, 0.16);
     color: $ink-300;
 
-    &.credito { background: rgba($brand-orange, 0.14); color: $brand-orange; }
-    &.vencida { background: rgba($signal-red, 0.16); color: $signal-red; }
-    &.ok { background: rgba($signal-green, 0.14); color: $signal-green; }
-    &.debe { background: rgba($signal-red, 0.16); color: $signal-red; }
-    &.pagada { background: rgba($signal-green, 0.14); color: $signal-green; }
+    &.credito { background: rgba($brand-orange, 0.14); color: $brand-orange-text; }
+    &.vencida { background: rgba($signal-red, 0.16); color: $signal-red-text; }
+    &.ok { background: rgba($signal-green, 0.14); color: $signal-green-text; }
+    &.debe { background: rgba($signal-red, 0.16); color: $signal-red-text; }
+    &.pagada { background: rgba($signal-green, 0.14); color: $signal-green-text; }
   }
 
   .empty-state {
@@ -367,5 +367,5 @@
 
     .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
   }
-  .negativo { color: $signal-red; }
+  .negativo { color: $signal-red-text; }
 }

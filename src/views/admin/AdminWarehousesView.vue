@@ -49,7 +49,7 @@ onMounted(() => {
   <div class="wh">
     <header class="head">
       <div>
-        <h1>Warehouses</h1>
+        <h1 class="shell-dup">Warehouses</h1>
         <p>Cada caja que entró con su WR. Busca, revisa su detalle e imprime las etiquetas de bodega (4×6).</p>
       </div>
       <div class="stats" aria-live="polite">
@@ -181,7 +181,7 @@ onMounted(() => {
   input { flex: 1; min-width: 0; min-height: 48px; border: none; background: transparent; color: $fg-dark; font: inherit; outline: none; }
   &:focus-within { border-color: rgba($brand-orange, 0.5); }
 }
-.spin { color: $brand-orange; }
+.spin { color: $brand-orange-text; }
 
 .filtros__fila { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: $space-3; align-items: center; }
 
@@ -197,7 +197,7 @@ onMounted(() => {
   width: 100%; border-collapse: collapse; font-size: 0.86rem;
   th { text-align: left; color: $ink-400; font-weight: 600; font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.05em; padding: $space-2 $space-3; border-bottom: 1px solid rgba($ink-500, 0.25); white-space: nowrap; }
   td { padding: $space-3; border-bottom: 1px solid rgba($ink-500, 0.12); color: $ink-200; vertical-align: top;
-    small { display: block; color: $ink-500; font-size: 0.76rem; max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } }
+    small { display: block; color: $ink-400; font-size: 0.76rem; max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } }
   tr.marcada td { background: rgba($brand-orange, 0.06); }
   .chk { width: 36px; input { width: 18px; height: 18px; accent-color: $brand-orange; } }
   .num { text-align: right; font-variant-numeric: tabular-nums; }
@@ -205,19 +205,19 @@ onMounted(() => {
   .acc { width: 48px; text-align: right; }
   .cliente { min-width: 170px; }
 }
-.wr { background: none; border: none; padding: 0; font: inherit; font-weight: 700; color: $fg-dark; cursor: pointer; font-variant-numeric: tabular-nums; &:hover { color: $brand-orange; text-decoration: underline; } }
-.icono { width: 36px; height: 36px; border-radius: $radius-sm; border: 1px solid rgba($ink-500, 0.25); background: transparent; color: $ink-300; cursor: pointer; &:hover { color: $brand-orange; border-color: rgba($brand-orange, 0.4); } }
+.wr { background: none; border: none; padding: 0; font: inherit; font-weight: 700; color: $fg-dark; cursor: pointer; font-variant-numeric: tabular-nums; &:hover { color: $brand-orange-text; text-decoration: underline; } }
+.icono { width: 36px; height: 36px; border-radius: $radius-sm; border: 1px solid rgba($ink-500, 0.25); background: transparent; color: $ink-300; cursor: pointer; &:hover { color: $brand-orange-text; border-color: rgba($brand-orange, 0.4); } }
 
 .pill { display: inline-block; padding: 2px 10px; border-radius: $radius-pill; font-size: 0.74rem; font-weight: 700; white-space: nowrap;
-  &--ok { background: rgba($signal-green, 0.14); color: $signal-green; }
-  &--proceso { background: rgba($signal-amber, 0.16); color: $signal-amber; }
-  &--info { background: rgba($brand-orange, 0.14); color: $brand-orange; }
+  &--ok { background: rgba($signal-green, 0.14); color: $signal-green-text; }
+  &--proceso { background: rgba($signal-amber, 0.16); color: $signal-amber-text; }
+  &--info { background: rgba($brand-orange, 0.14); color: $brand-orange-text; }
   &--neutro { background: rgba($ink-500, 0.25); color: $ink-300; } }
 
 .pager { display: flex; align-items: center; justify-content: center; gap: $space-4; color: $ink-400; font-size: 0.85rem; }
 
-.empty { display: flex; align-items: center; justify-content: center; gap: $space-3; padding: $space-8; margin: 0; color: $ink-500; font-size: 0.88rem; }
-.link { background: none; border: none; padding: 0; color: $brand-orange; font: inherit; font-size: 0.85rem; cursor: pointer; &:hover { text-decoration: underline; } }
+.empty { display: flex; align-items: center; justify-content: center; gap: $space-3; padding: $space-8; margin: 0; color: $ink-400; font-size: 0.88rem; }
+.link { background: none; border: none; padding: 0; color: $brand-orange-text; font: inherit; font-size: 0.85rem; cursor: pointer; &:hover { text-decoration: underline; } }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 
 .bar-enter-active, .bar-leave-active { transition: opacity $dur-fast ease, transform $dur-base $ease-out-expo; }

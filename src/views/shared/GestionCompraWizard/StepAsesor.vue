@@ -76,7 +76,7 @@ defineExpose({ isValid: () => !!store.formData.asesorId })
   position: relative;
   display: flex; flex-direction: column; align-items: center; gap: $space-2;
   padding: $space-4 $space-3; background: $ink-900;
-  border: 2px solid $ink-500; border-radius: 12px;
+  border: 2px solid $ink-600; border-radius: 12px;
   cursor: pointer; color: $fg-dark; transition: all 0.18s;
   &:hover { border-color: $ink-300; }
   &.selected { border-color: $brand-orange; background: rgba(240,138,31,0.08); }

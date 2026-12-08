@@ -104,7 +104,7 @@ const emit = defineEmits<{ create: []; edit: [user: AdminUser]; remove: [user: A
     font-size: 1rem;
     font-weight: 600;
 
-    i { color: $brand-orange; font-size: 0.9rem; }
+    i { color: $brand-orange-text; font-size: 0.9rem; }
   }
 }
 
@@ -169,8 +169,8 @@ const emit = defineEmits<{ create: []; edit: [user: AdminUser]; remove: [user: A
   text-transform: uppercase;
   letter-spacing: 0.04em;
 
-  &.badge-info { background: rgba($signal-blue, 0.12); color: $signal-blue; border: 1px solid rgba($signal-blue, 0.2); }
-  &.badge-orange { background: rgba($brand-orange, 0.12); color: $brand-orange; border: 1px solid rgba($brand-orange, 0.2); }
+  &.badge-info { background: rgba($signal-blue, 0.12); color: $signal-blue-text; border: 1px solid rgba($signal-blue, 0.2); }
+  &.badge-orange { background: rgba($brand-orange, 0.12); color: $brand-orange-text; border: 1px solid rgba($brand-orange, 0.2); }
   &.badge-neutral { background: rgba($ink-400, 0.12); color: $ink-300; border: 1px solid rgba($ink-400, 0.2); }
 }
 

@@ -110,8 +110,6 @@ onMounted(d.load)
   display: flex;
   flex-wrap: wrap;
   gap: $space-5;
-
-  @media (max-width: 768px) { flex-direction: column; }
 }
 
 .stat-card {
@@ -132,7 +130,7 @@ onMounted(d.load)
     height: 48px;
     border-radius: 14px;
     background: rgba($brand-orange, 0.1);
-    color: $brand-orange;
+    color: $brand-orange-text;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -149,13 +147,13 @@ onMounted(d.load)
     background: rgba($brand-orange, 0.05);
     cursor: pointer;
 
-    .stat-value { color: $brand-orange; }
+    .stat-value { color: $brand-orange-text; }
   }
 }
 
 .stat-icon--orange {
   background: rgba($brand-orange, 0.15) !important;
-  color: $brand-orange !important;
+  color: $brand-orange-text !important;
 }
 
 .section-title {
@@ -194,7 +192,7 @@ onMounted(d.load)
     height: 44px;
     border-radius: 12px;
     background: rgba($brand-orange, 0.1);
-    color: $brand-orange;
+    color: $brand-orange-text;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -210,7 +208,7 @@ onMounted(d.load)
     span { font-size: 0.8rem; color: $ink-400; }
   }
 
-  .action-arrow { color: $ink-500; font-size: 0.8rem; }
+  .action-arrow { color: $ink-400; font-size: 0.8rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {

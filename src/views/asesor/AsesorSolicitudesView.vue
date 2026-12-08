@@ -88,7 +88,6 @@ onMounted(cargar)
   <div class="sol">
     <header class="head">
       <div>
-        <h1>Solicitudes de compra</h1>
         <p>Pedidos que los clientes enviaron desde la web. Contáctalos y conviértelos en gestión.</p>
       </div>
       <button type="button" class="btn ghost" :disabled="loading" @click="cargar">
@@ -187,7 +186,7 @@ onMounted(cargar)
     font-size: 0.82rem;
     cursor: pointer;
 
-    &.active { border-color: $brand-orange; background: rgba($brand-orange, 0.12); color: $brand-orange; }
+    &.active { border-color: $brand-orange; background: rgba($brand-orange, 0.12); color: $brand-orange-text; }
     &:disabled { opacity: 0.5; cursor: not-allowed; }
   }
 }
@@ -203,7 +202,7 @@ onMounted(cargar)
   gap: $space-3;
   padding: $space-10;
   margin: 0;
-  color: $ink-500;
+  color: $ink-400;
 }
 
 .btn {

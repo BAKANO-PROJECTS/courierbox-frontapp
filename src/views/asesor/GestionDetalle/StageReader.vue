@@ -105,7 +105,7 @@ const emit = defineEmits<{ 'set-stage': [stage: GestionCompraStage] }>()
     height: 34px;
     border-radius: 999px;
     background: rgba($brand-orange, 0.12);
-    color: $brand-orange;
+    color: $brand-orange-text;
     display: inline-flex;
     align-items: center;
     justify-content: center;

@@ -90,7 +90,7 @@ const open = (order: ContactoOrder) => emit('open-order', orderRoute(order))
   align-items: center;
   justify-content: center;
   padding: $space-12 0;
-  color: $ink-500;
+  color: $ink-400;
 
   i { font-size: 2.5rem; margin-bottom: $space-4; }
   p { margin: 0; font-size: 0.95rem; }
@@ -120,7 +120,7 @@ const open = (order: ContactoOrder) => emit('open-order', orderRoute(order))
   color: $ink-400;
   cursor: pointer;
 
-  &:hover { background: rgba($signal-red, 0.1); color: $signal-red; }
+  &:hover { background: rgba($signal-red, 0.1); color: $signal-red-text; }
 }
 
 .detail-title h2 { margin: 0 0 $space-1; font-size: 1.2rem; color: $fg-dark; }

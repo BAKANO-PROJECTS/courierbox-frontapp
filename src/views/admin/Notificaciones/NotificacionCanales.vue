@@ -115,8 +115,8 @@ const emit = defineEmits<{
 }
 
 .channel__to { color: ui.$cream-muted; font-size: 0.74rem; }
-.channel__err { color: ui.$danger; font-size: 0.74rem; }
-.channel__msg { color: rgba(ui.$cream, 0.55); font-size: 0.72rem; font-style: italic; }
+.channel__err { color: ui.$danger-text; font-size: 0.74rem; }
+.channel__msg { color: ui.$cream-muted; font-size: 0.72rem; font-style: italic; }
 
 .channel__state {
   flex: 0 0 auto;
@@ -135,7 +135,7 @@ const emit = defineEmits<{
   border-radius: 9px;
   border: 1px solid rgba(37, 211, 102, 0.4);
   background: rgba(37, 211, 102, 0.12);
-  color: $signal-green;
+  color: $signal-green-text;
   font: inherit;
   font-size: 0.74rem;
   font-weight: 700;

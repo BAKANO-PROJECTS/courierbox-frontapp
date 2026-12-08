@@ -60,8 +60,6 @@ const clienteDe = (g: GestionCompra) =>
   flex-wrap: wrap;
   gap: $space-5;
   align-items: stretch;
-
-  @media (max-width: 980px) { flex-direction: column; }
 }
 
 .cta-card {
@@ -80,7 +78,7 @@ const clienteDe = (g: GestionCompra) =>
   height: 56px;
   border-radius: 16px;
   background: rgba($brand-orange, 0.14);
-  color: $brand-orange;
+  color: $brand-orange-text;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -164,9 +162,9 @@ const clienteDe = (g: GestionCompra) =>
   font-size: 0.72rem;
 
   &.state-activa,
-  &.state-completado { background: rgba($signal-green, 0.15); color: $signal-green; }
+  &.state-completado { background: rgba($signal-green, 0.15); color: $signal-green-text; }
   &.state-borrador { background: rgba($ink-500, 0.18); color: $ink-300; }
-  &.state-cancelado { background: rgba($signal-red, 0.15); color: $signal-red; }
+  &.state-cancelado { background: rgba($signal-red, 0.15); color: $signal-red-text; }
 }
 
 .anim-fade { animation: fadeInUp 0.24s ease; }

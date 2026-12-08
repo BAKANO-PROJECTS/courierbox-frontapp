@@ -45,7 +45,6 @@ onMounted(load)
     <header class="history-head">
       <div>
         <span class="eyebrow">Archivo protegido</span>
-        <h1>Órdenes históricas</h1>
         <p>Estos datos anteriores permanecen intactos y disponibles únicamente para consulta.</p>
       </div>
       <router-link to="/admin/gestiones-compra/nueva" class="new-action"><i class="fa-solid fa-plus" /> Nueva gestión</router-link>
@@ -90,10 +89,10 @@ onMounted(load)
 .history-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: $space-4; padding: $space-6; border: 1px solid rgba($brand-orange, .25); border-radius: 20px; background: $ink-900; }
 .history-head h1 { margin: 0 0 $space-2; }
 .history-head p { margin: 0; color: $muted-dark; }
-.eyebrow { color: $brand-orange; font-size: .72rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.eyebrow { color: $brand-orange-text; font-size: .72rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
 .new-action { display: inline-flex; align-items: center; gap: $space-2; padding: $space-3 $space-4; border-radius: 12px; background: $brand-orange; color: #06060A; text-decoration: none; font-weight: 800; }
 .notice { display: flex; align-items: center; gap: $space-3; padding: $space-4; border-radius: 14px; border: 1px solid rgba($signal-blue, .35); background: rgba($signal-blue, .1); color: $fg-dark; }
-.notice i { color: $signal-blue; }
+.notice i { color: $signal-blue-text; }
 .filters { display: flex; flex-wrap: wrap; gap: $space-3; }
 .filters input, .filters select { flex: 1 1 240px; min-height: 44px; padding: 0 $space-3; border: 1px solid rgba($brand-orange, .2); border-radius: 12px; color: $fg-dark; background: $ink-900; }
 .history-list { display: flex; flex-direction: column; gap: $space-3; }
@@ -105,9 +104,9 @@ onMounted(load)
 .card-top span, .meta { color: $muted-dark; font-size: .8rem; }
 .card-main p { color: $fg-dark; }
 .card-side { flex: 0 1 220px; display: flex; flex-direction: column; align-items: flex-end; gap: $space-2; }
-.card-side strong { color: $brand-orange; font-size: 1.25rem; }
+.card-side strong { color: $brand-orange-text; font-size: 1.25rem; }
 .card-side span { color: $muted-dark; font-size: .8rem; }
-.card-side button { border: 1px solid rgba($brand-orange, .3); border-radius: 10px; padding: $space-2 $space-3; color: $brand-orange; background: transparent; cursor: pointer; }
+.card-side button { border: 1px solid rgba($brand-orange, .3); border-radius: 10px; padding: $space-2 $space-3; color: $brand-orange-text; background: transparent; cursor: pointer; }
 .state { padding: $space-8; text-align: center; color: $muted-dark; }
 @media (max-width: 640px) { .card-side { flex-basis: 100%; align-items: flex-start; } }
 @media (prefers-reduced-motion: reduce) { .history-card { transition: none; } .history-card:hover { transform: none; } }

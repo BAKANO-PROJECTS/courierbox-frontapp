@@ -94,7 +94,7 @@ const px = (v: number | string) => (typeof v === 'number' ? `${v}px` : v)
   font-weight: 500;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: $brand-orange;
+  color: $brand-orange-text;
   white-space: nowrap;
 }
 

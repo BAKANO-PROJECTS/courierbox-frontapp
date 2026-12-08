@@ -70,7 +70,7 @@ $cream: $ink-100;
 
   span { min-width: 78px; color: rgba($cream, 0.7); }
   strong { font-size: 1.35rem; }
-  small { margin-left: auto; color: var(--step-color); font-weight: 700; }
+  small { margin-left: auto; color: color-mix(in srgb, var(--step-color) 60%, $ink-100); font-weight: 700; } // readable on light and dark
 }
 
 .bar-track span { background: var(--step-color); }

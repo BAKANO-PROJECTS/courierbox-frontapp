@@ -20,10 +20,6 @@ onMounted(g.load)
 <template>
   <div class="page">
     <div class="page-header">
-      <div class="header-left">
-        <h1 class="page-title">Gestiones de Compra</h1>
-        <p class="page-sub">Administra todas las gestiones del equipo</p>
-      </div>
       <div class="header-actions">
         <AppButton variant="outline" :disabled="g.exportLoading.value" @click="g.exportar('excel')">
           <i class="fa-solid fa-file-excel" /> Excel
@@ -138,8 +134,6 @@ onMounted(g.load)
   flex-wrap: wrap;
 }
 
-.page-title { font-size: 1.5rem; font-weight: 700; margin: 0 0 $space-1; }
-.page-sub { margin: 0; color: $ink-400; font-size: 0.9rem; }
 
 .header-actions {
   display: flex;
@@ -149,7 +143,7 @@ onMounted(g.load)
 
 .kpi-row {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(clamp(150px, 30vw, 180px), 1fr));
   gap: $space-4;
 }
 
@@ -163,11 +157,11 @@ onMounted(g.load)
   border: 1px solid rgba($ink-500, 0.12);
 
   &.kpi-highlight { border-color: rgba($brand-orange, 0.3); }
-  &.kpi-highlight .kpi-value { color: $brand-orange; }
+  &.kpi-highlight .kpi-value { color: $brand-orange-text; }
   &.kpi-debt { border-color: rgba($signal-amber, 0.3); }
-  &.kpi-debt .kpi-value { color: $signal-amber; }
+  &.kpi-debt .kpi-value { color: $signal-amber-text; }
   &.kpi-success { border-color: rgba($signal-green, 0.28); }
-  &.kpi-success .kpi-value { color: $signal-green; }
+  &.kpi-success .kpi-value { color: $signal-green-text; }
 }
 
 .kpi-label {
@@ -178,7 +172,7 @@ onMounted(g.load)
 }
 
 .kpi-value { font-size: 1.6rem; font-weight: 700; }
-.kpi-hint { color: $ink-500; font-size: 0.7rem; }
+.kpi-hint { color: $ink-400; font-size: 0.7rem; }
 
 
 .filters-bar {
@@ -211,4 +205,6 @@ onMounted(g.load)
 }
 
 .page-info { color: $ink-400; font-size: 0.85rem; }
+/* El título vive en la barra superior: aquí sólo quedan las acciones. */
+.page-header { justify-content: flex-end; }
 </style>

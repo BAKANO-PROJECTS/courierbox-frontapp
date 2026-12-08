@@ -130,7 +130,7 @@ defineExpose({ isValid: () => true })
 .step__title { color: $fg-dark; font-size: 1.1rem; margin: 0; }
 .step__desc { color: $ink-300; font-size: 0.9rem; margin: 0; }
 .summary-card {
-  background: $ink-900; border: 1px solid $ink-500; border-radius: 12px;
+  background: $ink-900; border: 1px solid $ink-600; border-radius: 12px;
   overflow: hidden;
 }
 .summary-row {
@@ -142,8 +142,8 @@ defineExpose({ isValid: () => true })
 }
 .label { color: $ink-300; font-size: 0.85rem; }
 .value { color: $fg-dark; font-size: 0.9rem; font-weight: 500; word-break: break-all; }
-.orange { color: $brand-orange; font-weight: 700; font-size: 1rem; }
-.green { color: $signal-green; }
+.orange { color: $brand-orange-text; font-weight: 700; font-size: 1rem; }
+.green { color: $signal-green-text; }
 .muted { color: $ink-400; }
 .text-sm { font-size: 0.82rem; }
 .preview-thumb { max-width: 120px; max-height: 80px; border-radius: 6px; object-fit: contain; }
@@ -158,13 +158,13 @@ defineExpose({ isValid: () => true })
 .notif-title { color: $fg-dark !important; font-weight: 700; }
 .notif-line {
   display: flex; align-items: center; gap: $space-2; color: $ink-300; font-size: 0.88rem;
-  i { color: $signal-green; width: 18px; text-align: center; }
-  &.missing { color: $signal-amber; i { color: $signal-amber; } strong { color: $signal-amber; } }
+  i { color: $signal-green-text; width: 18px; text-align: center; }
+  &.missing { color: $signal-amber-text; i { color: $signal-amber-text; } strong { color: $signal-amber-text; } }
 }
 .notif-fix {
   display: flex; align-items: center; gap: $space-2; margin-top: $space-1 !important;
   color: $ink-400 !important; font-size: 0.8rem;
-  i { color: $signal-blue; }
+  i { color: $signal-blue-text; }
 }
-.bell { color: $brand-orange; font-size: 1.2rem; line-height: 1; }
+.bell { color: $brand-orange-text; font-size: 1.2rem; line-height: 1; }
 </style>

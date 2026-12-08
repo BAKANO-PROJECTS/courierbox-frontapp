@@ -217,7 +217,7 @@ const deleteTitle = (m: CajaMovimiento) =>
     @media (max-width: 640px) { grid-template-columns: 1fr; }
   }
 
-  dt { color: $ink-500; font-size: 0.75rem; text-transform: uppercase; }
+  dt { color: $ink-400; font-size: 0.75rem; text-transform: uppercase; }
   dd { margin: 0; }
 }
 

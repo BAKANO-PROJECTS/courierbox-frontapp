@@ -66,7 +66,6 @@ function mensajeConfirmacion() {
   <div class="ingreso">
     <header class="head">
       <div>
-        <h1>Ingreso de carga</h1>
         <p>
           Sube el manifiesto del vuelo (.xlsx). Cada caja queda con su cliente: el que ya existe se
           reutiliza y el que no, se crea con casillero. Primero ves qué va a pasar y puedes vincular a

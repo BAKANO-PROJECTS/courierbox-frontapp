@@ -57,21 +57,21 @@ defineExpose({
 .step__desc { color: $ink-300; font-size: 0.9rem; margin: 0; }
 .input-group {
   display: flex; align-items: center;
-  background: $ink-700; border: 1px solid $ink-500; border-radius: 10px;
+  background: $ink-700; border: 1px solid $ink-600; border-radius: 10px;
   overflow: hidden; max-width: 280px;
 }
 .currency-prefix {
-  padding: 0 $space-3; color: $brand-orange;
+  padding: 0 $space-3; color: $brand-orange-text;
   font-size: 1.4rem; font-weight: 700;
-  border-right: 1px solid $ink-500;
+  border-right: 1px solid $ink-600;
 }
 .money-input {
   flex: 1; background: none; border: none; outline: none;
   color: $fg-dark; font-size: 1.6rem; font-weight: 700;
   padding: $space-3 $space-4;
-  &::placeholder { color: $ink-500; }
+  &::placeholder { color: $ink-400; }
 }
 .hint-text { color: $ink-300; font-size: 0.9rem; }
-.highlight { color: $brand-orange; }
-.field-error { color: $signal-red; font-size: 0.82rem; }
+.highlight { color: $brand-orange-text; }
+.field-error { color: $signal-red-text; font-size: 0.82rem; }
 </style>

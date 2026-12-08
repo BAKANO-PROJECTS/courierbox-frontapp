@@ -41,7 +41,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-.counter-done { font-size: 2.6rem; font-weight: 800; color: $brand-orange; line-height: 1; }
+.counter-done { font-size: 2.6rem; font-weight: 800; color: $brand-orange-text; line-height: 1; }
 .counter-of { color: $ink-400; font-size: 0.9rem; }
 .counter-total { font-size: 1.6rem; font-weight: 700; color: $ink-300; }
 
@@ -83,9 +83,9 @@
   font-size: 0.76rem;
   font-weight: 700;
 
-  &.done { background: rgba($signal-green, 0.14); color: $signal-green; }
+  &.done { background: rgba($signal-green, 0.14); color: $signal-green-text; }
   &.pending { background: rgba($ink-500, 0.2); color: $ink-300; }
-  &.error { background: rgba($signal-red, 0.14); color: $signal-red; }
+  &.error { background: rgba($signal-red, 0.14); color: $signal-red-text; }
 }
 
 .hint {
@@ -138,10 +138,10 @@
   font-size: 0.85rem;
 }
 
-.thumb.done .thumb-state { color: $signal-green; background: rgba(0, 0, 0, 0.32); }
-.thumb.error .thumb-state { color: $signal-red; }
+.thumb.done .thumb-state { color: $signal-green-text; background: rgba(0, 0, 0, 0.32); }
+.thumb.error .thumb-state { color: $signal-red-text; }
 .thumb.pending .thumb-state { color: $ink-300; }
-.thumb.uploading .thumb-state { color: $brand-orange; animation: nudge 0.9s ease-in-out infinite; }
+.thumb.uploading .thumb-state { color: $brand-orange-text; animation: nudge 0.9s ease-in-out infinite; }
 
 .legend {
   display: flex;
@@ -178,7 +178,7 @@
   gap: $space-2;
   background: transparent;
   border: 1px solid rgba($signal-red, 0.5);
-  color: $signal-red;
+  color: $signal-red-text;
   border-radius: 12px;
   padding: $space-2 $space-4;
   font-family: inherit;
@@ -192,7 +192,7 @@
   height: 76px;
   border-radius: 50%;
   background: rgba($signal-green, 0.16);
-  color: $signal-green;
+  color: $signal-green-text;
   display: flex;
   align-items: center;
   justify-content: center;

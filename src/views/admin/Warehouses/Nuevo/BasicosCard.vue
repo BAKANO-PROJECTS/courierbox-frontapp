@@ -99,10 +99,10 @@ defineExpose({ limpiarFirma: () => firma.value?.clear() })
 .bc { display: flex; flex-direction: column; gap: $space-3; padding: $space-5; border-radius: $radius-lg; background: $ink-900; border: 1px solid rgba($ink-500, 0.15); min-width: 0;
   h2 { margin: 0; font-size: 1rem; } }
 .bc__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: $space-3; .span-2 { grid-column: 1 / -1; } }
-.field { label { font-size: 0.8rem; color: $ink-400; } abbr { color: $brand-orange; text-decoration: none; }
+.field { label { font-size: 0.8rem; color: $ink-400; } abbr { color: $brand-orange-text; text-decoration: none; }
   textarea { padding: $space-2 $space-3; border-radius: $radius-sm; border: 1px solid rgba($ink-500, 0.25); background: $ink-850; color: $fg-dark; font: inherit; resize: vertical; }
   input[aria-invalid='true'] { border-color: $signal-red; }
-  small { font-size: 0.78rem; color: $ink-400; min-height: 1em; &.err { color: $signal-red; } } }
+  small { font-size: 0.78rem; color: $ink-400; min-height: 1em; &.err { color: $signal-red-text; } } }
 .bc__img { display: flex; align-items: center; gap: $space-3; flex-wrap: wrap;
   input[type='file'] { min-height: auto; padding: $space-2; font-size: 0.85rem; }
   img { width: 64px; height: 64px; object-fit: cover; border-radius: $radius-sm; } }

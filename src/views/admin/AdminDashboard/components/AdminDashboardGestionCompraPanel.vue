@@ -84,14 +84,14 @@ const emit = defineEmits<{ navigate: [] }>()
 .gc-value {
   font-size: 2rem;
   font-weight: 800;
-  color: $brand-orange;
+  color: $brand-orange-text;
   line-height: 1.1;
   margin-top: $space-1;
 }
 
 .gc-note {
   font-size: 0.78rem;
-  color: $ink-500;
+  color: $ink-400;
   margin-top: 2px;
 }
 
@@ -114,7 +114,7 @@ const emit = defineEmits<{ navigate: [] }>()
   &.highlight {
     margin-top: $space-1;
     .gc-row-label { font-weight: 700; color: $fg-dark; }
-    .gc-row-value { font-weight: 800; color: $signal-green; }
+    .gc-row-value { font-weight: 800; color: $signal-green-text; }
   }
 }
 
@@ -130,8 +130,8 @@ const emit = defineEmits<{ navigate: [] }>()
   color: $fg-dark;
   white-space: nowrap;
 
-  &.negative { color: $brand-orange; }
-  &.positive { color: $signal-green; }
+  &.negative { color: $brand-orange-text; }
+  &.positive { color: $signal-green-text; }
 }
 
 .gc-divider {
@@ -162,7 +162,7 @@ const emit = defineEmits<{ navigate: [] }>()
 
   i {
     font-size: 0.8rem;
-    color: $brand-orange;
+    color: $brand-orange-text;
   }
 }
 </style>

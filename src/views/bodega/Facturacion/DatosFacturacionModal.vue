@@ -173,7 +173,7 @@ function resumen(p: PerfilFacturacion) {
 
 .dfm { background: $ink-900; border: 1px solid rgba($ink-500, 0.15); border-radius: $radius-lg; width: min(100%, 680px); max-height: calc(100svh - 2rem); display: flex; flex-direction: column; overflow: hidden; }
 .dfm__head { display: flex; align-items: flex-start; justify-content: space-between; gap: $space-4; padding: $space-5; border-bottom: 1px solid rgba($ink-500, 0.15);
-  .eyebrow { display: block; color: $brand-orange; font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 700; margin-bottom: 4px; }
+  .eyebrow { display: block; color: $brand-orange-text; font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 700; margin-bottom: 4px; }
   h3 { margin: 0 0 2px; font-size: 1.05rem; } p { margin: 0; color: $ink-400; font-size: 0.85rem; }
   .close { width: 34px; height: 34px; flex: 0 0 auto; border-radius: $radius-sm; border: 1px solid rgba($ink-500, 0.2); background: rgba($ink-800, 0.8); color: $ink-300; cursor: pointer; &:hover { color: $fg-dark; } }
 }
@@ -189,12 +189,12 @@ function resumen(p: PerfilFacturacion) {
   &.selected { border-color: $brand-orange; background: rgba($brand-orange, 0.1); .perfil__radio { border-color: $brand-orange; box-shadow: inset 0 0 0 4px $ink-900; background: $brand-orange; } }
   &.nuevo { border-style: dashed; }
   &__radio { width: 16px; height: 16px; border-radius: 50%; border: 2px solid $ink-500; flex: 0 0 auto; transition: all $dur-fast ease; }
-  &__plus { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; background: rgba($brand-orange, 0.14); color: $brand-orange; flex: 0 0 auto; }
+  &__plus { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; background: rgba($brand-orange, 0.14); color: $brand-orange-text; flex: 0 0 auto; }
   &__body { display: flex; flex-direction: column; gap: 1px; min-width: 0; flex: 1; strong { color: $fg-dark; font-size: 0.9rem; } small { color: $ink-400; font-size: 0.76rem; } }
-  .tag { font-size: 0.68rem; color: $brand-orange; font-weight: 600; margin-left: 6px; }
-  .quitar { flex: 0 0 auto; color: $ink-400; &:hover { color: $signal-red; } }
+  .tag { font-size: 0.68rem; color: $brand-orange-text; font-weight: 600; margin-left: 6px; }
+  .quitar { flex: 0 0 auto; color: $ink-400; &:hover { color: $signal-red-text; } }
 }
-.faltan { list-style: none; margin: 0; padding: $space-3 $space-4; border-radius: $radius-md; border: 1px solid rgba($signal-amber, 0.45); background: rgba($signal-amber, 0.07); color: $ink-100; font-size: 0.85rem; display: flex; flex-direction: column; gap: 0.3rem; li { display: flex; gap: $space-2; } i { color: $signal-amber; margin-top: 3px; } }
+.faltan { list-style: none; margin: 0; padding: $space-3 $space-4; border-radius: $radius-md; border: 1px solid rgba($signal-amber, 0.45); background: rgba($signal-amber, 0.07); color: $ink-100; font-size: 0.85rem; display: flex; flex-direction: column; gap: 0.3rem; li { display: flex; gap: $space-2; } i { color: $signal-amber-text; margin-top: 3px; } }
 .cf { display: flex; gap: $space-3; align-items: flex-start; padding: $space-3; border-radius: $radius-md; border: 1px dashed rgba($brand-orange, 0.4); cursor: pointer;
   input { width: 20px; height: 20px; accent-color: $brand-orange; flex: 0 0 auto; margin-top: 2px; } strong { display: block; color: $fg-dark; font-size: 0.88rem; } small { color: $ink-400; font-size: 0.78rem; } }
 .grid { display: grid; grid-template-columns: 1fr 1fr; gap: $space-3; @media (max-width: 640px) { grid-template-columns: 1fr; } .span-2 { grid-column: 1 / -1; } .acciones { display: flex; justify-content: flex-end; } }

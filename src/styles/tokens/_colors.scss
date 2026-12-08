@@ -38,6 +38,15 @@ $signal-amber: #FFB347;
 $signal-red:   #E5484D;
 $signal-blue:  #2094D2;
 
+// The same hues as text. The fills above fall under 3:1 on the light surface, so
+// light mode reads a deeper shade (4.5:1 on white and on $ink-1000); dark mode and
+// the always-dark public site keep the original colour.
+$brand-orange-text: light-dark(#9C4F08, #{$brand-orange});
+$signal-green-text: light-dark(#1A7656, #{$signal-green});
+$signal-amber-text: light-dark(#8A5300, #{$signal-amber});
+$signal-red-text:   light-dark(#B42F34, #F2686D); // a touch lighter than the fill: red on a red tint
+$signal-blue-text:  light-dark(#1765A0, #{$signal-blue});
+
 // Semantics (light)
 $bg-light: $ink-100;
 $fg-light: $ink-1000;

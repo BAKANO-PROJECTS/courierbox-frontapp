@@ -54,13 +54,13 @@ const emit = defineEmits<{ close: [] }>()
   height: 56px;
   border-radius: 50%;
   background: rgba($brand-orange, 0.14);
-  color: $brand-orange;
+  color: $brand-orange-text;
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 1.5rem;
 
-  &.info { background: rgba($signal-blue, 0.14); color: $signal-blue; }
+  &.info { background: rgba($signal-blue, 0.14); color: $signal-blue-text; }
 }
 
 .leave-actions {

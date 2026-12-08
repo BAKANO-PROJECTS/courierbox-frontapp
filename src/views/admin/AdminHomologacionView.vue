@@ -38,7 +38,6 @@ onMounted(h.cargar)
   <div class="homol">
     <header class="head">
       <div>
-        <h1>Homologación de clientes</h1>
         <p>
           Vincula cada nombre del manifiesto con un cliente. Al resolverlo una vez, las
           importaciones siguientes lo reconocen solas.
@@ -141,11 +140,11 @@ onMounted(h.cargar)
 
   span { color: $ink-400; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; }
   strong { font-size: 1.7rem; color: $fg-dark; font-variant-numeric: tabular-nums; }
-  small { color: $ink-500; font-size: 0.76rem; }
+  small { color: $ink-400; font-size: 0.76rem; }
 
   &.is-alert {
     border-color: rgba($signal-amber, 0.4);
-    strong { color: $signal-amber; }
+    strong { color: $signal-amber-text; }
   }
 }
 
@@ -165,7 +164,7 @@ onMounted(h.cargar)
   gap: $space-3;
   padding: $space-10;
   margin: 0;
-  color: $signal-green;
+  color: $signal-green-text;
   font-size: 0.9rem;
 }
 </style>

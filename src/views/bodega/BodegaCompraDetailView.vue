@@ -135,12 +135,12 @@ onMounted(async () => {
 @use '@/styles/tokens/space' as *;
 
 .detail { display: flex; flex-direction: column; gap: $space-4; }
-.back { align-self: flex-start; background: transparent; border: none; color: $brand-orange; cursor: pointer; padding: 0; display: inline-flex; align-items: center; gap: $space-2; }
+.back { align-self: flex-start; background: transparent; border: none; color: $brand-orange-text; cursor: pointer; padding: 0; display: inline-flex; align-items: center; gap: $space-2; }
 .loading { display: flex; flex-direction: column; gap: $space-4; }
 .card { background: $ink-900; border: 1px solid $ink-700; border-radius: 16px; padding: $space-5; display: flex; flex-direction: column; gap: $space-4; }
 .card h3 { margin: 0; color: $fg-dark; font-size: 1.05rem; display: flex; align-items: center; gap: $space-2; }
 .info-head { display: flex; align-items: flex-start; justify-content: space-between; gap: $space-3; }
-.eyebrow { color: $brand-orange; font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; }
+.eyebrow { color: $brand-orange-text; font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; }
 .info-head h1 { margin: 4px 0 0; color: $fg-dark; font-size: 1.4rem; }
 .meta { display: flex; flex-wrap: wrap; gap: $space-4; }
 .meta > div { display: flex; flex-direction: column; gap: 2px; }
@@ -148,14 +148,14 @@ onMounted(async () => {
 .meta strong { color: $fg-dark; }
 .muted { color: $ink-400; font-size: 0.85rem; margin: 0; }
 .badge { padding: 3px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; background: $ink-700; color: $ink-300; }
-.badge.stage-comprada { background: rgba(43,187,146,0.15); color: $signal-green; }
-.badge.stage-en_transito { background: rgba(240,138,31,0.16); color: $brand-orange; }
+.badge.stage-comprada { background: rgba(43,187,146,0.15); color: $signal-green-text; }
+.badge.stage-en_transito { background: rgba(240,138,31,0.16); color: $brand-orange-text; }
 
 .evidence .ev-fotos { display: flex; flex-wrap: wrap; gap: $space-3; }
 .evidence img { width: 130px; height: 130px; object-fit: cover; border-radius: 12px; border: 1px solid $ink-700; }
 
 .cta { align-items: center; text-align: center; gap: $space-3; }
-.cta-icon { width: 64px; height: 64px; border-radius: 18px; background: rgba($brand-orange, 0.12); color: $brand-orange; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; }
+.cta-icon { width: 64px; height: 64px; border-radius: 18px; background: rgba($brand-orange, 0.12); color: $brand-orange-text; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; }
 .cta-copy h3 { justify-content: center; }
 .cta-copy p { margin: $space-2 0 0; color: $ink-300; max-width: 460px; }
 

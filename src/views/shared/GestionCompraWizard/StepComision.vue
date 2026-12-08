@@ -164,31 +164,31 @@ defineExpose({
   display: flex; gap: $space-3; align-items: flex-start;
   background: rgba($signal-blue, 0.08); border: 1px solid rgba($signal-blue, 0.25);
   border-radius: 10px; padding: $space-3 $space-4;
-  > i { color: $signal-blue; margin-top: 2px; }
-  &.warn { background: rgba($brand-orange, 0.08); border-color: rgba($brand-orange, 0.3); > i { color: $brand-orange; } }
+  > i { color: $signal-blue-text; margin-top: 2px; }
+  &.warn { background: rgba($brand-orange, 0.08); border-color: rgba($brand-orange, 0.3); > i { color: $brand-orange-text; } }
 }
 .rule-config__body { display: flex; flex-direction: column; gap: $space-2; }
 .rule-config__body p { margin: 0; color: $ink-300; font-size: 0.85rem; line-height: 1.5; }
 .rule-config__link {
   display: inline-flex; align-items: center; gap: $space-2; align-self: flex-start;
-  color: $brand-orange; text-decoration: none; font-weight: 700; font-size: 0.85rem;
+  color: $brand-orange-text; text-decoration: none; font-weight: 700; font-size: 0.85rem;
   border: 1px solid rgba($brand-orange, 0.3); border-radius: 10px; padding: 6px 12px;
   &:hover { background: rgba($brand-orange, 0.08); }
 }
 .input-group {
   display: flex; align-items: center;
-  background: $ink-700; border: 1px solid $ink-500; border-radius: 10px;
+  background: $ink-700; border: 1px solid $ink-600; border-radius: 10px;
   overflow: hidden; max-width: 240px;
 }
 .currency-prefix {
-  padding: 0 $space-3; color: $brand-orange; font-size: 1.2rem; font-weight: 700;
-  border-right: 1px solid $ink-500;
+  padding: 0 $space-3; color: $brand-orange-text; font-size: 1.2rem; font-weight: 700;
+  border-right: 1px solid $ink-600;
 }
 .money-input {
   flex: 1; background: none; border: none; outline: none;
   color: $fg-dark; font-size: 1.3rem; font-weight: 700;
   padding: $space-2 $space-3;
-  &::placeholder { color: $ink-500; }
+  &::placeholder { color: $ink-400; }
 }
 .breakdown {
   display: flex; flex-direction: column; gap: $space-2;
@@ -198,15 +198,15 @@ defineExpose({
   display: flex; align-items: center; justify-content: space-between; gap: $space-3;
   color: $ink-300; font-size: 0.9rem;
   strong { color: $fg-dark; font-weight: 700; }
-  .orange { color: $brand-orange; }
+  .orange { color: $brand-orange-text; }
   &.net span { color: $fg-dark; font-weight: 600; }
 }
 .breakdown-divider { height: 1px; background: rgba($ink-500, 0.25); margin: $space-1 0; }
 .breakdown-note {
   display: flex; align-items: flex-start; gap: $space-2; margin: $space-2 0 0;
   color: $ink-400; font-size: 0.8rem; line-height: 1.5;
-  i { color: $signal-blue; margin-top: 2px; }
+  i { color: $signal-blue-text; margin-top: 2px; }
   strong { color: $ink-300; }
 }
-.field-error { color: $signal-red; font-size: 0.82rem; }
+.field-error { color: $signal-red-text; font-size: 0.82rem; }
 </style>

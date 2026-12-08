@@ -115,7 +115,7 @@ function barWidth(total: unknown) {
 .stats-grid {
   display: grid;
   gap: $space-4;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(clamp(150px, 30vw, 220px), 1fr));
   margin-bottom: $space-6;
 }
 
@@ -130,13 +130,13 @@ function barWidth(total: unknown) {
 
   small { color: $ink-400; font-size: 0.78rem; }
 
-  &.accent strong { color: $brand-orange; }
-  &.danger strong { color: $signal-red; }
-  &.balance strong { color: $signal-green; }
+  &.accent strong { color: $brand-orange-text; }
+  &.danger strong { color: $signal-red-text; }
+  &.balance strong { color: $signal-green-text; }
   &.neto strong { color: $ink-100; }
 
   // El saldo puede ser negativo de verdad; se marca en rojo en vez de esconderlo.
-  strong.is-negative { color: $signal-red; }
+  strong.is-negative { color: $signal-red-text; }
 }
 
 .stat-card.balance {

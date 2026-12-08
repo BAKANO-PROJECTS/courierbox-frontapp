@@ -153,7 +153,7 @@ async function save() {
   min-width: 0;
 
   > span { font-size: .8rem; font-weight: 500; color: $ink-300; }
-  > span small { color: $ink-500; font-weight: 400; }
+  > span small { color: $ink-400; font-weight: 400; }
 }
 
 // Mismo aspecto que AppDatePicker / AppSelect para que todo el formulario se lea igual.
@@ -186,7 +186,7 @@ async function save() {
     outline: none;
     font-variant-numeric: tabular-nums;
 
-    &::placeholder { color: $ink-500; }
+    &::placeholder { color: $ink-400; }
   }
 
   textarea { min-height: 0; padding: .75rem 0; resize: vertical; line-height: 1.45; }
@@ -201,7 +201,7 @@ async function save() {
     background: rgba($ink-1000, .8);
     border-color: $brand-orange;
     box-shadow: 0 0 0 3px rgba($brand-orange, .1);
-    > i, .prefix, .suffix { color: $brand-orange; }
+    > i, .prefix, .suffix { color: $brand-orange-text; }
   }
 }
 
@@ -214,7 +214,7 @@ async function save() {
 
   legend {
     padding: 0 $space-2;
-    color: $brand-orange;
+    color: $brand-orange-text;
     font-size: .74rem;
     font-weight: 700;
     letter-spacing: .08em;
@@ -239,8 +239,8 @@ async function save() {
   align-items: baseline;
 
   span { color: $ink-400; font-size: .85rem; }
-  strong { font-size: 1.6rem; color: $brand-orange; font-variant-numeric: tabular-nums; }
-  small { grid-column: 1 / -1; color: $ink-500; font-size: .74rem; }
+  strong { font-size: 1.6rem; color: $brand-orange-text; font-variant-numeric: tabular-nums; }
+  small { grid-column: 1 / -1; color: $ink-400; font-size: .74rem; }
 }
 
 .btn {

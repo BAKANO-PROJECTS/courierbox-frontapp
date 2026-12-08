@@ -18,7 +18,7 @@
   justify-content: center;
   gap: $space-3;
   padding: $space-12 0;
-  color: $ink-500;
+  color: $ink-400;
   i { font-size: 1.5rem; }
 }
 
@@ -37,10 +37,10 @@
   gap: $space-3;
 }
 
-.gasto-card-dl .debe dd { color: $signal-red; font-weight: 700; }
+.gasto-card-dl .debe dd { color: $signal-red-text; font-weight: 700; }
 
 .mono.rate {
-  color: $brand-orange;
+  color: $brand-orange-text;
   font-weight: 600;
 }
 
@@ -70,9 +70,9 @@
     }
   }
   .mono { font-variant-numeric: tabular-nums; }
-  .total { color: $brand-orange; font-weight: 700; }
+  .total { color: $brand-orange-text; font-weight: 700; }
   /* An outstanding balance reads as a debt, not as another orange total. */
-  .total.debe { color: $signal-red; }
+  .total.debe { color: $signal-red-text; }
 }
 
 .badge {
@@ -81,11 +81,11 @@
   border-radius: 20px;
   font-size: 0.75rem;
   font-weight: 600;
-  &.operacional { background: rgba($brand-orange, 0.12); color: $brand-orange; }
-  &.logistico { background: rgba($signal-blue, 0.12); color: $signal-blue; }
+  &.operacional { background: rgba($brand-orange, 0.12); color: $brand-orange-text; }
+  &.logistico { background: rgba($signal-blue, 0.12); color: $signal-blue-text; }
 
-  &.recepcion { background: rgba($signal-green, 0.12); color: $signal-green; }
-  &.envio { background: rgba($signal-green, 0.16); color: $signal-green; }
+  &.recepcion { background: rgba($signal-green, 0.12); color: $signal-green-text; }
+  &.envio { background: rgba($signal-green, 0.16); color: $signal-green-text; }
 }
 
 .btn-icon {
@@ -97,11 +97,11 @@
   background: transparent;
   color: $ink-400;
   transition: all 0.2s;
-  &.danger:hover { background: rgba($signal-red, 0.1); color: $signal-red; }
+  &.danger:hover { background: rgba($signal-red, 0.1); color: $signal-red-text; }
 }
 
 .file-link {
-  color: $brand-orange;
+  color: $brand-orange-text;
   text-decoration: none;
   font-weight: 600;
 }
@@ -142,7 +142,7 @@
 }
 
 .gasto-card-amount {
-  color: $brand-orange;
+  color: $brand-orange-text;
   font-size: 1.05rem;
   white-space: nowrap;
 }

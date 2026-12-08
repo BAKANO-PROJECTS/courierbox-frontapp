@@ -50,10 +50,10 @@ onMounted(load)
 <style scoped lang="scss">
 @use '@/styles/tokens/colors' as *; @use '@/styles/tokens/space' as *;
 .legacy-detail { display: flex; flex-direction: column; gap: $space-5; }
-.back { align-self: flex-start; border: 0; color: $brand-orange; background: transparent; cursor: pointer; }
+.back { align-self: flex-start; border: 0; color: $brand-orange-text; background: transparent; cursor: pointer; }
 .hero { display: flex; flex-wrap: wrap; justify-content: space-between; gap: $space-4; padding: $space-6; border: 1px solid rgba($brand-orange,.25); border-radius: 20px; background: $ink-900; }
-.hero h1 { margin: $space-1 0; }.hero p { margin: 0; color: $muted-dark; }.hero > strong { color: $brand-orange; font-size: 2rem; }
-.eyebrow { color: $brand-orange; font-size: .72rem; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; }
+.hero h1 { margin: $space-1 0; }.hero p { margin: 0; color: $muted-dark; }.hero > strong { color: $brand-orange-text; font-size: 2rem; }
+.eyebrow { color: $brand-orange-text; font-size: .72rem; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; }
 .lock { display: flex; gap: $space-3; padding: $space-4; border: 1px solid rgba($signal-blue,.35); border-radius: 14px; background: rgba($signal-blue,.1); }
 .facts { display: flex; flex-wrap: wrap; gap: $space-3; }.facts div { flex: 1 1 220px; display: flex; flex-direction: column; gap: $space-1; padding: $space-4; border-radius: 14px; background: $ink-900; }.facts span, .history article span { color: $muted-dark; font-size: .78rem; }
 .history { display: flex; flex-direction: column; gap: $space-3; }.history article { display: flex; flex-direction: column; gap: $space-1; padding: $space-4; border-left: 3px solid $brand-orange; background: $ink-900; }.history p { margin: 0; color: $muted-dark; }.state { color: $muted-dark; }

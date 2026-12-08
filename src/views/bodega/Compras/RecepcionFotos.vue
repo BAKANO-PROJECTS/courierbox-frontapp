@@ -91,11 +91,11 @@ function onFiles(event: Event) {
     align-items: center;
     justify-content: center;
     gap: 6px;
-    border: 2px dashed $ink-500;
+    border: 2px dashed $ink-600;
     color: $ink-400;
     cursor: pointer;
 
-    i { font-size: 1.2rem; color: $brand-orange; }
+    i { font-size: 1.2rem; color: $brand-orange-text; }
     span { font-size: 0.72rem; }
   }
 
@@ -119,9 +119,9 @@ function onFiles(event: Event) {
   font-size: 0.72rem;
   font-weight: 700;
   background: rgba($brand-orange, 0.14);
-  color: $brand-orange;
+  color: $brand-orange-text;
 
-  &.ready { background: rgba($signal-green, 0.14); color: $signal-green; }
+  &.ready { background: rgba($signal-green, 0.14); color: $signal-green-text; }
 }
 
 .foto-tag {
@@ -132,15 +132,15 @@ function onFiles(event: Event) {
   align-items: center;
   gap: 4px;
   background: rgba(0, 0, 0, 0.65);
-  color: $brand-orange;
+  color: $brand-orange-text;
   font-size: 0.6rem;
   font-weight: 700;
   padding: 2px 6px;
   border-radius: 6px;
 }
 
-.foto.done .foto-tag { color: $signal-green; }
-.foto.error .foto-tag { color: $signal-red; }
+.foto.done .foto-tag { color: $signal-green-text; }
+.foto.error .foto-tag { color: $signal-red-text; }
 /* Pending tag sits on the dark photo scrim, so it keeps a fixed light grey. */
 .foto.pending .foto-tag { color: #B7B6B0; }
 
