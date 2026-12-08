@@ -14,8 +14,10 @@ const props = defineProps<{
   seleccion: string[]
   todos: boolean
   vacio: string
+  /** El pago cuyo email se está enviando. */
+  enviando?: string
 }>()
-const emit = defineEmits<{ alternar: [id: string]; alternarTodos: []; accion: [accion: AccionPago, pago: PagoFactura] }>()
+const emit = defineEmits<{ alternar: [id: string]; alternarTodos: []; accion: [accion: AccionPago, pago: PagoFactura]; email: [pago: PagoFactura] }>()
 
 const abierto = () => props.estado === 'por_verificar' || props.estado === 'verificado'
 const motivo = (p: PagoFactura) => (p.estado === 'devuelto' ? p.devueltoMotivo : p.estado === 'anulado' ? p.anuladoMotivo : '')
@@ -31,7 +33,7 @@ const motivo = (p: PagoFactura) => (p.estado === 'devuelto' ? p.devueltoMotivo :
             <input type="checkbox" :checked="todos" :disabled="!pagos.length" aria-label="Seleccionar todos" data-test="pagos-todos" @change="emit('alternarTodos')" />
           </th>
           <th>Número</th><th>Factura(s)</th><th>Cliente</th><th>Fecha</th><th>Tipo</th><th class="num">Monto</th>
-          <th>Cuenta</th><th>Agente</th><th>Nota</th><th>Creado por</th><th v-if="abierto()" class="acciones">Acciones</th>
+          <th>Cuenta</th><th>Agente</th><th>Nota</th><th>Creado por</th><th class="acciones">Acciones</th>
         </tr>
       </thead>
       <tbody v-if="cargando && !pagos.length">
@@ -59,10 +61,20 @@ const motivo = (p: PagoFactura) => (p.estado === 'devuelto' ? p.devueltoMotivo :
           <td>{{ p.agenteId?.name || '—' }}</td>
           <td class="nota">{{ p.nota || '—' }}<small v-if="motivo(p)" class="linea motivo">Motivo: {{ motivo(p) }}</small></td>
           <td>{{ p.creadoPor?.name || (p.origen === 'portal' ? 'Cliente' : '—') }}</td>
-          <td v-if="abierto()" class="acciones">
+          <td class="acciones">
+            <RouterLink :to="{ name: 'ComprobantePagoPrint', params: { id: p._id } }" target="_blank" class="accion" :aria-label="`Imprimir ${p.numero}`" title="Imprimir comprobante" data-test="pago-imprimir">
+              <i class="fa-solid fa-print" aria-hidden="true" />
+            </RouterLink>
+            <button
+              type="button" class="accion" :disabled="!p.clienteId?.email || enviando === p._id" data-test="pago-email"
+              :aria-label="`Enviar ${p.numero} por email`" :title="p.clienteId?.email ? `Enviar a ${p.clienteId.email}` : 'El cliente no tiene email'"
+              @click="emit('email', p)"
+            ><i :class="enviando === p._id ? 'fa-solid fa-circle-notch fa-spin' : 'fa-solid fa-envelope'" aria-hidden="true" /></button>
+            <template v-if="abierto()">
             <button v-if="p.estado === 'por_verificar'" type="button" class="accion ok" :aria-label="`Verificar ${p.numero}`" title="Verificar" @click="emit('accion', 'verificar', p)"><i class="fa-solid fa-check" aria-hidden="true" /></button>
             <button type="button" class="accion" :aria-label="`Devolver ${p.numero}`" title="Devolver" @click="emit('accion', 'devolver', p)"><i class="fa-solid fa-rotate-left" aria-hidden="true" /></button>
             <button type="button" class="accion mal" :aria-label="`Anular ${p.numero}`" title="Anular" @click="emit('accion', 'anular', p)"><i class="fa-solid fa-ban" aria-hidden="true" /></button>
+            </template>
           </td>
         </tr>
       </tbody>
@@ -118,8 +130,12 @@ small.linea, .muted { color: $ink-400; font-size: 0.74rem; }
 
 .acciones { white-space: nowrap; }
 .accion {
-  width: 34px;
-  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: top;
+  width: 44px;
+  height: 44px;
   margin-right: $space-1;
   border-radius: $radius-sm;
   border: 1px solid rgba($ink-500, 0.25);
@@ -127,7 +143,8 @@ small.linea, .muted { color: $ink-400; font-size: 0.74rem; }
   color: $ink-300;
   cursor: pointer;
 
-  &:hover { color: $fg-dark; border-color: rgba($ink-500, 0.5); }
+  &:hover:not(:disabled) { color: $fg-dark; border-color: rgba($ink-500, 0.5); }
+  &:disabled { opacity: 0.4; cursor: not-allowed; }
   &:focus-visible { outline: 2px solid $brand-orange; outline-offset: 1px; }
   &.ok { color: $signal-green-text; border-color: rgba($signal-green, 0.4); }
   &.mal:hover { color: $signal-red-text; border-color: rgba($signal-red, 0.5); }

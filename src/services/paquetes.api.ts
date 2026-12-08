@@ -27,6 +27,8 @@ export interface Warehouse {
   instrucciones?: 'ninguna' | 'aereo' | 'maritimo' | 'terrestre'
   tipo?: 'ninguno' | 'refrigerado' | 'express'
   shipperNombre?: string
+  shipperId?: { _id: string; nombreOficial: string; codigoCasillero: string; cedulaRuc?: string; email?: string; telefono?: string; direccion?: string } | null
+  agenteId?: { _id: string; name: string } | null
   imagenUrl?: string
   firmaNombre?: string
   firmaUrl?: string

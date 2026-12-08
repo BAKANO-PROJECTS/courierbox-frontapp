@@ -43,4 +43,15 @@ describe('totales de las piezas', () => {
     t.reiniciar()
     expect(t.piezas.value[0]).toEqual(piezaVacia())
   })
+
+  it('la plantilla llena la primera línea sin medidas, o agrega una', () => {
+    const t = usePiezas()
+    const chica = { largo: 12, ancho: 10, alto: 8, pesoLb: 2 }
+    t.piezas.value[0] = { ...piezaVacia(), tracking: '1Z' }
+    expect(t.aplicarPlantilla(chica)).toBe(0)
+    expect(t.piezas.value[0]).toMatchObject({ tracking: '1Z', ...chica })
+    expect(t.aplicarPlantilla(chica)).toBe(1)
+    expect(t.piezas.value).toHaveLength(2)
+    expect(t.totales.value.pesoLb).toBe(4)
+  })
 })

@@ -20,6 +20,7 @@
         <router-link to="/bodega/facturacion" active-class="active" @click="mobileOpen = false">
           <i class="fa-solid fa-file-invoice-dollar" aria-hidden="true" /> <span>Facturación</span>
         </router-link>
+        <BodegaNuevoPago @abierto="mobileOpen = false" />
         <router-link to="/bodega/envios" active-class="active" @click="mobileOpen = false">
           <i class="fa-solid fa-truck-fast" aria-hidden="true" /> <span>Envíos</span>
         </router-link>
@@ -68,6 +69,7 @@ import { computed, onMounted, ref } from 'vue'
 import { useAuthStore } from '@/stores/auth.store'
 import BrandMark from '@/components/ui/BrandMark.vue'
 import ThemeToggle from '@/components/layout/ThemeToggle.vue'
+import BodegaNuevoPago from './BodegaNuevoPago.vue'
 import { useContentScroll } from '@/composables/useContentScroll'
 
 useContentScroll()

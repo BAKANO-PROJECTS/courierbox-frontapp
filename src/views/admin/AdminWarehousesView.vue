@@ -6,6 +6,7 @@
  */
 import { computed, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
+import AppButton from '@/components/ui/AppButton.vue'
 import AppSelect from '@/components/ui/AppSelect.vue'
 import AppDatePicker from '@/components/ui/AppDatePicker.vue'
 import AppSkeleton from '@/components/ui/AppSkeleton.vue'
@@ -19,6 +20,8 @@ const route = useRoute()
 
 /** La bodega factura en su propio panel; el admin, en el suyo. */
 const enBodega = computed(() => route.path.startsWith('/bodega'))
+const base = computed(() => (enBodega.value ? '/bodega/warehouses' : '/admin/warehouses'))
+const editarUrl = (p: Warehouse | null) => (p ? `${base.value}/${p._id}/editar` : '')
 const facturarUrl = (p: Warehouse | null) => {
   if (!p) return ''
   const base = enBodega.value ? '/bodega/facturacion' : '/admin/facturacion'
@@ -52,6 +55,9 @@ onMounted(() => {
         <h1 class="shell-dup">Warehouses</h1>
         <p>Cada caja que entró con su WR. Busca, revisa su detalle e imprime las etiquetas de bodega (4×6).</p>
       </div>
+      <AppButton :as="'router-link'" :to="`${base}/nuevo`" size="sm" data-test="nuevo-warehouse">
+        <i class="fa-solid fa-plus" aria-hidden="true" /> Nuevo warehouse
+      </AppButton>
       <div class="stats" aria-live="polite">
         <template v-if="w.cargando.value && !w.cargado.value">
           <div v-for="k in ['Cajas', 'Peso', 'Sin factura']" :key="k"><span>{{ k }}</span><AppSkeleton variant="title" width="3.5rem" /></div>
@@ -126,6 +132,9 @@ onMounted(() => {
               <td><span class="pill" :class="`pill--${ESTADO_UI[p.estado]?.tono ?? 'neutro'}`">{{ ESTADO_UI[p.estado]?.label ?? p.estado }}</span></td>
               <td class="nowrap">{{ p.facturaId?.numeroFactura || '—' }}</td>
               <td class="acc">
+                <RouterLink :to="editarUrl(p)" class="icono" :title="`Editar ${p.wr}`" :aria-label="`Editar ${p.wr}`" :data-test="`editar-${p._id}`">
+                  <i class="fa-solid fa-pen" aria-hidden="true" />
+                </RouterLink>
                 <button type="button" class="icono" :title="`Imprimir etiqueta de ${p.wr}`" :aria-label="`Imprimir etiqueta de ${p.wr}`" @click="w.imprimir([p._id])">
                   <i class="fa-solid fa-print" aria-hidden="true" />
                 </button>
@@ -145,6 +154,7 @@ onMounted(() => {
     <WarehouseDetalleModal
       :paquete="w.abierto.value"
       :facturar-url="facturarUrl(w.abierto.value)"
+      :editar-url="editarUrl(w.abierto.value)"
       @close="w.abierto.value = null"
       @imprimir="(p) => w.imprimir([p._id])"
     />
@@ -164,6 +174,7 @@ onMounted(() => {
   display: flex; align-items: flex-start; justify-content: space-between; gap: $space-4; flex-wrap: wrap;
   h1 { margin: 0 0 $space-1; font-size: 1.5rem; }
   p { margin: 0; color: $ink-400; font-size: 0.9rem; max-width: 60ch; }
+  > div:first-child { flex: 1 1 20rem; }
 }
 .stats {
   display: flex; gap: $space-3; flex-wrap: wrap;
@@ -202,11 +213,11 @@ onMounted(() => {
   .chk { width: 36px; input { width: 18px; height: 18px; accent-color: $brand-orange; } }
   .num { text-align: right; font-variant-numeric: tabular-nums; }
   .nowrap { white-space: nowrap; }
-  .acc { width: 48px; text-align: right; }
+  .acc { width: 104px; text-align: right; white-space: nowrap; }
   .cliente { min-width: 170px; }
 }
 .wr { background: none; border: none; padding: 0; font: inherit; font-weight: 700; color: $fg-dark; cursor: pointer; font-variant-numeric: tabular-nums; &:hover { color: $brand-orange-text; text-decoration: underline; } }
-.icono { width: 36px; height: 36px; border-radius: $radius-sm; border: 1px solid rgba($ink-500, 0.25); background: transparent; color: $ink-300; cursor: pointer; &:hover { color: $brand-orange-text; border-color: rgba($brand-orange, 0.4); } }
+.icono { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin-left: $space-1; border-radius: $radius-sm; border: 1px solid rgba($ink-500, 0.25); background: transparent; color: $ink-300; cursor: pointer; &:hover { color: $brand-orange-text; border-color: rgba($brand-orange, 0.4); } }
 
 .pill { display: inline-block; padding: 2px 10px; border-radius: $radius-pill; font-size: 0.74rem; font-weight: 700; white-space: nowrap;
   &--ok { background: rgba($signal-green, 0.14); color: $signal-green-text; }

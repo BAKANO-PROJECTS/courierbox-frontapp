@@ -9,7 +9,7 @@ export interface PagoFactura {
   _id: string
   numero: string
   facturas: { facturaId: string; numeroFactura: string; monto: number }[]
-  clienteId: { _id: string; nombreOficial: string; codigoCasillero: string } | null
+  clienteId: { _id: string; nombreOficial: string; codigoCasillero: string; email?: string; cedulaRuc?: string; telefono?: string; direccion?: string } | null
   fecha: string
   tipo: TipoPago
   monto: number
@@ -85,6 +85,14 @@ class PagosFacturaAPI extends APIBase {
 
   async crear(form: FormData): Promise<PagoFactura> {
     return (await this.post<{ pago: PagoFactura }>(this.base, form)).data.pago
+  }
+
+  async detalle(id: string) {
+    return (await this.get<{ pago: PagoFactura }>(`${this.base}/${id}`)).data.pago
+  }
+
+  async enviarEmail(id: string) {
+    return (await this.post<{ enviadoA: string }>(`${this.base}/${id}/email`, {})).data.enviadoA
   }
 
   async verificar(id: string) {
