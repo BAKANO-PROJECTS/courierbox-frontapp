@@ -47,9 +47,9 @@ describe('calcularTotalesLibre (mismo resultado que el servidor)', () => {
 })
 
 describe('vencimiento y WhatsApp', () => {
-  it('vencida = sin pagar después del vencimiento (o de la emisión si no tiene)', () => {
+  it('vencida = sin pagar después del vencimiento; las viejas sin vencimiento no', () => {
     const hoy = '2026-12-08'
-    expect(estaVencida({ estado: 'pendiente', createdAt: '2026-12-07T15:00:00Z' }, hoy)).toBe(true)
+    expect(estaVencida({ estado: 'pendiente', createdAt: '2026-12-07T15:00:00Z' }, hoy)).toBe(false)
     expect(estaVencida({ estado: 'pendiente', createdAt: '2026-12-07T15:00:00Z', fechaVencimiento: '2026-12-08T00:00:00.000Z' }, hoy)).toBe(false)
     expect(estaVencida({ estado: 'pagada', createdAt: '2026-11-01T15:00:00Z' }, hoy)).toBe(false)
     expect(estaVencida({ estado: 'verificando', createdAt: '2026-11-01T15:00:00Z', fechaVencimiento: '2026-12-01T00:00:00.000Z' }, hoy)).toBe(true)

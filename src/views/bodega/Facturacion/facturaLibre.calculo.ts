@@ -75,6 +75,8 @@ export const hoyEcuador = (ahora = Date.now()) => new Date(ahora - 5 * 3600_000)
 /** Vence el día indicado o, si no tiene, el de emisión; vencida = sin pagar después de ese día. */
 export function estaVencida(f: { estado: string; createdAt: string; fechaVencimiento?: string | null }, hoy = hoyEcuador()) {
   if (f.estado !== 'pendiente' && f.estado !== 'verificando') return false
+  // Las facturas de antes no tienen vencimiento: no se marcan vencidas de golpe al publicar esto.
+  if (!f.fechaVencimiento) return false
   return vencimientoDe(f) < hoy
 }
 
