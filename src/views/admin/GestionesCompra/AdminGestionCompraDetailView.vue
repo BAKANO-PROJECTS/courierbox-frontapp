@@ -57,7 +57,7 @@
           <p class="info-row"><span>Costo de venta</span><strong>${{ gestion.costoVenta.toFixed(2) }}</strong></p>
           <p class="info-row"><span>Comisión</span><strong>${{ gestion.valorComision.toFixed(2) }}</strong></p>
           <p class="info-row"><span>Margen</span><strong :class="margin >= 0 ? 'green' : 'red'">${{ margin.toFixed(2) }}</strong></p>
-          <p class="info-row"><span>Pagado</span><strong class="green">{{ formatCurrency(pagado) }}</strong></p>
+          <p class="info-row"><span>Cobrado <small class="muted">(reserva + abonos)</small></span><strong class="green">{{ formatCurrency(pagado) }}</strong></p>
           <p class="info-row">
             <span>Saldo pendiente</span>
             <strong :class="saldoPendiente > 0 ? 'red' : 'green'">{{ formatCurrency(saldoPendiente) }}</strong>
@@ -242,11 +242,13 @@ const cuenta = computed(() => typeof gestion.value?.cuentaBancariaId === 'object
 const cuentaText = computed(() => cuenta.value ? `${cuenta.value.banco} · ${cuenta.value.numeroCuenta}` : '—')
 const margin = computed(() => (gestion.value?.valorTotal ?? 0) - (gestion.value?.valorComision ?? 0) - (gestion.value?.costoVenta ?? 0))
 
-const pagado = computed(() => Number(gestion.value?.valorPagado ?? 0))
-/** What the client still owes. Rounded because it is a difference of two decimals. */
-const saldoPendiente = computed(() =>
-  Math.max(0, Math.round(((gestion.value?.valorTotal ?? 0) - pagado.value) * 100) / 100),
-)
+/** What the client still owes: the reserva was paid up front, so it comes off too. */
+const saldoPendiente = computed(() => {
+  const g = gestion.value
+  const debe = (g?.valorTotal ?? 0) - (g?.valorReserva ?? 0) - Number(g?.valorPagado ?? 0)
+  return Math.max(0, Math.round(debe * 100) / 100)
+})
+const pagado = computed(() => Math.round(((gestion.value?.valorTotal ?? 0) - saldoPendiente.value) * 100) / 100)
 const abonos = computed(() => gestion.value?.abonos ?? [])
 const puedeAbonar = computed(
   () => saldoPendiente.value > 0 && !['rechazado', 'reembolsado'].includes(gestion.value?.estadoPago ?? ''),
