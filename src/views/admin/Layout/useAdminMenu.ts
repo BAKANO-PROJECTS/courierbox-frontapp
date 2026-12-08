@@ -32,6 +32,7 @@ const PAGE_META: Record<string, { title: string; sub: string }> = {
   '/admin/produccion': { title: 'Ventas diarias', sub: 'Facturado por courier, gestión de compra y ventas' },
   '/admin/ventas-productos': { title: 'Ventas de productos', sub: 'Inventario propio, ventas, crédito y recordatorios' },
   '/admin/reportes': { title: 'Estado de Resultados', sub: 'Resultados, gastos y flujo real' },
+  '/admin/warehouses/nuevo': { title: 'Nuevo warehouse', sub: 'Ingreso de carga caja por caja, sin Tracking Premium' },
   '/admin/warehouses': { title: 'Warehouses', sub: 'Todas las cajas que entraron: busca, revisa e imprime sus etiquetas' },
   '/admin/aliados': { title: 'Aliados y tarifas', sub: 'Tarifa por libra, couriers aliados y sus etiquetas' },
   '/admin/ingreso-carga': { title: 'Ingreso de carga', sub: 'Sube el manifiesto del vuelo y cada caja queda con su cliente' },
@@ -60,6 +61,8 @@ export function useAdminMenu() {
   const p = (path: string) => `${basePath.value}${path}`
   /** Highlights a section for every page nested under it. */
   const under = (path: string) => (routePath: string) => routePath.startsWith(path)
+  /** «Nuevo warehouse» tiene su propio enlace: la lista no se marca a la vez. */
+  const listaWarehouses = (routePath: string) => routePath.startsWith('/admin/warehouses') && !routePath.startsWith('/admin/warehouses/nuevo')
 
   const menuGroups = computed<MenuGroup[]>(() => {
     if (currentRole.value === 'superadmin') {
@@ -82,7 +85,8 @@ export function useAdminMenu() {
           label: 'Operaciones',
           items: [
             { path: '/admin/ingreso-carga', label: 'Ingreso de carga', icon: 'fa-solid fa-file-arrow-up', match: under('/admin/ingreso-carga') },
-            { path: '/admin/warehouses', label: 'Warehouses', icon: 'fa-solid fa-boxes-stacked', match: under('/admin/warehouses') },
+            { path: '/admin/warehouses/nuevo', label: 'Nuevo warehouse', icon: 'fa-solid fa-square-plus', match: under('/admin/warehouses/nuevo') },
+            { path: '/admin/warehouses', label: 'Warehouses', icon: 'fa-solid fa-boxes-stacked', match: listaWarehouses },
             { path: '/admin/aliados', label: 'Aliados y tarifas', icon: 'fa-solid fa-handshake', match: under('/admin/aliados') },
             { path: '/admin/homologacion', label: 'Homologación', icon: 'fa-solid fa-people-arrows', match: under('/admin/homologacion') },
             { path: '/admin/facturacion', label: 'Facturación', icon: 'fa-solid fa-file-invoice-dollar', match: under('/admin/facturacion') },
@@ -110,7 +114,8 @@ export function useAdminMenu() {
           { path: p('/purchase-orders'), label: 'Histórico de Órdenes', icon: 'fa-solid fa-box-archive', match: under(`${base}/purchase-orders`) },
           { path: p('/envios'), label: 'Envíos', icon: 'fa-solid fa-truck', match: under(`${base}/envios`) },
           { path: p('/ingreso-carga'), label: 'Ingreso de carga', icon: 'fa-solid fa-file-arrow-up', match: under(`${base}/ingreso-carga`) },
-          { path: '/admin/warehouses', label: 'Warehouses', icon: 'fa-solid fa-boxes-stacked', match: under('/admin/warehouses') },
+          { path: '/admin/warehouses/nuevo', label: 'Nuevo warehouse', icon: 'fa-solid fa-square-plus', match: under('/admin/warehouses/nuevo') },
+          { path: '/admin/warehouses', label: 'Warehouses', icon: 'fa-solid fa-boxes-stacked', match: listaWarehouses },
           { path: '/admin/aliados', label: 'Aliados y tarifas', icon: 'fa-solid fa-handshake', match: under('/admin/aliados') },
           { path: p('/homologacion'), label: 'Homologación', icon: 'fa-solid fa-people-arrows', match: under(`${base}/homologacion`) },
           { path: p('/contactos'), label: 'Contactos', icon: 'fa-solid fa-address-book', match: under(`${base}/contactos`) },
