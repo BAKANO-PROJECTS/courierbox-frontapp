@@ -48,7 +48,7 @@ async function resolver() {
 .pendiente {
   display: flex; gap: $space-3; padding: $space-4; border-radius: $radius-md;
   border: 1px solid rgba($signal-amber, 0.5); background: rgba($signal-amber, 0.1);
-  > i { color: $signal-amber; margin-top: 3px; }
+  > i { color: $signal-amber-text; margin-top: 3px; }
   > div { display: flex; flex-direction: column; gap: $space-2; align-items: flex-start; min-width: 0; }
   strong { color: $fg-dark; }
   p { margin: 0; color: $ink-200; font-size: 0.88rem; overflow-wrap: anywhere; }
