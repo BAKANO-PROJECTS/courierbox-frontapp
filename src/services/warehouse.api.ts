@@ -139,6 +139,17 @@ class WarehouseAPI extends APIBase {
     const res = await this.post<{ url: string }>('v1/paquetes/warehouse/imagen', form)
     return res.data.url
   }
+
+  /** Anular como en TP: sale de facturación y del counter. 409 si tiene factura vigente o ya se entregó. */
+  async anular(id: string, motivo: string) {
+    const res = await this.post<{ ok: true; wr: string }>(`v1/paquetes/warehouse/${id}/anular`, { motivo })
+    return res.data
+  }
+
+  async reactivar(id: string) {
+    const res = await this.post<{ ok: true; wr: string; estado: string }>(`v1/paquetes/warehouse/${id}/reactivar`, {})
+    return res.data
+  }
 }
 
 export const warehouseApi = new WarehouseAPI()
