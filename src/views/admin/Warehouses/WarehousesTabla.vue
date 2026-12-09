@@ -115,7 +115,12 @@ const num = (n: number) => n.toFixed(2)
   .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .nowrap { white-space: nowrap; }
   .txt { min-width: 140px; max-width: 200px; span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } }
-  .acc { text-align: right; white-space: nowrap; }
+  // Las acciones quedan siempre a la vista aunque la tabla se desplace (como en TP).
+  .acc { position: sticky; right: 0; z-index: 1; text-align: right; white-space: nowrap; background: $ink-900;
+    box-shadow: -10px 0 12px -10px rgba(0, 0, 0, 0.35); }
+  // En el teléfono la columna fija taparía el número: ahí se desplaza con la tabla.
+  @media (max-width: 760px) { .acc { position: static; box-shadow: none; background: transparent; } }
+  tr.marcada td.acc { background: color-mix(in srgb, $brand-orange 6%, $ink-900); }
 }
 .wr { background: none; border: none; padding: 0; min-height: 24px; font: inherit; font-weight: 700; color: $fg-dark; cursor: pointer; font-variant-numeric: tabular-nums; &:hover { color: $brand-orange-text; text-decoration: underline; } }
 .icono { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin-left: $space-1; border-radius: $radius-sm; border: 1px solid rgba($ink-500, 0.25); background: transparent; color: $ink-300; cursor: pointer;
