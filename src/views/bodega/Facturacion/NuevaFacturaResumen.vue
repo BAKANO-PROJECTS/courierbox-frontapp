@@ -63,7 +63,7 @@ const difiere = computed(() => !!props.n.preview.value && props.n.preview.value.
 dl { margin: 0; display: flex; flex-direction: column; gap: 6px;
   > div { display: flex; justify-content: space-between; gap: $space-3; }
   dt { color: $ink-400; font-size: 0.88rem; } dd { margin: 0; color: $ink-100; font-variant-numeric: tabular-nums; }
-  .total { padding-top: $space-2; border-top: 1px solid rgba($ink-500, 0.2); dt { color: $fg-dark; font-weight: 700; } dd { color: $brand-orange; font-weight: 800; font-size: 1.25rem; } } }
+  .total { padding-top: $space-2; border-top: 1px solid rgba($ink-500, 0.2); dt { color: $fg-dark; font-weight: 700; } dd { color: $brand-orange-text; font-weight: 800; font-size: 1.25rem; } } }
 .nota { margin: 0; color: $ink-400; font-size: 0.8rem; .ok { color: $success-text; font-weight: 600; } }
 .aviso { margin: 0; color: $danger-text; font-size: 0.84rem; }
 .cliente { display: flex; flex-direction: column; gap: $space-2; padding-top: $space-3; border-top: 1px solid rgba($ink-500, 0.2);
@@ -71,5 +71,5 @@ dl { margin: 0; display: flex; flex-direction: column; gap: 6px;
 .faltantes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px;
   li { color: $ink-300; font-size: 0.84rem; } .req { color: $danger-text; } }
 .check { display: inline-flex; align-items: center; gap: $space-2; min-height: 48px; color: $ink-200; input { width: 20px; height: 20px; accent-color: $brand-orange; } }
-.link { align-self: flex-start; min-height: 44px; background: none; border: none; padding: 0; color: $brand-orange; font: inherit; font-weight: 600; cursor: pointer; }
+.link { align-self: flex-start; min-height: 44px; background: none; border: none; padding: 0; color: $brand-orange-text; font: inherit; font-weight: 600; cursor: pointer; }
 </style>
