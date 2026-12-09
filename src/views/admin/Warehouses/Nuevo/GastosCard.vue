@@ -83,6 +83,6 @@ const quitar = (i: number) => gastos.value.splice(i, 1)
   &:hover { color: $danger-text; border-color: currentColor; } }
 .gc__error { flex: 1 1 100%; margin: 0; color: $danger-text; font-size: 0.8rem; }
 .gc__agregar { align-self: flex-start; display: inline-flex; align-items: center; gap: $space-2; min-height: 44px; padding: 0 $space-4; border-radius: $radius-md; border: 1px dashed rgba($ink-500, 0.4); background: none; color: $ink-200; font: inherit; cursor: pointer;
-  &:hover { border-color: $brand-orange; color: $brand-orange; } }
+  &:hover { border-color: $brand-orange; color: $brand-orange-text; } }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 </style>
