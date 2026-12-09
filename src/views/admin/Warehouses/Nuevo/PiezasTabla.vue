@@ -177,7 +177,7 @@ defineExpose({ enfocarTracking })
 .pt__head { display: flex; justify-content: space-between; align-items: flex-end; gap: $space-3; flex-wrap: wrap;
   h2 { margin: 0; font-size: 1rem; } p { margin: 2px 0 0; color: $ink-400; font-size: 0.8rem; } }
 .pt__plantilla { flex: 0 1 16rem; min-width: min(100%, 12rem); }
-.pt__bloqueo { margin: 0; padding: $space-2 $space-3; border-radius: $radius-md; background: rgba($signal-amber, 0.12); border: 1px solid rgba($signal-amber, 0.4); color: $fg-dark; font-size: 0.85rem; i { color: $signal-amber; } }
+.pt__bloqueo { margin: 0; padding: $space-2 $space-3; border-radius: $radius-md; background: rgba($signal-amber, 0.12); border: 1px solid rgba($signal-amber, 0.4); color: $fg-dark; font-size: 0.85rem; i { color: $signal-amber-text; } }
 .pt__wrap { margin: 0; padding: 0; min-width: 0; overflow-x: auto;
   &:disabled { opacity: 0.6; } border-radius: $radius-md; border: 1px solid rgba($ink-500, 0.15);
   &:focus-visible { outline: 2px solid rgba($brand-orange, 0.6); } }
