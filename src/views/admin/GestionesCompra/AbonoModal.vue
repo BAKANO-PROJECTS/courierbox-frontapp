@@ -169,7 +169,7 @@ function submit() {
 
   strong {
     font-size: 1.35rem;
-    color: $brand-orange;
+    color: $brand-orange-text;
   }
 }
 
@@ -205,7 +205,7 @@ function submit() {
 }
 
 .field-error {
-  color: $signal-red;
+  color: $signal-red-text;
   font-size: 0.78rem;
 }
 

@@ -28,10 +28,6 @@ onMounted(fee.load)
 <template>
   <div class="fee-config-page">
     <div class="page-header">
-      <div>
-        <h1 class="page-title">Configuración de tarifas</h1>
-        <p class="page-subtitle">Define cómo se calcula el fee de gestión para las órdenes de compra.</p>
-      </div>
       <button class="btn-primary" @click="showWizard = true"><i class="fa-solid fa-plus" /> Nueva tarifa</button>
     </div>
 
@@ -123,7 +119,7 @@ onMounted(fee.load)
     height: 72px;
     border-radius: 20px;
     background: rgba($brand-orange, 0.1);
-    color: $brand-orange;
+    color: $brand-orange-text;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -133,4 +129,6 @@ onMounted(fee.load)
   h2 { margin: 0; font-size: 1.3rem; }
   p { color: $ink-400; margin: 0; max-width: 480px; }
 }
+/* El título vive en la barra superior: aquí sólo quedan las acciones. */
+.page-header { justify-content: flex-end; }
 </style>

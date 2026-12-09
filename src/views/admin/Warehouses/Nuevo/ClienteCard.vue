@@ -120,7 +120,7 @@ defineExpose({ focus: () => input.value?.focus() })
 @include ui.buttons;
 
 .cc { display: flex; flex-direction: column; gap: $space-3; padding: $space-5; border-radius: $radius-lg; background: $ink-900; border: 1px solid rgba($ink-500, 0.15); min-width: 0;
-  h2 { margin: 0; font-size: 1rem; abbr { color: $brand-orange; text-decoration: none; } } }
+  h2 { margin: 0; font-size: 1rem; abbr { color: $brand-orange-text; text-decoration: none; } } }
 .cc__label { font-size: 0.8rem; color: $ink-400; }
 .cc__buscar { display: flex; flex-direction: column; gap: $space-2; }
 .cc__fila { display: flex; gap: $space-2;

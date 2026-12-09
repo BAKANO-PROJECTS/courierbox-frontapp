@@ -131,7 +131,7 @@
 
   &.is-danger,
   &.is-warning { background: rgba($signal-red, 0.12); color: $danger-text; }
-  &.is-info { background: rgba($brand-orange, 0.12); color: $brand-orange; }
+  &.is-info { background: rgba($brand-orange, 0.12); color: $brand-orange-text; }
 }
 
 h3 { margin: 0 0 $space-3; }

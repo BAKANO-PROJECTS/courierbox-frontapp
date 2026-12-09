@@ -36,7 +36,7 @@
       gap: $space-2;
 
       i {
-        color: $brand-orange;
+        color: $brand-orange-text;
         font-size: 0.9rem;
       }
     }
@@ -65,7 +65,7 @@
       transition: all 0.25s;
       width: 100%;
 
-      &::placeholder { color: $ink-500; }
+      &::placeholder { color: $ink-400; }
 
       &:focus {
         outline: none;
@@ -144,7 +144,7 @@
         strong { font-weight: 600; }
       }
 
-      .cost-total strong { color: $brand-orange; }
+      .cost-total strong { color: $brand-orange-text; }
     }
   }
 
@@ -171,7 +171,7 @@
 
       .event-date { font-size: 0.78rem; color: $ink-400; }
       .event-desc { font-size: 0.9rem; margin-top: 2px; }
-      .event-action { font-size: 0.8rem; color: $brand-orange; margin-top: 2px; }
+      .event-action { font-size: 0.8rem; color: $brand-orange-text; margin-top: 2px; }
     }
   }
 

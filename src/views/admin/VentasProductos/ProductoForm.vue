@@ -114,12 +114,12 @@ async function guardar() {
 
   strong {
     font-size: 1.15rem;
-    color: $signal-green;
+    color: $signal-green-text;
     text-transform: none;
     letter-spacing: 0;
     font-variant-numeric: tabular-nums;
 
-    &.negativo { color: $signal-red; }
+    &.negativo { color: $signal-red-text; }
   }
 }
 </style>

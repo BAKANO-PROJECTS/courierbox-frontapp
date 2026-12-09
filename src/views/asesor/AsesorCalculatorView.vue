@@ -21,7 +21,6 @@ onMounted(c.loadConfigs)
   <div class="calculator-page">
     <section class="hero-card">
       <div class="hero-text">
-        <h1>Calculadora de gestión</h1>
         <p>
           Ingresa el valor del producto y el envío. El sistema calcula automáticamente el fee de
           gestión según la tarifa configurada por administración.
@@ -111,7 +110,7 @@ onMounted(c.loadConfigs)
   height: 64px;
   border-radius: 18px;
   background: rgba($brand-orange, 0.15);
-  color: $brand-orange;
+  color: $brand-orange-text;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -166,7 +165,7 @@ onMounted(c.loadConfigs)
       box-shadow: 0 0 0 3px rgba($brand-orange, 0.12);
     }
 
-    &::placeholder { color: $ink-500; }
+    &::placeholder { color: $ink-400; }
   }
 }
 

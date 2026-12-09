@@ -124,7 +124,7 @@ onUnmounted(() => document.removeEventListener('click', onDocumentClick))
     gap: 0.875rem;
 
     i {
-      color: $brand-orange;
+      color: $brand-orange-text;
       font-size: 1.1rem;
       filter: drop-shadow(0 2px 4px rgba($brand-orange, 0.3));
     }
@@ -137,7 +137,7 @@ onUnmounted(() => document.removeEventListener('click', onDocumentClick))
 
     &.rotated {
       transform: rotate(180deg);
-      color: $brand-orange;
+      color: $brand-orange-text;
     }
   }
 }
@@ -191,7 +191,7 @@ onUnmounted(() => document.removeEventListener('click', onDocumentClick))
 
     &:hover {
       background: rgba($brand-orange, 0.1);
-      color: $brand-orange;
+      color: $brand-orange-text;
       border-color: rgba($brand-orange, 0.3);
     }
   }
@@ -214,7 +214,7 @@ onUnmounted(() => document.removeEventListener('click', onDocumentClick))
     border-radius: 8px;
 
     span.active {
-      color: $brand-orange;
+      color: $brand-orange-text;
       font-weight: 600;
     }
   }

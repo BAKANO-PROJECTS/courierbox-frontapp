@@ -213,7 +213,7 @@ function onDrop(event: DragEvent) {
   padding: 0.35rem 0.7rem;
   border-radius: 999px;
   background: rgba($brand-orange, 0.14);
-  color: $brand-orange;
+  color: $brand-orange-text;
   font-size: 0.72rem;
   font-weight: 700;
 
@@ -227,7 +227,7 @@ function onDrop(event: DragEvent) {
   display: grid;
   place-items: center;
   background: rgba($brand-orange, 0.12);
-  color: $brand-orange;
+  color: $brand-orange-text;
   font-size: 1.2rem;
   flex: 0 0 auto;
 }
@@ -242,7 +242,7 @@ function onDrop(event: DragEvent) {
     padding: 0.28rem 0.55rem;
     border-radius: 999px;
     background: rgba($brand-orange, 0.1);
-    color: $brand-orange;
+    color: $brand-orange-text;
     font-size: 0.7rem;
     font-weight: 700;
   }

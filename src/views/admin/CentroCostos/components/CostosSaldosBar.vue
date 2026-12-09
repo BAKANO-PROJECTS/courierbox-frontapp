@@ -74,14 +74,14 @@ defineEmits<{ (e: 'toggle'): void }>()
 
   strong {
     font-size: 1.2rem;
-    color: $brand-orange;
+    color: $brand-orange-text;
     font-variant-numeric: tabular-nums;
   }
 
   small { font-size: 0.72rem; color: $ink-400; }
 }
 
-.saldos-bar.debe .saldo:first-child strong { color: $signal-red; }
+.saldos-bar.debe .saldo:first-child strong { color: $signal-red-text; }
 
 .toggle {
   margin-left: auto;
@@ -97,7 +97,7 @@ defineEmits<{ (e: 'toggle'): void }>()
   font-weight: 600;
   cursor: pointer;
 
-  &.on { border-color: rgba($brand-orange, 0.5); background: rgba($brand-orange, 0.12); color: $brand-orange; }
+  &.on { border-color: rgba($brand-orange, 0.5); background: rgba($brand-orange, 0.12); color: $brand-orange-text; }
   &:disabled { opacity: 0.55; cursor: not-allowed; }
 
   @media (max-width: 640px) { margin-left: 0; }

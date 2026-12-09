@@ -4,6 +4,7 @@ import AppSkeleton from '@/components/ui/AppSkeleton.vue'
 import type { FacturaHistorial } from '@/services/facturacion.api'
 import { formatDate } from '@/utils/format'
 import { money, SRI_UI, type Facturacion } from './useFacturacion'
+import { estaVencida, vencimientoDe } from './facturaLibre.calculo'
 
 defineProps<{ f: Facturacion; puedeAnular: boolean }>()
 defineEmits<{ anular: [factura: FacturaHistorial] }>()
@@ -37,6 +38,7 @@ function identificacionDe(fx: FacturaHistorial) {
       <button type="button" class="chip ok" :class="{ active: f.filtroSri.value === 'autorizadas' }" data-test="chip-autorizadas" @click="f.filtroSri.value = 'autorizadas'"><i class="fa-solid fa-circle-check" aria-hidden="true" /> Autorizadas <b>{{ f.conteoSri.value.autorizadas }}</b></button>
       <button type="button" class="chip proceso" :class="{ active: f.filtroSri.value === 'proceso' }" data-test="chip-proceso" @click="f.filtroSri.value = 'proceso'"><i class="fa-solid fa-hourglass-half" aria-hidden="true" /> En proceso <b>{{ f.conteoSri.value.proceso }}</b></button>
       <button type="button" class="chip error" :class="{ active: f.filtroSri.value === 'rechazadas' }" data-test="chip-rechazadas" @click="f.filtroSri.value = 'rechazadas'"><i class="fa-solid fa-circle-xmark" aria-hidden="true" /> Rechazadas <b>{{ f.conteoSri.value.rechazadas }}</b></button>
+      <button type="button" class="chip error" :class="{ active: f.filtroSri.value === 'vencidas' }" data-test="chip-vencidas" @click="f.filtroSri.value = 'vencidas'"><i class="fa-solid fa-clock" aria-hidden="true" /> Vencidas <b>{{ f.conteoSri.value.vencidas }}</b></button>
     </div>
 
     <div v-if="f.cargandoHistorial.value && !f.facturas.value.length" aria-busy="true"><AppSkeleton variant="card" height="120px" :count="3" gap="0.75rem" /></div>
@@ -46,7 +48,7 @@ function identificacionDe(fx: FacturaHistorial) {
         <div class="tarjeta__top">
           <button type="button" class="tarjeta__abrir" :data-test="`abrir-${fx._id}`" @click="f.abrirFactura(fx._id)">
             <span class="tarjeta__num">{{ fx.numeroFactura }} <i class="fa-solid fa-up-right-from-square" aria-hidden="true" /></span>
-            <small>{{ formatDate(fx.createdAt) }} · abrir detalle</small>
+            <small>{{ formatDate(fx.createdAt) }} · vence {{ formatDate(vencimientoDe(fx)) }} · abrir detalle</small>
           </button>
           <span class="sri-pill" :class="`sri-pill--${tono(fx)}`">
             <i class="fa-solid" :class="tono(fx) === 'ok' ? 'fa-circle-check' : tono(fx) === 'error' ? 'fa-circle-xmark' : 'fa-hourglass-half'" aria-hidden="true" />
@@ -61,7 +63,7 @@ function identificacionDe(fx: FacturaHistorial) {
           <span v-for="p in fx.paquetes" :key="p._id" class="caja" :title="p.contenido">{{ p.wr || p.sh }}</span>
         </div>
         <div class="tarjeta__bottom">
-          <span class="tarjeta__total">{{ money(fx.totalGeneral) }} <small>{{ fx.pesoTotalLb.toFixed(2) }} lb</small><small v-if="fx.estado === 'pagada'" class="pagada"> · Pagada</small></span>
+          <span class="tarjeta__total">{{ money(fx.totalGeneral) }} <small v-if="fx.pesoTotalLb">{{ fx.pesoTotalLb.toFixed(2) }} lb</small><small v-if="fx.estado === 'pagada'" class="pagada"> · Pagada</small><small v-else-if="estaVencida(fx)" class="vencida" :data-test="`vencida-${fx._id}`"> · Vencida</small></span>
           <span class="tarjeta__acciones">
             <a v-if="fx.pdfUrl" :href="fx.pdfUrl" target="_blank" rel="noopener"><i class="fa-solid fa-file-pdf" aria-hidden="true" /> PDF</a>
             <a v-if="fx.xmlUrl" :href="fx.xmlUrl" target="_blank" rel="noopener"><i class="fa-solid fa-file-code" aria-hidden="true" /> XML</a>
@@ -114,6 +116,7 @@ function identificacionDe(fx: FacturaHistorial) {
 @use '@/styles/tokens/colors' as *;
 @use '@/styles/tokens/space' as *;
 @use '@/styles/tokens/motion' as *;
+@use '@/components/ui/tones' as *;
 @use './fact-shared';
 
 .chips { display: flex; gap: $space-2; flex-wrap: wrap; }
@@ -122,7 +125,7 @@ function identificacionDe(fx: FacturaHistorial) {
   border-radius: $radius-pill; border: 1px solid rgba($ink-500, 0.3); background: $ink-850; color: $ink-300;
   font: inherit; font-size: 0.84rem; font-weight: 600; cursor: pointer; transition: all $dur-fast ease;
   b { padding: 1px 8px; border-radius: $radius-pill; background: rgba($ink-500, 0.3); font-size: 0.76rem; color: $ink-200; }
-  &.ok i { color: $signal-green; } &.proceso i { color: $signal-amber; } &.error i { color: $signal-red; }
+  &.ok i { color: $signal-green-text; } &.proceso i { color: $signal-amber-text; } &.error i { color: $signal-red-text; }
   &.active { border-color: $brand-orange; background: rgba($brand-orange, 0.12); color: $fg-dark; b { background: $brand-orange; color: #06060A; } }
 }
 
@@ -133,13 +136,13 @@ function identificacionDe(fx: FacturaHistorial) {
   border-left-width: 4px;
   &.tono-ok { border-left-color: $signal-green; } &.tono-proceso { border-left-color: $signal-amber; } &.tono-error { border-left-color: $signal-red; } &.tono-neutro { border-left-color: $ink-500; }
   &__top { display: flex; justify-content: space-between; gap: $space-3; align-items: flex-start; > div { display: flex; flex-direction: column; } small { color: $ink-400; font-size: 0.76rem; } }
-  &__num { font-family: inherit; font-weight: 700; font-size: 1.05rem; color: $fg-dark; font-variant-numeric: tabular-nums; i { font-size: 0.7rem; color: $brand-orange; margin-left: 4px; } }
-  &__abrir { display: flex; flex-direction: column; align-items: flex-start; background: none; border: none; padding: 0; font: inherit; text-align: left; cursor: pointer; small { color: $ink-400; font-size: 0.76rem; } &:hover .tarjeta__num { color: $brand-orange; } }
+  &__num { font-family: inherit; font-weight: 700; font-size: 1.05rem; color: $fg-dark; font-variant-numeric: tabular-nums; i { font-size: 0.7rem; color: $brand-orange-text; margin-left: 4px; } }
+  &__abrir { display: flex; flex-direction: column; align-items: flex-start; background: none; border: none; padding: 0; font: inherit; text-align: left; cursor: pointer; small { color: $ink-400; font-size: 0.76rem; } &:hover .tarjeta__num { color: $brand-orange-text; } }
   &__cliente { strong { display: block; color: $fg-dark; font-size: 0.95rem; } small { color: $ink-400; font-size: 0.78rem; } }
   &__cajas { display: flex; flex-wrap: wrap; gap: 6px; .caja { font-size: 0.74rem; padding: 3px 8px; border-radius: $radius-sm; background: rgba($ink-500, 0.25); color: $ink-200; font-variant-numeric: tabular-nums; } }
   &__bottom { display: flex; justify-content: space-between; align-items: center; gap: $space-3; flex-wrap: wrap; border-top: 1px solid rgba($ink-500, 0.15); padding-top: $space-3; }
-  &__total { color: $brand-orange; font-weight: 700; font-size: 1.1rem; font-variant-numeric: tabular-nums; small { color: $ink-400; font-weight: 400; font-size: 0.78rem; } .pagada { color: $signal-green; } }
-  &__acciones { display: flex; gap: $space-3; align-items: center; a { color: $brand-orange; text-decoration: none; font-size: 0.84rem; display: inline-flex; gap: 5px; align-items: center; } }
+  &__total { color: $brand-orange-text; font-weight: 700; font-size: 1.1rem; font-variant-numeric: tabular-nums; small { color: $ink-400; font-weight: 400; font-size: 0.78rem; } .pagada { color: $signal-green-text; } .vencida { color: $danger-text; font-weight: 700; } }
+  &__acciones { display: flex; gap: $space-3; align-items: center; a { color: $brand-orange-text; text-decoration: none; font-size: 0.84rem; display: inline-flex; gap: 5px; align-items: center; } }
 }
 .lista-enter-active { transition: opacity $dur-base ease, transform $dur-base $ease-spring; }
 .lista-leave-active { transition: opacity $dur-fast ease; position: absolute; }

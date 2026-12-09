@@ -93,7 +93,7 @@ const emit = defineEmits<{ filtrar: [estado: FiltroEstado]; refrescar: [] }>()
   border: 1px solid rgba(ui.$cream, 0.22);
   border-radius: 10px;
 
-  &:hover:not(:disabled) { color: $brand-orange; border-color: $brand-orange; }
+  &:hover:not(:disabled) { color: $brand-orange-text; border-color: $brand-orange; }
 }
 
 @media (max-width: 560px) {

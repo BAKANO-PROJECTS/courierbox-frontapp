@@ -87,7 +87,7 @@ const emit = defineEmits<{ toggle: []; cambiar: [estado: Solicitud['estado']] }>
 
 .card__id { flex: 1 1 220px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .card__nums { flex: 0 0 auto; display: flex; flex-direction: column; gap: 2px; text-align: right; }
-.card__nums strong { color: $brand-orange; font-size: 1.1rem; font-variant-numeric: tabular-nums; }
+.card__nums strong { color: $brand-orange-text; font-size: 1.1rem; font-variant-numeric: tabular-nums; }
 .card__actions { flex: 0 0 auto; display: flex; align-items: center; gap: $space-3; flex-wrap: wrap; }
 
 .muted {
@@ -115,7 +115,7 @@ const emit = defineEmits<{ toggle: []; cambiar: [estado: Solicitud['estado']] }>
   gap: $space-2;
 
   li { display: flex; flex-direction: column; gap: 1px; }
-  a { color: $brand-orange; font-size: 0.85rem; word-break: break-all; }
+  a { color: $brand-orange-text; font-size: 0.85rem; word-break: break-all; }
 }
 
 .detalle { font-style: italic; }
@@ -128,9 +128,9 @@ const emit = defineEmits<{ toggle: []; cambiar: [estado: Solicitud['estado']] }>
   font-size: 0.72rem;
   font-weight: 700;
 
-  &.is-nueva { background: rgba($brand-orange, 0.15); color: $brand-orange; }
-  &.is-contactada { background: rgba($signal-blue, 0.15); color: $signal-blue; }
-  &.is-convertida { background: rgba($signal-green, 0.15); color: $signal-green; }
+  &.is-nueva { background: rgba($brand-orange, 0.15); color: $brand-orange-text; }
+  &.is-contactada { background: rgba($signal-blue, 0.15); color: $signal-blue-text; }
+  &.is-convertida { background: rgba($signal-green, 0.15); color: $signal-green-text; }
   &.is-descartada { background: rgba($ink-500, 0.25); color: $ink-400; }
 }
 
@@ -138,7 +138,7 @@ const emit = defineEmits<{ toggle: []; cambiar: [estado: Solicitud['estado']] }>
   background: none;
   border: none;
   padding: 0;
-  color: $brand-orange;
+  color: $brand-orange-text;
   font: inherit;
   font-size: 0.82rem;
   cursor: pointer;
@@ -162,6 +162,6 @@ const emit = defineEmits<{ toggle: []; cambiar: [estado: Solicitud['estado']] }>
   &:disabled { opacity: 0.5; cursor: not-allowed; }
   &.sm { min-height: 34px; font-size: 0.8rem; }
   &.ghost { background: rgba($ink-700, 0.8); border-color: rgba($ink-500, 0.25); color: $ink-200; }
-  &.wa { background: rgba(37, 211, 102, 0.14); border-color: rgba(37, 211, 102, 0.4); color: $signal-green; }
+  &.wa { background: rgba(37, 211, 102, 0.14); border-color: rgba(37, 211, 102, 0.4); color: $signal-green-text; }
 }
 </style>

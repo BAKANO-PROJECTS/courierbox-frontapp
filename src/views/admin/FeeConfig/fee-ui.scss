@@ -40,7 +40,7 @@
     &:hover { background: rgba($ink-500, 0.15); color: $fg-dark; }
 
     &.danger {
-      color: $signal-red;
+      color: $signal-red-text;
       border-color: rgba($signal-red, 0.3);
 
       &:hover { background: rgba($signal-red, 0.1); }

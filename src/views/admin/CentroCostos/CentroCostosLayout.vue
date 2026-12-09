@@ -37,19 +37,10 @@ const tabs = computed(() => [
     hint: 'Las libras que entran y lo que pagas por cada una',
   },
 ])
-
-const activeTab = computed(() => tabs.value.find((tab) => route.path.startsWith(tab.to)))
 </script>
 
 <template>
   <div class="centro-costos">
-    <header class="cc-header">
-      <div>
-        <h1 class="cc-title">Centro de Costos</h1>
-        <p class="cc-sub">{{ activeTab?.hint || 'Gastos, envíos y recepciones, cada uno por su lado' }}</p>
-      </div>
-    </header>
-
     <nav class="cc-tabs" aria-label="Secciones del centro de costos">
       <RouterLink
         v-for="tab in tabs"
@@ -81,18 +72,6 @@ const activeTab = computed(() => tabs.value.find((tab) => route.path.startsWith(
   }
 }
 
-.cc-title {
-  font-size: 1.5rem;
-  font-weight: 700;
-  margin: 0 0 $space-1;
-}
-
-.cc-sub {
-  color: $ink-400;
-  margin: 0;
-  font-size: 0.9rem;
-}
-
 .cc-tabs {
   display: flex;
   gap: $space-2;
@@ -109,6 +88,9 @@ const activeTab = computed(() => tabs.value.find((tab) => route.path.startsWith(
   display: inline-flex;
   align-items: center;
   gap: $space-2;
+  min-height: 44px;
+  min-width: 44px;
+  justify-content: center;
   padding: 0.7rem 1.1rem;
   white-space: nowrap;
   color: $ink-400;
@@ -125,7 +107,7 @@ const activeTab = computed(() => tabs.value.find((tab) => route.path.startsWith(
   }
 
   &.active {
-    color: $brand-orange;
+    color: $brand-orange-text;
     border-bottom-color: $brand-orange;
   }
 

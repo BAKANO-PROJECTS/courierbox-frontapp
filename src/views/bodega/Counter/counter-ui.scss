@@ -29,14 +29,14 @@
     background: none;
     border: none;
     padding: 0;
-    color: $brand-orange;
+    color: $brand-orange-text;
     font: inherit;
     font-size: 0.82rem;
     cursor: pointer;
     text-decoration: none;
 
     &:hover { text-decoration: underline; }
-    &.danger { color: $signal-red; }
+    &.danger { color: $signal-red-text; }
   }
 }
 
@@ -69,7 +69,7 @@
     &.wa {
       background: rgba(37, 211, 102, 0.14);
       border-color: rgba(37, 211, 102, 0.4);
-      color: $signal-green;
+      color: $signal-green-text;
 
       &:hover { background: rgba(37, 211, 102, 0.22); }
     }
@@ -84,7 +84,7 @@
     gap: $space-3;
     padding: $space-8;
     margin: 0;
-    color: $ink-500;
+    color: $ink-400;
     font-size: 0.88rem;
   }
 }

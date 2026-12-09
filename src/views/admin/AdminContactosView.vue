@@ -15,10 +15,6 @@ onMounted(c.load)
 <template>
   <div class="contactos-page">
     <div class="page-header">
-      <div>
-        <h1 class="page-title">Contactos</h1>
-        <p class="page-subtitle">Busca clientes, revisa sus órdenes y el historial de gestión</p>
-      </div>
       <div class="search-bar">
         <i class="fa-solid fa-search" />
         <input
@@ -93,8 +89,6 @@ onMounted(c.load)
   flex-wrap: wrap;
 }
 
-.page-title { font-size: 1.5rem; font-weight: 700; margin: 0 0 $space-1; }
-.page-subtitle { margin: 0; color: $ink-400; font-size: 0.9rem; }
 
 .search-bar {
   display: flex;
@@ -136,7 +130,7 @@ onMounted(c.load)
   justify-content: center;
   gap: $space-3;
   padding: $space-12 0;
-  color: $ink-500;
+  color: $ink-400;
 
   i { font-size: 1.5rem; }
 }
@@ -184,7 +178,7 @@ onMounted(c.load)
   height: 40px;
   border-radius: 50%;
   background: rgba($brand-orange, 0.15);
-  color: $brand-orange;
+  color: $brand-orange-text;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -221,9 +215,11 @@ onMounted(c.load)
 }
 
 .contacto-orders { font-size: 0.75rem; color: $ink-400; }
-.contacto-total { font-size: 0.85rem; color: $brand-orange; font-weight: 700; }
+.contacto-total { font-size: 0.85rem; color: $brand-orange-text; font-weight: 700; }
 
 @media (prefers-reduced-motion: reduce) {
   .contacto-card { transition: none; }
 }
+/* El título vive en la barra superior: aquí sólo quedan las acciones. */
+.page-header { justify-content: flex-end; }
 </style>

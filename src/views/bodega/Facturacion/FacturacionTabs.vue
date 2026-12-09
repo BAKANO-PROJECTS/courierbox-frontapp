@@ -56,6 +56,11 @@ defineProps<{ f: Facturacion }>()
   transition: background $dur-fast ease, color $dur-fast ease;
   b { font-variant-numeric: tabular-nums; padding: 2px 10px; border-radius: $radius-pill; background: rgba($ink-500, 0.3); color: $ink-200; font-size: 0.82rem; }
   &:hover { color: $fg-dark; }
-  &.active { background: rgba($brand-orange, 0.15); color: $brand-orange; b { background: $brand-orange; color: #06060A; } }
+  &.active { background: rgba($brand-orange, 0.15); color: $brand-orange-text; b { background: $brand-orange; color: #06060A; } }
+}
+// Three tabs with icon, label and count do not fit a phone in one line.
+@media (max-width: 560px) {
+  .tab { min-width: 0; flex-wrap: wrap; gap: 2px $space-1; padding: $space-2 4px; font-size: 0.85rem;
+    i { flex-basis: 100%; } }
 }
 </style>

@@ -83,8 +83,8 @@ async function guardar() {
 .cn { display: grid; grid-template-columns: 1fr 1fr; gap: $space-3; margin-top: $space-4;
   @media (max-width: 560px) { grid-template-columns: 1fr; }
   .span-2 { grid-column: 1 / -1; } }
-.field abbr { color: $brand-orange; text-decoration: none; }
+.field abbr { color: $brand-orange-text; text-decoration: none; }
 .field textarea { padding: $space-2 $space-3; border-radius: $radius-sm; border: 1px solid rgba($ink-500, 0.25); background: $ink-850; color: $fg-dark; font: inherit; resize: vertical;
   &:focus { border-color: rgba($brand-orange, 0.5); } }
-.error { margin: 0; color: $signal-red; font-size: 0.85rem; }
+.error { margin: 0; color: $signal-red-text; font-size: 0.85rem; }
 </style>

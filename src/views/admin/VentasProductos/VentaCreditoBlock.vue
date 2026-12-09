@@ -91,7 +91,7 @@ function removeCuota(i: number) {
   background: rgba($ink-1000, 0.5);
 
   span { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; color: $ink-400; }
-  strong { color: $brand-orange; font-size: 1.3rem; font-variant-numeric: tabular-nums; }
+  strong { color: $brand-orange-text; font-size: 1.3rem; font-variant-numeric: tabular-nums; }
 }
 .hint { margin: 0; color: $ink-400; font-size: 0.8rem; }
 
@@ -113,5 +113,5 @@ function removeCuota(i: number) {
   flex-wrap: wrap;
 }
 .cuotas-suma { color: $ink-400; font-size: 0.82rem; strong { color: $fg-dark; } }
-.cuotas-suma.warn { color: $signal-red; strong { color: $signal-red; } }
+.cuotas-suma.warn { color: $signal-red-text; strong { color: $signal-red-text; } }
 </style>

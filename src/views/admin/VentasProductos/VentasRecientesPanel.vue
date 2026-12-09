@@ -179,7 +179,7 @@ function buscar() {
 
   small { display: block; margin-top: 2px; color: $ink-400; font-size: 0.75rem; }
   .cant { color: $ink-400; }
-  .num.debe { color: $signal-red; font-weight: 600; }
+  .num.debe { color: $signal-red-text; font-weight: 600; }
   .fecha-pago { white-space: nowrap; }
 }
 
@@ -217,7 +217,7 @@ function buscar() {
   border-radius: 10px;
   border: 1px solid rgba($signal-green, 0.4);
   background: rgba($signal-green, 0.12);
-  color: $signal-green;
+  color: $signal-green-text;
   font-weight: 600;
   cursor: pointer;
 
@@ -242,7 +242,7 @@ function buscar() {
     border-radius: 999px;
     cursor: pointer;
 
-    &.on { background: rgba($brand-orange, 0.16); color: $brand-orange; }
+    &.on { background: rgba($brand-orange, 0.16); color: $brand-orange-text; }
   }
 }
 </style>

@@ -86,7 +86,7 @@ defineProps<{ c: ReturnType<typeof useCompras> }>()
     font-size: 0.82rem;
     cursor: pointer;
 
-    &.active { border-color: $brand-orange; background: rgba($brand-orange, 0.1); color: $brand-orange; }
+    &.active { border-color: $brand-orange; background: rgba($brand-orange, 0.1); color: $brand-orange-text; }
   }
 }
 
@@ -107,7 +107,7 @@ defineProps<{ c: ReturnType<typeof useCompras> }>()
 
   input {
     background: $ink-1000;
-    border: 1px solid $ink-500;
+    border: 1px solid $ink-600;
     border-radius: 10px;
     color: $fg-dark;
     padding: 6px 10px;

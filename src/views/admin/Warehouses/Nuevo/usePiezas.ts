@@ -1,5 +1,5 @@
 import { computed, ref } from 'vue'
-import type { PiezaForm } from '@/services/warehouse.api'
+import type { PiezaForm, Plantilla } from '@/services/warehouse.api'
 
 /**
  * La tabla de piezas del warehouse y sus totales en vivo. Misma cuenta que el
@@ -63,5 +63,20 @@ export function usePiezas() {
     piezas.value = [piezaVacia()]
   }
 
-  return { piezas, totales, agregar, quitar, reiniciar }
+  /**
+   * Pone las medidas y el peso de la plantilla en la primera línea que no los
+   * tiene (la que la pistola acaba de escanear); si todas los tienen, agrega una.
+   * Devuelve el índice de la línea llenada.
+   */
+  function aplicarPlantilla(t: Pick<Plantilla, 'largo' | 'ancho' | 'alto' | 'pesoLb'>) {
+    let i = piezas.value.findIndex((p) => ![p.largo, p.ancho, p.alto, p.pesoLb].some(num))
+    if (i < 0) {
+      piezas.value.push(piezaVacia())
+      i = piezas.value.length - 1
+    }
+    Object.assign(piezas.value[i]!, { largo: t.largo, ancho: t.ancho, alto: t.alto, pesoLb: t.pesoLb })
+    return i
+  }
+
+  return { piezas, totales, agregar, quitar, reiniciar, aplicarPlantilla }
 }

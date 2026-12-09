@@ -99,8 +99,8 @@ async function submitCreateContacto() {
 @use '@/styles/tokens/colors' as *;
 @use '@/styles/tokens/space' as *;
 
-.eyebrow { display: inline-flex; margin-bottom: $space-2; color: $brand-orange; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
-.btn-back { background: transparent; border: 1px solid rgba($brand-orange, 0.25); color: $brand-orange; border-radius: 12px; padding: $space-2 $space-3; cursor: pointer; }
+.eyebrow { display: inline-flex; margin-bottom: $space-2; color: $brand-orange-text; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
+.btn-back { background: transparent; border: 1px solid rgba($brand-orange, 0.25); color: $brand-orange-text; border-radius: 12px; padding: $space-2 $space-3; cursor: pointer; }
 
 .modal-card {
   width: min(760px, 100%);

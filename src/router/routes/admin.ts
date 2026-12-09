@@ -123,6 +123,12 @@ export const adminRoutes: RouteRecordRaw[] = [
         meta: { title: "Nuevo warehouse · Courier Box" },
       },
       {
+        path: "warehouses/:id/editar",
+        name: "AdminWarehouseEditar",
+        component: () => import("@/views/admin/AdminWarehouseNuevoView.vue"),
+        meta: { title: "Editar warehouse · Courier Box" },
+      },
+      {
         path: "warehouses",
         name: "AdminWarehouses",
         component: () => import("@/views/admin/AdminWarehousesView.vue"),

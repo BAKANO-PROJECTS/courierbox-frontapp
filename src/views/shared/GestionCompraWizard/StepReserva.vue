@@ -194,36 +194,36 @@ defineExpose({
   display: flex; align-items: flex-start; gap: $space-2;
   background: rgba($signal-blue, 0.08); border: 1px solid rgba($signal-blue, 0.25);
   border-radius: 10px; padding: $space-3 $space-4; color: $ink-300; font-size: 0.85rem; line-height: 1.5;
-  i { color: $signal-blue; margin-top: 2px; }
+  i { color: $signal-blue-text; margin-top: 2px; }
   strong { color: $fg-dark; }
 }
 .field-group { display: flex; flex-direction: column; gap: $space-2; }
 .field-label { color: $ink-300; font-size: 0.85rem; font-weight: 600; }
 .field-actions { display: flex; justify-content: flex-end; }
 .link-action {
-  background: transparent; border: none; color: $brand-orange; cursor: pointer;
+  background: transparent; border: none; color: $brand-orange-text; cursor: pointer;
   padding: 0; font-size: 0.85rem; text-decoration: underline;
 }
 .input-group {
   display: flex; align-items: center;
-  background: $ink-700; border: 1px solid $ink-500; border-radius: 10px;
+  background: $ink-700; border: 1px solid $ink-600; border-radius: 10px;
   overflow: hidden; max-width: 240px;
 }
 .currency-prefix {
-  padding: 0 $space-3; color: $brand-orange; font-size: 1.2rem; font-weight: 700;
-  border-right: 1px solid $ink-500;
+  padding: 0 $space-3; color: $brand-orange-text; font-size: 1.2rem; font-weight: 700;
+  border-right: 1px solid $ink-600;
 }
 .money-input {
   flex: 1; background: none; border: none; outline: none;
   color: $fg-dark; font-size: 1.3rem; font-weight: 700;
   padding: $space-2 $space-3;
-  &::placeholder { color: $ink-500; }
+  &::placeholder { color: $ink-400; }
 }
 .cuentas-list { display: flex; flex-direction: column; gap: $space-2; }
 .cuenta-card {
   position: relative; display: flex; flex-wrap: wrap; gap: $space-1 $space-3;
   align-items: center; padding: $space-3 $space-4;
-  background: $ink-900; border: 2px solid $ink-500; border-radius: 10px;
+  background: $ink-900; border: 2px solid $ink-600; border-radius: 10px;
   cursor: pointer; color: $fg-dark; text-align: left; transition: all 0.18s;
   &:hover { border-color: $ink-300; }
   &.selected { border-color: $brand-orange; background: rgba(240,138,31,0.08); }
@@ -248,7 +248,7 @@ defineExpose({
 .checkbox { accent-color: $brand-orange; width: 18px; height: 18px; }
 .confirm-hint { font-size: 0.8rem; color: $ink-400; margin: 0; }
 .muted { color: $ink-400; font-size: 0.85rem; }
-.field-error { color: $signal-red; font-size: 0.82rem; }
+.field-error { color: $signal-red-text; font-size: 0.82rem; }
 
 .modal-card {
   width: min(640px, 100%); background: $ink-1000; border: 1px solid rgba($brand-orange, 0.18);
@@ -259,7 +259,7 @@ defineExpose({
 }
 .modal-head h4 { margin: 0 0 $space-1; color: $fg-dark; }
 .modal-head p { margin: 0; color: $ink-300; }
-.close-btn { background: transparent; border: 1px solid rgba($brand-orange, 0.25); color: $brand-orange; border-radius: 10px; padding: $space-2 $space-3; cursor: pointer; }
+.close-btn { background: transparent; border: 1px solid rgba($brand-orange, 0.25); color: $brand-orange-text; border-radius: 10px; padding: $space-2 $space-3; cursor: pointer; }
 .modal-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: $space-3; }
 .field-block { display: flex; flex-direction: column; gap: $space-2; }
 .select-input {

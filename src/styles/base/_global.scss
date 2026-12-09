@@ -109,6 +109,20 @@ body {
   width: min(100%, 860px);
 }
 
+// AppButton's trailing "→" is a marketing-site flourish; inside the app it ended up
+// on Cancelar, Excel, PDF… and pushed the sticky action bars onto two lines.
+:root[data-area="app"] .btn__arrow { display: none; }
+
+// Touch: every control of the internal app gets a 44px hit area (WCAG 2.5.5). The
+// selector outranks a component's own `height: 34px` on purpose; desktop keeps the
+// compact sizes. Checkboxes and radios grow through their label instead.
+@media (pointer: coarse), (max-width: 768px) {
+  :root[data-area="app"] :is(button, select, textarea, [role="button"], [role="tab"], input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="hidden"])) {
+    min-block-size: 44px;
+  }
+  :root[data-area="app"] :is(button, [role="button"]) { min-inline-size: 44px; }
+}
+
 // ─── Skeleton primitives ─────────────────────────────
 // One shimmer definition for the whole app. Views used to redefine @keyframes
 // per file; new work should use AppSkeleton or the .u-skel-* classes below.

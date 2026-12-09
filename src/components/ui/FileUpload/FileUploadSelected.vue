@@ -61,7 +61,7 @@ const size = computed(() => formatFileSize(props.file.size))
 
   &.is-image img { width: 100%; height: 100%; object-fit: cover; }
 
-  i { font-size: 1.5rem; color: $brand-orange; }
+  i { font-size: 1.5rem; color: $brand-orange-text; }
 }
 
 .meta {
@@ -74,7 +74,7 @@ const size = computed(() => formatFileSize(props.file.size))
     padding: 4px 10px;
     border-radius: 999px;
     background: rgba($brand-orange, 0.14);
-    color: $brand-orange;
+    color: $brand-orange-text;
     font-size: 0.72rem;
     font-weight: 700;
     margin-bottom: 0.45rem;
@@ -83,7 +83,7 @@ const size = computed(() => formatFileSize(props.file.size))
   .badge-alt {
     margin-left: 0.4rem;
     background: rgba($signal-green, 0.12);
-    color: $signal-green;
+    color: $signal-green-text;
   }
 
   strong {

@@ -35,10 +35,10 @@ withDefaults(defineProps<Props>(), { tone: "neutral", pulse: false });
   }
 
   &--neutral { color: var(--fg-muted); }
-  &--success { color: $signal-green; border-color: rgba($signal-green, 0.4); }
-  &--warning { color: $signal-amber; border-color: rgba($signal-amber, 0.4); }
-  &--danger  { color: $signal-red;   border-color: rgba($signal-red, 0.4); }
-  &--brand   { color: $brand-orange; border-color: rgba($brand-orange, 0.5); background: rgba($brand-orange, 0.08); }
+  &--success { color: $signal-green-text; border-color: rgba($signal-green, 0.4); }
+  &--warning { color: $signal-amber-text; border-color: rgba($signal-amber, 0.4); }
+  &--danger  { color: $signal-red-text;   border-color: rgba($signal-red, 0.4); }
+  &--brand   { color: $brand-orange-text; border-color: rgba($brand-orange, 0.5); background: rgba($brand-orange, 0.08); }
 
   &--pulse .badge__dot {
     animation: pulse 2s ease-in-out infinite;

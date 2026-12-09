@@ -40,17 +40,17 @@
     font-weight: 600;
     text-transform: uppercase;
 
-    &.ingreso { background: rgba($signal-green, 0.12); color: $signal-green; }
-    &.egreso { background: rgba($signal-red, 0.12); color: $signal-red; }
+    &.ingreso { background: rgba($signal-green, 0.12); color: $signal-green-text; }
+    &.egreso { background: rgba($signal-red, 0.12); color: $signal-red-text; }
   }
 
   .money {
-    color: $brand-orange;
+    color: $brand-orange-text;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
   }
 
-  .file-link { color: $brand-orange; text-decoration: none; font-weight: 600; }
+  .file-link { color: $brand-orange-text; text-decoration: none; font-weight: 600; }
 }
 
 @mixin buttons {
@@ -99,7 +99,7 @@
 
     &.danger:hover:not(:disabled) {
       border-color: rgba($signal-red, 0.35);
-      color: $signal-red;
+      color: $signal-red-text;
       background: rgba($signal-red, 0.08);
     }
   }
@@ -107,7 +107,7 @@
   .text-link {
     border: none;
     background: transparent;
-    color: $brand-orange;
+    color: $brand-orange-text;
     font: inherit;
     padding: 0;
     cursor: pointer;
@@ -171,7 +171,7 @@
 
     &.compact { padding: $space-6 0; justify-content: flex-start; }
 
-    i { font-size: 1.5rem; color: $brand-orange; }
+    i { font-size: 1.5rem; color: $brand-orange-text; }
     strong { color: $fg-dark; }
     p { margin: 0; }
   }

@@ -53,7 +53,7 @@ defineProps<{
     font-size: 0.75rem;
     text-transform: uppercase;
     letter-spacing: 0.08em;
-    color: $brand-orange;
+    color: $brand-orange-text;
     font-weight: 700;
   }
 

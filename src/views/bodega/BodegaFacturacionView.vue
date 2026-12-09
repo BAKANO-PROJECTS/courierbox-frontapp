@@ -7,12 +7,13 @@ import { computed, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import AppSelect from '@/components/ui/AppSelect.vue'
 import AppConfirmModal from '@/components/ui/AppConfirmModal.vue'
-import { whatsappUrl } from '@/config/contact'
+import AppButton from '@/components/ui/AppButton.vue'
 import { useAuthStore } from '@/stores/auth.store'
 import DatosFacturacionModal from './Facturacion/DatosFacturacionModal.vue'
 import FacturaDetalleModal from './Facturacion/FacturaDetalleModal.vue'
 import PaqueteDetalleModal from './Facturacion/PaqueteDetalleModal.vue'
 import AnularFacturaModal from './Facturacion/AnularFacturaModal.vue'
+import NuevaFacturaModal from './Facturacion/NuevaFacturaModal.vue'
 import type { FacturaHistorial, PaqueteFacturable } from '@/services/facturacion.api'
 import FacturacionTotales from './Facturacion/FacturacionTotales.vue'
 import FacturacionTabs from './Facturacion/FacturacionTabs.vue'
@@ -99,13 +100,14 @@ const motivoBloqueo = computed(() => {
   return req.length === 1 ? req[0]!.mensaje : `Faltan ${req.length} datos del cliente para poder emitir.`
 })
 
-/** WhatsApp para la factura abierta en detalle. */
-const whatsappDetalle = computed(() => {
-  const fx = f.facturaAbierta.value
-  if (!fx) return '#'
-  const nombre = fx.facturadoA?.razonSocial || fx.masterClienteId?.nombreOficial || ''
-  return whatsappUrl(`Hola Courier Box, soy ${nombre}. Recibí mi factura ${fx.numeroFactura} por ${money(fx.totalGeneral)} y quiero coordinar el pago.`)
-})
+/** «Nueva factura» (factura libre): al emitirse se ve en Facturadas, abierta en detalle. */
+const nuevaAbierta = ref(false)
+function onLibreEmitida(facturaId: string) {
+  nuevaAbierta.value = false
+  f.vista.value = 'facturadas'
+  Promise.all([f.cargarHistorial(), f.cargarPendientes()])
+  f.abrirFactura(facturaId)
+}
 
 /** Desde el detalle de una caja: la deja como única selección y va a emitir. */
 function facturarDesdeDetalle(p: PaqueteFacturable) {
@@ -139,8 +141,9 @@ async function onEmitir() {
   <div class="fact">
     <header class="head">
       <div>
-        <h1>Facturación en counter</h1>
+        <h1 class="shell-dup">Facturación en counter</h1>
         <p>Selecciona los paquetes, revisa el total y emite la factura electrónica a Contifico.</p>
+        <AppButton class="nueva" data-test="nueva-factura-btn" @click="nuevaAbierta = true"><i class="fa-solid fa-plus" aria-hidden="true" /> Nueva factura</AppButton>
       </div>
       <div class="iva" data-test="iva-global">
         <span class="iva__label">IVA del flete</span>
@@ -216,10 +219,11 @@ async function onEmitir() {
       :factura="f.facturaAbierta.value"
       :cargando="f.cargandoDetalle.value"
       :sincronizando="!!f.facturaAbierta.value && f.sincronizandoId.value === f.facturaAbierta.value._id"
-      :whatsapp-url="whatsappDetalle"
       @close="f.facturaAbierta.value = null"
       @sri="f.facturaAbierta.value && f.actualizarSriDe(f.facturaAbierta.value._id)"
     />
+
+    <NuevaFacturaModal :open="nuevaAbierta" :tarifas="f.tarifas.value" @close="nuevaAbierta = false" @emitida="onLibreEmitida" />
 
     <PaqueteDetalleModal :paquete="f.paqueteAbierto.value" @close="f.paqueteAbierto.value = null" @facturar="facturarDesdeDetalle" />
 
@@ -267,6 +271,7 @@ async function onEmitir() {
   flex-wrap: wrap;
   h1 { margin: 0 0 $space-1; font-size: 1.5rem; }
   p { margin: 0; color: $ink-400; font-size: 0.9rem; }
+  .nueva { margin-top: $space-3; }
 }
 
 .iva {
@@ -281,20 +286,11 @@ async function onEmitir() {
 
   &__label { color: $ink-400; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; }
   &__select { width: 100%; }
-  &__valor { font-size: 1.2rem; color: $brand-orange; }
-  small { color: $ink-500; font-size: 0.74rem; }
+  &__valor { font-size: 1.2rem; color: $brand-orange-text; }
+  small { color: $ink-400; font-size: 0.74rem; }
 }
 
-.bar-enter-active,
-.bar-leave-active {
-  transition: opacity $dur-fast ease, transform $dur-base $ease-out-expo;
-}
-
-.bar-enter-from,
-.bar-leave-to { opacity: 0; transform: translateY(12px); }
-
-@media (prefers-reduced-motion: reduce) {
-  .bar-enter-active,
-  .bar-leave-active { transition: none; }
-}
+.bar-enter-active, .bar-leave-active { transition: opacity $dur-fast ease, transform $dur-base $ease-out-expo; }
+.bar-enter-from, .bar-leave-to { opacity: 0; transform: translateY(12px); }
+@media (prefers-reduced-motion: reduce) { .bar-enter-active, .bar-leave-active { transition: none; } }
 </style>

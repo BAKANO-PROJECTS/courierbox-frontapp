@@ -140,7 +140,6 @@ onMounted(async () => {
   display: flex;
   flex-direction: column;
   gap: $space-5;
-  padding: $space-6;
 }
 
 .hero-card,
@@ -162,7 +161,7 @@ onMounted(async () => {
   display: inline-flex;
   align-items: center;
   gap: $space-2;
-  color: $brand-orange;
+  color: $brand-orange-text;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   font-size: 0.72rem;
@@ -225,7 +224,7 @@ onMounted(async () => {
 
 .date-input {
   background: $ink-1000;
-  border: 1px solid $ink-500;
+  border: 1px solid $ink-600;
   border-radius: 12px;
   color: $fg-dark;
   padding: $space-3;
@@ -258,7 +257,7 @@ onMounted(async () => {
   background: $ink-1000;
   padding: $space-3;
   border-radius: 12px;
-  border: 1px solid $ink-500;
+  border: 1px solid $ink-600;
 }
 
 .link-actions { display: flex; gap: $space-2; flex-wrap: wrap; }
@@ -273,7 +272,7 @@ onMounted(async () => {
   &:last-child { border-bottom: none; padding-bottom: 0; }
 }
 
-.audit-action { color: $brand-orange; font-weight: 700; font-size: 0.84rem; }
+.audit-action { color: $brand-orange-text; font-weight: 700; font-size: 0.84rem; }
 .audit-who { color: $fg-dark; font-size: 0.9rem; }
 .audit-date,
 .audit-notes { color: $ink-400; font-size: 0.78rem; }
@@ -287,9 +286,9 @@ onMounted(async () => {
   font-size: 0.8rem;
   font-weight: 700;
 
-  &.estado-activa { background: rgba($signal-green, 0.15); color: $signal-green; }
+  &.estado-activa { background: rgba($signal-green, 0.15); color: $signal-green-text; }
   &.estado-borrador { background: rgba($ink-500, 0.2); color: $ink-300; }
-  &.estado-completado { background: rgba($signal-green, 0.25); color: $signal-green; }
-  &.estado-cancelado { background: rgba($signal-red, 0.15); color: $signal-red; }
+  &.estado-completado { background: rgba($signal-green, 0.25); color: $signal-green-text; }
+  &.estado-cancelado { background: rgba($signal-red, 0.15); color: $signal-red-text; }
 }
 </style>

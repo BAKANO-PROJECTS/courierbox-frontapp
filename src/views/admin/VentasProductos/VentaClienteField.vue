@@ -117,7 +117,7 @@ function onClienteCreado(c: ClienteLite) {
     left: $space-3;
     top: 50%;
     transform: translateY(-50%);
-    color: $ink-500;
+    color: $ink-400;
     font-size: 0.82rem;
     pointer-events: none;
   }
@@ -178,8 +178,8 @@ function onClienteCreado(c: ClienteLite) {
     padding-top: $space-3;
 
     strong { color: $ink-300; font-weight: 500; }
-    em { color: $brand-orange; font-weight: 600; }
+    em { color: $brand-orange-text; font-weight: 600; }
   }
 }
-.field-hint.ok { color: $signal-green; }
+.field-hint.ok { color: $signal-green-text; }
 </style>

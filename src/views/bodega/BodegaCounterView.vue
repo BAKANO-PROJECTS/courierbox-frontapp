@@ -181,7 +181,7 @@ onMounted(c.cargarHistorial)
 .bar__warn {
   flex: 1 0 100%;
   margin: 0;
-  color: $signal-amber;
+  color: $signal-amber-text;
   font-size: 0.82rem;
   display: flex;
   align-items: center;
@@ -209,7 +209,7 @@ onMounted(c.cargarHistorial)
 
 .receipt__icon {
   font-size: 1.6rem;
-  color: $signal-green;
+  color: $signal-green-text;
 }
 
 .receipt__body {

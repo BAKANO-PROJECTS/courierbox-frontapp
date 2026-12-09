@@ -1,6 +1,7 @@
 <script setup lang="ts">
 /** "Nuevo pago" (multipago): un cliente, una o varias de sus facturas con saldo, y los datos del depósito. */
 import { watch } from 'vue'
+import type { PagoFactura } from '@/services/pagos_factura.api'
 import AppModal from '@/components/ui/AppModal.vue'
 import AppButton from '@/components/ui/AppButton.vue'
 import AppSelect from '@/components/ui/AppSelect.vue'
@@ -12,14 +13,14 @@ import { TIPOS } from './pagos.utils'
 import { useNuevoPago } from './useNuevoPago'
 
 const props = defineProps<{ show: boolean; cuentas: { value: string; label: string }[] }>()
-const emit = defineEmits<{ close: []; creado: [numero: string] }>()
+const emit = defineEmits<{ close: []; creado: [pago: PagoFactura] }>()
 
 const n = useNuevoPago()
 watch(() => props.show, (abierto) => abierto && n.reiniciar())
 
 async function guardar() {
   const pago = await n.guardar()
-  if (pago) emit('creado', pago.numero)
+  if (pago) emit('creado', pago)
 }
 </script>
 
@@ -62,7 +63,7 @@ async function guardar() {
               </td>
             </tr>
           </tbody>
-          <tfoot><tr><td colspan="4">Total del pago</td><td class="num total">{{ formatCurrency(n.reparto.value.total) }}</td></tr></tfoot>
+          <tfoot><tr><td colspan="5"><div class="suma"><span>Total del pago</span><span class="num total">{{ formatCurrency(n.reparto.value.total) }}</span></div></td></tr></tfoot>
         </table>
       </section>
 
@@ -107,13 +108,15 @@ textarea.campo { resize: vertical; }
     span { color: $ink-400; font-size: 0.8rem; } &:hover, &:focus-visible { border-color: $brand-orange; } } }
 .cliente-elegido { display: flex; align-items: baseline; gap: $space-3; padding: $space-3; border-radius: $radius-sm; background: rgba($brand-orange, 0.08); border: 1px solid rgba($brand-orange, 0.3);
   span { color: $ink-400; font-size: 0.85rem; } .link { margin-left: auto; } }
-.link { background: none; border: 0; padding: 0 $space-1; color: $brand-orange; font: inherit; font-size: 0.8rem; cursor: pointer; text-decoration: underline; }
+.link { background: none; border: 0; padding: 0 $space-1; color: $brand-orange-text; font: inherit; font-size: 0.8rem; cursor: pointer; text-decoration: underline; }
 .facturas { width: 100%; border-collapse: collapse; font-size: 0.86rem;
   th, td { padding: $space-2; text-align: left; border-bottom: 1px solid rgba($ink-500, 0.15); color: $fg-dark; }
   thead th { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; color: $ink-400; }
   .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
-  tfoot td { border-bottom: 0; font-weight: 600; } .total { color: $brand-orange; font-size: 1.05rem; } }
+  tfoot td { border-bottom: 0; font-weight: 600; } .suma { display: flex; justify-content: space-between; align-items: baseline; } .total { color: $brand-orange-text; font-size: 1.05rem; }
+  // Phone: Fecha and Total make way for what is being paid.
+  @media (max-width: 560px) { :is(th, td):is(:nth-child(2), :nth-child(3)):not([colspan]) { display: none; } } }
 .monto { width: 7rem; min-height: 36px; padding: 0 $space-2; text-align: right; border-radius: $radius-sm; border: 1px solid rgba($ink-500, 0.3); background: $ink-850; color: $fg-dark; font: inherit; }
 .muted { margin: 0; color: $ink-400; font-size: 0.86rem; }
-.error { margin: 0; padding: $space-3; border-radius: $radius-sm; background: rgba($signal-red, 0.12); color: $signal-red; font-size: 0.86rem; }
+.error { margin: 0; padding: $space-3; border-radius: $radius-sm; background: rgba($signal-red, 0.12); color: $signal-red-text; font-size: 0.86rem; }
 </style>

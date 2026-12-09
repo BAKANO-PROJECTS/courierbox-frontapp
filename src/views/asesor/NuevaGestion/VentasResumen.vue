@@ -37,8 +37,6 @@ const cards = computed(() => [
   display: flex;
   flex-wrap: wrap;
   gap: $space-3;
-
-  @media (max-width: 980px) { flex-direction: column; }
 }
 
 .summary-card {
@@ -48,17 +46,17 @@ const cards = computed(() => [
   border: 1px solid rgba($ink-500, 0.18);
   background: $ink-900;
 
-  strong { font-size: 1.35rem; color: $fg-dark; }
+  strong { display: block; margin-top: 4px; font-size: 1.35rem; color: $fg-dark; }
 
   &.accent {
     border-color: rgba($brand-orange, 0.25);
-    strong { color: $brand-orange; }
+    strong { color: $brand-orange-text; }
   }
 
   &.is-loading {
     animation: pulse 1.4s infinite;
 
-    strong { color: $ink-500; }
+    strong { color: $ink-400; }
   }
 }
 

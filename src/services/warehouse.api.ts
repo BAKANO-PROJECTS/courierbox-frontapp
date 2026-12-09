@@ -28,6 +28,37 @@ export interface PiezaForm {
   cantidad: number | string
 }
 
+/** "Paquete predeterminado" de TP: medidas (pulgadas) y peso (lb) de una caja que se repite. */
+export interface Plantilla {
+  _id: string
+  nombre: string
+  largo: number
+  ancho: number
+  alto: number
+  pesoLb: number
+}
+export type PlantillaForm = Omit<Plantilla, '_id' | 'largo' | 'ancho' | 'alto' | 'pesoLb'> & Record<'largo' | 'ancho' | 'alto' | 'pesoLb', number | string>
+
+/** Un gasto del warehouse: entra al Centro de costos enlazado a la caja. */
+export interface GastoForm {
+  proveedor: string
+  categoria: string
+  descripcion: string
+  monto: number | string
+}
+export interface GastoWarehouse extends GastoForm {
+  _id: string
+  monto: number
+  fecha: string
+  creadoPor?: { _id: string; name: string } | null
+}
+
+/** Si los gastos fallan, la caja igual se guardó: el backend lo avisa en `gastosError`. */
+export interface Guardado {
+  paquete: Warehouse
+  gastosError: string
+}
+
 export interface WarehousePayload {
   shipperId: string
   destinatarioId: string
@@ -42,6 +73,7 @@ export interface WarehousePayload {
   notificarShipper: boolean
   notificarDestinatario: boolean
   piezas: PiezaForm[]
+  gastos: GastoForm[]
 }
 
 export interface ClienteNuevo {
@@ -55,8 +87,7 @@ export interface ClienteNuevo {
 
 class WarehouseAPI extends APIBase {
   async crear(payload: WarehousePayload) {
-    const res = await this.post<{ paquete: Warehouse }>('v1/paquetes/warehouse', payload)
-    return res.data.paquete
+    return (await this.post<Guardado>('v1/paquetes/warehouse', payload)).data
   }
 
   async detalle(id: string) {
@@ -65,8 +96,26 @@ class WarehouseAPI extends APIBase {
   }
 
   async editar(id: string, cambios: Partial<WarehousePayload>) {
-    const res = await this.patch<{ paquete: Warehouse }>(`v1/paquetes/warehouse/${id}`, cambios)
-    return res.data.paquete
+    return (await this.patch<Guardado>(`v1/paquetes/warehouse/${id}`, cambios)).data
+  }
+
+  async gastos(id: string) {
+    return (await this.get<{ gastos: GastoWarehouse[] }>(`v1/paquetes/warehouse/${id}/gastos`)).data.gastos
+  }
+
+  async plantillas() {
+    return (await this.get<{ plantillas: Plantilla[] }>('v1/paquetes/warehouse/plantillas')).data.plantillas
+  }
+
+  async guardarPlantilla(datos: PlantillaForm, id?: string) {
+    const res = id
+      ? await this.patch<{ plantilla: Plantilla }>(`v1/paquetes/warehouse/plantillas/${id}`, datos)
+      : await this.post<{ plantilla: Plantilla }>('v1/paquetes/warehouse/plantillas', datos)
+    return res.data.plantilla
+  }
+
+  async borrarPlantilla(id: string) {
+    await this.delete(`v1/paquetes/warehouse/plantillas/${id}`)
   }
 
   async buscarClientes(q: string) {
@@ -89,6 +138,17 @@ class WarehouseAPI extends APIBase {
     form.append('imagen', file)
     const res = await this.post<{ url: string }>('v1/paquetes/warehouse/imagen', form)
     return res.data.url
+  }
+
+  /** Anular como en TP: sale de facturación y del counter. 409 si tiene factura vigente o ya se entregó. */
+  async anular(id: string, motivo: string) {
+    const res = await this.post<{ ok: true; wr: string }>(`v1/paquetes/warehouse/${id}/anular`, { motivo })
+    return res.data
+  }
+
+  async reactivar(id: string) {
+    const res = await this.post<{ ok: true; wr: string; estado: string }>(`v1/paquetes/warehouse/${id}/reactivar`, {})
+    return res.data
   }
 }
 

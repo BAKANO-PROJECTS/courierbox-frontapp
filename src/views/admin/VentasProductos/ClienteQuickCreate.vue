@@ -144,7 +144,7 @@ function usarDuplicado() {
     place-items: center;
     border-radius: 12px;
     background: rgba($brand-orange, 0.14);
-    color: $brand-orange;
+    color: $brand-orange-text;
   }
 
   @media (max-width: 640px) { padding: $space-4 $space-4 $space-3; }
@@ -162,7 +162,7 @@ function usarDuplicado() {
   display: flex;
   gap: $space-2;
   margin: 0;
-  color: $ink-500;
+  color: $ink-400;
   font-size: 0.76rem;
   line-height: 1.5;
 
@@ -195,5 +195,5 @@ function usarDuplicado() {
 }
 
 /* The required marker should read as an accent, not as bold body text. */
-.field > span b { color: $brand-orange; font-weight: 700; }
+.field > span b { color: $brand-orange-text; font-weight: 700; }
 </style>

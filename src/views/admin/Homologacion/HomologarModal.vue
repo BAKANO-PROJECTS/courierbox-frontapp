@@ -221,7 +221,7 @@ function submit() {
     font-size: 0.85rem;
     cursor: pointer;
 
-    &.active { background: rgba($brand-orange, 0.15); color: $brand-orange; font-weight: 600; }
+    &.active { background: rgba($brand-orange, 0.15); color: $brand-orange-text; font-weight: 600; }
   }
 }
 
@@ -251,7 +251,7 @@ function submit() {
   color: $ink-200;
   font-size: 0.85rem;
 
-  i { color: $signal-green; }
+  i { color: $signal-green-text; }
 }
 
 </style>

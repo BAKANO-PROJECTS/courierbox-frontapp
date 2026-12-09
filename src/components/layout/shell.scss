@@ -46,6 +46,10 @@
     -webkit-overflow-scrolling: touch;
 
     @media (max-width: 768px) { padding: $space-4; }
+
+    // Views shared with the bodega shell (no top bar) carry their own title; here
+    // the top bar already names the page.
+    :deep(.shell-dup) { display: none; }
   }
 
   .fade-enter-active,

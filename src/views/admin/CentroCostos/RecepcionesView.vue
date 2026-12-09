@@ -180,7 +180,7 @@ function formatRate(value: number | null | undefined) {
     background: rgba($brand-orange, 0.08);
 
     strong {
-      color: $brand-orange;
+      color: $brand-orange-text;
     }
   }
 }

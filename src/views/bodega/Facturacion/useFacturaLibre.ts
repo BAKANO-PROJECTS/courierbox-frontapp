@@ -1,0 +1,198 @@
+import { computed, reactive, ref, watch } from 'vue'
+import { facturacionApi, type DatosPerfil, type PaqueteFacturable, type Tarifas } from '@/services/facturacion.api'
+import { facturaLibreApi, type EntradaLibre, type LineaLibre, type PreviewLibre, type TipoLineaLibre } from '@/services/facturaLibre.api'
+import type { ClienteWarehouse } from '@/services/warehouse.api'
+import { aNumero, calcularTotalesLibre, hoyEcuador, lineasDeFactura } from './facturaLibre.calculo'
+import { errorMsg, NUEVO_PERFIL } from './facturacion.ui'
+
+/** Una línea mientras el counter la escribe: cantidad y precio como texto. */
+export interface LineaForm {
+  key: number
+  tipo: Exclude<TipoLineaLibre, 'seguro'>
+  descripcion: string
+  cantidad: string
+  precioUnitario: string
+  gravaIva: boolean
+}
+
+/**
+ * «Nueva factura»: cliente → sus warehouses pendientes y/o líneas de servicio
+ * e ítem → descuento, seguro y vencimiento → vista previa del servidor → emitir.
+ */
+export function useFacturaLibre(tarifas: () => Tarifas) {
+  const cliente = ref<ClienteWarehouse | null>(null)
+  const notificar = ref(true)
+  const cajas = ref<PaqueteFacturable[]>([])
+  const cargandoCajas = ref(false)
+  const seleccion = ref<Set<string>>(new Set())
+  const lineas = ref<LineaForm[]>([])
+  const descuento = ref('')
+  const seguro = reactive({ monto: '', gravaIva: true })
+  const vencimiento = ref(hoyEcuador())
+  const preview = ref<PreviewLibre | null>(null)
+  const perfilId = ref('principal')
+  const consumidorFinal = ref(false)
+  const revisando = ref(false)
+  const emitiendo = ref(false)
+  const guardandoPerfil = ref(false)
+  const error = ref('')
+  let siguiente = 1
+
+  // Las cajas del cliente: se buscan por casillero y se filtran por id (la búsqueda también trae parecidos).
+  watch(cliente, async (c) => {
+    cajas.value = []
+    seleccion.value = new Set()
+    perfilId.value = 'principal'
+    preview.value = null
+    if (!c) return
+    cargandoCajas.value = true
+    try {
+      const r = await facturacionApi.facturables(c.codigoCasillero || c.nombreOficial)
+      cajas.value = r.paquetes.filter((p) => p.masterClienteId?._id === c._id)
+    } catch (e) {
+      error.value = errorMsg(e, 'No se pudieron cargar los warehouses del cliente')
+    } finally {
+      cargandoCajas.value = false
+    }
+  })
+
+  function toggleCaja(id: string) {
+    const s = new Set(seleccion.value)
+    if (s.has(id)) s.delete(id)
+    else s.add(id)
+    seleccion.value = s
+  }
+
+  function agregarLinea(tipo: LineaForm['tipo']) {
+    lineas.value.push({ key: siguiente++, tipo, descripcion: '', cantidad: '1', precioUnitario: '', gravaIva: true })
+  }
+  const quitarLinea = (key: number) => (lineas.value = lineas.value.filter((l) => l.key !== key))
+
+  /** Lo que se mandaría: líneas completas y, si hay monto, el seguro. */
+  const libres = computed<LineaLibre[]>(() => {
+    const out: LineaLibre[] = lineas.value
+      .map((l) => ({ tipo: l.tipo, descripcion: l.descripcion.trim(), cantidad: aNumero(l.cantidad), precioUnitario: aNumero(l.precioUnitario), gravaIva: l.gravaIva }))
+      .filter((l) => l.descripcion && l.cantidad > 0 && l.precioUnitario > 0)
+    const montoSeguro = aNumero(seguro.monto)
+    if (montoSeguro > 0) out.push({ tipo: 'seguro', descripcion: 'Seguro', cantidad: 1, precioUnitario: montoSeguro, gravaIva: seguro.gravaIva })
+    return out
+  })
+  const lineasIncompletas = computed(() => lineas.value.length + (aNumero(seguro.monto) > 0 ? 1 : 0) - libres.value.length)
+
+  const descuentoPct = computed(() => {
+    const n = aNumero(descuento.value || 0)
+    return Number.isFinite(n) && n >= 0 && n < 100 ? Number(n.toFixed(2)) : NaN
+  })
+
+  const cajasElegidas = computed(() => cajas.value.filter((p) => seleccion.value.has(p._id)))
+  const ivaPorcentaje = computed(() => tarifas().ivaPorcentaje ?? Math.round(tarifas().iva * 100))
+  const totales = computed(() =>
+    calcularTotalesLibre(lineasDeFactura(cajasElegidas.value, tarifas(), libres.value, ivaPorcentaje.value), descuentoPct.value || 0),
+  )
+
+  /** Por qué todavía no se puede revisar, en una frase; vacío si se puede. */
+  const bloqueo = computed(() => {
+    if (!cliente.value) return 'Elige el cliente.'
+    if (!cajasElegidas.value.length && !libres.value.length) return 'Agrega un warehouse, un servicio o un ítem.'
+    if (lineasIncompletas.value > 0) return 'Completa descripción, cantidad y precio de cada línea (o quítala).'
+    if (Number.isNaN(descuentoPct.value)) return 'El descuento debe estar entre 0 % y 99.99 %.'
+    if (!vencimiento.value || vencimiento.value < hoyEcuador()) return 'El vencimiento no puede ser antes de hoy.'
+    if (totales.value.total <= 0) return 'El total debe ser mayor a $0.'
+    return ''
+  })
+
+  const entrada = (): EntradaLibre => ({
+    clienteId: cliente.value?._id ?? '',
+    paqueteIds: cajasElegidas.value.map((p) => p._id),
+    lineas: libres.value,
+    descuentoPorcentaje: descuentoPct.value || 0,
+    fechaVencimiento: vencimiento.value,
+    perfilId: perfilId.value === NUEVO_PERFIL ? undefined : perfilId.value,
+    consumidorFinal: consumidorFinal.value,
+    notificar: notificar.value,
+  })
+
+  async function revisar() {
+    if (bloqueo.value) return false
+    revisando.value = true
+    error.value = ''
+    try {
+      preview.value = await facturaLibreApi.preview(entrada())
+      perfilId.value = preview.value.perfilId
+      return true
+    } catch (e) {
+      error.value = errorMsg(e, 'No se pudo calcular la factura')
+      return false
+    } finally {
+      revisando.value = false
+    }
+  }
+
+  // Cualquier cambio invalida la vista previa: se emite sólo lo que se revisó.
+  watch([cajasElegidas, libres, descuentoPct, vencimiento], () => (preview.value = null), { deep: true })
+
+  const sinIdentificacion = computed(() => !preview.value?.cliente.cedulaRuc.replace(/\D+/g, ''))
+  const requeridos = computed(() => (preview.value?.faltantes ?? []).filter((f) => f.requerido))
+  const puedeEmitir = computed(
+    () => !!preview.value && (preview.value.listo || (consumidorFinal.value && sinIdentificacion.value && preview.value.consumidorFinalPosible && requeridos.value.every((f) => f.campo === 'cedulaRuc'))),
+  )
+
+  async function elegirPerfil(id: string) {
+    perfilId.value = id
+    if (id !== NUEVO_PERFIL) await revisar()
+  }
+
+  async function guardarPerfil(id: string | null, datos: DatosPerfil) {
+    if (!cliente.value) return
+    guardandoPerfil.value = true
+    try {
+      const r = await facturacionApi.guardarPerfil(cliente.value._id, id, datos)
+      perfilId.value = r.perfil.id
+      await revisar()
+    } catch (e) {
+      error.value = errorMsg(e, 'No se pudieron guardar los datos')
+    } finally {
+      guardandoPerfil.value = false
+    }
+  }
+
+  async function eliminarPerfil(id: string) {
+    if (!cliente.value) return
+    await facturacionApi.eliminarPerfil(cliente.value._id, id).catch((e) => (error.value = errorMsg(e, 'No se pudo quitar')))
+    perfilId.value = 'principal'
+    await revisar()
+  }
+
+  async function emitir() {
+    if (!puedeEmitir.value) return null
+    emitiendo.value = true
+    error.value = ''
+    try {
+      return await facturaLibreApi.emitir(entrada())
+    } catch (e) {
+      error.value = errorMsg(e, 'No se pudo emitir la factura')
+      return null
+    } finally {
+      emitiendo.value = false
+    }
+  }
+
+  function reiniciar() {
+    cliente.value = null
+    lineas.value = []
+    descuento.value = ''
+    Object.assign(seguro, { monto: '', gravaIva: true })
+    vencimiento.value = hoyEcuador()
+    consumidorFinal.value = false
+    notificar.value = true
+    error.value = ''
+  }
+
+  return {
+    cliente, notificar, cajas, cargandoCajas, seleccion, toggleCaja, lineas, agregarLinea, quitarLinea, descuento, seguro, vencimiento,
+    totales, ivaPorcentaje, bloqueo, preview, revisar, revisando, perfilId, consumidorFinal, sinIdentificacion, requeridos, puedeEmitir,
+    elegirPerfil, guardarPerfil, eliminarPerfil, guardandoPerfil, emitir, emitiendo, error, reiniciar, cajasElegidas,
+  }
+}
+
+export type FacturaLibre = ReturnType<typeof useFacturaLibre>

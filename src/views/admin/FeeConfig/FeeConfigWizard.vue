@@ -172,9 +172,9 @@ function removeTier(index: number) {
   font-size: 0.9rem;
   line-height: 1.5;
 
-  i { color: $brand-orange; font-size: 1rem; margin-top: 2px; }
+  i { color: $brand-orange-text; font-size: 1rem; margin-top: 2px; }
   p { margin: 0; }
-  strong { color: $brand-orange; }
+  strong { color: $brand-orange-text; }
 }
 
 .wizard-actions {
@@ -202,7 +202,7 @@ function removeTier(index: number) {
     margin-bottom: $space-2;
   }
 
-  .hint { color: $ink-500; font-size: 0.85rem; }
+  .hint { color: $ink-400; font-size: 0.85rem; }
 }
 
 .preview-section {
@@ -225,7 +225,7 @@ function removeTier(index: number) {
     }
 
     span { color: $ink-400; font-size: 0.85rem; }
-    strong { font-size: 1.3rem; color: $brand-orange; }
+    strong { font-size: 1.3rem; color: $brand-orange-text; }
   }
 }
 </style>

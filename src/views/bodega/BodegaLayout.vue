@@ -20,6 +20,7 @@
         <router-link to="/bodega/facturacion" active-class="active" @click="mobileOpen = false">
           <i class="fa-solid fa-file-invoice-dollar" aria-hidden="true" /> <span>Facturación</span>
         </router-link>
+        <BodegaNuevoPago @abierto="mobileOpen = false" />
         <router-link to="/bodega/envios" active-class="active" @click="mobileOpen = false">
           <i class="fa-solid fa-truck-fast" aria-hidden="true" /> <span>Envíos</span>
         </router-link>
@@ -36,7 +37,10 @@
             <span>Bodega</span>
           </div>
         </div>
-        <button class="logout" @click="auth.logout()"><i class="fa-solid fa-right-from-bracket" aria-hidden="true" /> Salir</button>
+        <div class="foot-actions">
+          <button class="logout" @click="auth.logout()"><i class="fa-solid fa-right-from-bracket" aria-hidden="true" /> Salir</button>
+          <ThemeToggle class="side-theme" />
+        </div>
       </div>
     </aside>
 
@@ -47,6 +51,7 @@
       <header class="mobile-bar">
         <button class="burger" @click="mobileOpen = true" aria-label="Menú"><i class="fa-solid fa-bars" aria-hidden="true" /></button>
         <strong>Bodega</strong>
+        <ThemeToggle class="bar-theme" />
       </header>
       <main class="main">
         <router-view v-slot="{ Component }">
@@ -63,6 +68,8 @@
 import { computed, onMounted, ref } from 'vue'
 import { useAuthStore } from '@/stores/auth.store'
 import BrandMark from '@/components/ui/BrandMark.vue'
+import ThemeToggle from '@/components/layout/ThemeToggle.vue'
+import BodegaNuevoPago from './BodegaNuevoPago.vue'
 import { useContentScroll } from '@/composables/useContentScroll'
 
 useContentScroll()
@@ -79,6 +86,7 @@ onMounted(() => { if (!auth.profile) auth.bootstrap() })
 <style scoped lang="scss">
 @use '@/styles/tokens/colors' as *;
 @use '@/styles/tokens/space' as *;
+@use '@/components/ui/tones' as *;
 
 /* Pinned to one viewport so the sidebar stays still; scrolling lives in
    .main-col. See AdminLayout for the full note. */
@@ -106,7 +114,7 @@ onMounted(() => { if (!auth.profile) auth.bootstrap() })
   transition: background 0.15s, color 0.15s;
   i { width: 20px; text-align: center; }
   &:hover { background: rgba($ink-500, 0.14); color: $fg-dark; }
-  &.active { background: rgba($brand-orange, 0.12); color: $brand-orange; }
+  &.active { background: rgba($brand-orange, 0.12); color: $brand-orange-text; }
 }
 
 .sidebar-foot { display: flex; flex-direction: column; gap: $space-3; border-top: 1px solid $ink-700; padding-top: $space-4; }
@@ -118,9 +126,11 @@ onMounted(() => { if (!auth.profile) auth.bootstrap() })
 .user-info { display: flex; flex-direction: column; line-height: 1.2; }
 .user-info strong { color: $fg-dark; font-size: 0.88rem; }
 .user-info span { color: $ink-400; font-size: 0.75rem; }
+.foot-actions { display: flex; gap: $space-2; }
 .logout {
+  flex: 1;
   display: flex; align-items: center; gap: $space-2; justify-content: center;
-  background: transparent; border: 1px solid rgba($brand-orange, 0.25); color: $brand-orange;
+  background: transparent; border: 1px solid rgba($brand-orange, 0.25); color: $brand-orange-text;
   border-radius: 10px; padding: $space-2 $space-3; cursor: pointer; font-weight: 600;
 }
 
@@ -140,13 +150,18 @@ onMounted(() => { if (!auth.profile) auth.bootstrap() })
     transition: transform 0.22s ease;
     &.open { transform: translateX(0); }
   }
-  .scrim { display: block; position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,0.5); }
+  .scrim { display: block; position: fixed; inset: 0; z-index: 50; background: $scrim; }
+  .side-theme { display: none; }
+  .bar-theme { margin-left: auto; }
   .mobile-bar {
     display: flex; align-items: center; gap: $space-3; padding: $space-4;
     background: $ink-900; border-bottom: 1px solid $ink-700; position: sticky; top: 0; z-index: 20;
     strong { color: $fg-dark; }
   }
   .burger { background: transparent; border: 1px solid $ink-600; color: $fg-dark; border-radius: 10px; padding: $space-2 $space-3; cursor: pointer; }
+}
+@media (min-width: 901px) {
+  .bar-theme { display: none; }
   .main { padding: $space-4; }
 }
 </style>

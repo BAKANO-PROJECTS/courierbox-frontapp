@@ -86,7 +86,7 @@ function submit() {
     align-items: center;
     gap: $space-2;
 
-    i { color: $brand-orange; font-size: 0.9rem; }
+    i { color: $brand-orange-text; font-size: 0.9rem; }
   }
 }
 
@@ -119,7 +119,7 @@ function submit() {
       transition: all 0.25s;
       width: 100%;
 
-      &::placeholder { color: $ink-500; }
+      &::placeholder { color: $ink-400; }
 
       &:focus {
         outline: none;

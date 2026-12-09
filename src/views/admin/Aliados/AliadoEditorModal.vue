@@ -240,7 +240,7 @@ const money = (n: number) => `$${n.toFixed(2)}`
 
 .ed { background: $ink-900; border: 1px solid rgba($ink-500, 0.15); border-radius: $radius-lg; width: min(100%, 980px); display: flex; flex-direction: column; overflow: hidden; max-height: 94vh; }
 .ed__head { display: flex; justify-content: space-between; align-items: flex-start; gap: $space-4; padding: $space-5; border-bottom: 1px solid rgba($ink-500, 0.15);
-  .eyebrow { display: block; color: $brand-orange; font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 700; margin-bottom: 4px; }
+  .eyebrow { display: block; color: $brand-orange-text; font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 700; margin-bottom: 4px; }
   h3 { margin: 0; font-size: 1.2rem; }
   .close { width: 34px; height: 34px; flex: 0 0 auto; border-radius: $radius-sm; border: 1px solid rgba($ink-500, 0.2); background: rgba($ink-800, 0.8); color: $ink-300; cursor: pointer; &:hover { color: $fg-dark; } } }
 .ed__body { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: $space-5; padding: $space-5; overflow-y: auto;
@@ -270,5 +270,5 @@ small, .nota { color: $ink-400; font-size: 0.76rem; margin: 0; }
 // La etiqueta mide 102×152 mm; en pantalla se muestra a escala sin cambiar sus medidas.
 .escala { width: calc(102mm * 0.62); height: calc(152mm * 0.62); overflow: hidden; border-radius: 4px; box-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
   > :deep(.etq) { transform: scale(0.62); transform-origin: top left; } }
-.error { margin: 0 $space-5 $space-3; color: $signal-red; font-size: 0.86rem; }
+.error { margin: 0 $space-5 $space-3; color: $signal-red-text; font-size: 0.86rem; }
 </style>

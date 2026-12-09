@@ -4,6 +4,7 @@
       <BrandMark :size="28" with-word subtitle="Mis entregas" variant="plate" class="brand" />
       <div class="moto-user">
         <span class="moto-name">{{ userName }}</span>
+        <ThemeToggle />
         <button class="logout-btn" @click="auth.logout()" aria-label="Salir">
           <i class="fa-solid fa-right-from-bracket" aria-hidden="true" />
         </button>
@@ -24,6 +25,7 @@
 import { computed, onMounted } from 'vue'
 import { useAuthStore } from '@/stores/auth.store'
 import BrandMark from '@/components/ui/BrandMark.vue'
+import ThemeToggle from '@/components/layout/ThemeToggle.vue'
 
 const auth = useAuthStore()
 const userName = computed(() => auth.currentUser?.name || auth.profile?.name || 'Motorizado')
@@ -63,7 +65,7 @@ onMounted(() => {
 .moto-name { color: $ink-300; font-size: 0.85rem; max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .logout-btn {
   background: transparent; border: 1px solid rgba($brand-orange, 0.25);
-  color: $brand-orange; border-radius: 10px; padding: $space-2 $space-3; cursor: pointer;
+  color: $brand-orange-text; border-radius: 10px; padding: $space-2 $space-3; cursor: pointer;
 }
 .moto-main {
   flex: 1;

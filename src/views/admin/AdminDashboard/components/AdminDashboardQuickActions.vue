@@ -82,7 +82,7 @@ const emit = defineEmits<{ navigate: [route: string] }>()
   align-items: center;
   justify-content: center;
   background: rgba($brand-orange, 0.12);
-  color: $brand-orange;
+  color: $brand-orange-text;
   align-self: center;
 }
 

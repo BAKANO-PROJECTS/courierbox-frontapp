@@ -201,7 +201,7 @@ const chartOptions = computed<ChartOptions<'bar' | 'line'>>(() => {
   justify-content: center;
   gap: $space-2;
   margin: 0;
-  color: $ink-500;
+  color: $ink-400;
   font-size: 0.85rem;
 
   i { font-size: 1.5rem; opacity: 0.6; }

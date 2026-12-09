@@ -107,7 +107,7 @@ import { PANELES } from './useLogin'
 
 .aside__foot {
   margin: $space-4 0 0;
-  color: $ink-500;
+  color: $ink-400;
   font-size: 0.82rem;
 }
 </style>

@@ -124,7 +124,7 @@ function onSelect(event: Event) {
 .title-input {
   flex: 1 1 220px;
   background: $ink-1000;
-  border: 1px solid $ink-500;
+  border: 1px solid $ink-600;
   border-radius: 12px;
   color: $fg-dark;
   padding: $space-3;
@@ -142,14 +142,14 @@ function onSelect(event: Event) {
   border-radius: 12px;
   border: 1px solid rgba($brand-orange, 0.3);
   background: rgba($brand-orange, 0.08);
-  color: $brand-orange;
+  color: $brand-orange-text;
   font-weight: 700;
   cursor: pointer;
 }
 
 .hidden { display: none; }
 
-.error-text { color: $signal-red; font-size: 0.82rem; margin: 0 0 $space-3; }
+.error-text { color: $signal-red-text; font-size: 0.82rem; margin: 0 0 $space-3; }
 .empty-text { color: $ink-400; margin: 0; }
 
 .gallery-grid {

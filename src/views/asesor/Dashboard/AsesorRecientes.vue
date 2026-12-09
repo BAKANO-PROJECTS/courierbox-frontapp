@@ -69,7 +69,10 @@ const clienteDe = (g: GestionCompra) =>
 }
 
 .btn-link {
-  color: $brand-orange;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px; // tap target
+  color: $brand-orange-text;
   text-decoration: none;
   font-size: 0.9rem;
   font-weight: 600;
@@ -83,7 +86,7 @@ const clienteDe = (g: GestionCompra) =>
   flex-direction: column;
   justify-content: center;
   padding: $space-8 0;
-  color: $ink-500;
+  color: $ink-400;
 }
 
 .recent-list {
@@ -127,8 +130,8 @@ const clienteDe = (g: GestionCompra) =>
   @media (max-width: 640px) { width: 100%; justify-content: space-between; }
 }
 
-.recent-total { font-weight: 700; color: $brand-orange; }
-.recent-date { font-size: 0.8rem; color: $ink-500; }
+.recent-total { font-weight: 700; color: $brand-orange-text; }
+.recent-date { font-size: 0.8rem; color: $ink-400; }
 
 .badge {
   font-size: 0.7rem;
@@ -137,10 +140,10 @@ const clienteDe = (g: GestionCompra) =>
   border-radius: 20px;
   text-transform: uppercase;
 
-  &.badge-amber { background: rgba($signal-amber, 0.12); color: $signal-amber; }
-  &.badge-blue { background: rgba($signal-blue, 0.12); color: $signal-blue; }
-  &.badge-green { background: rgba($signal-green, 0.12); color: $signal-green; }
-  &.badge-red { background: rgba($signal-red, 0.12); color: $signal-red; }
+  &.badge-amber { background: rgba($signal-amber, 0.12); color: $signal-amber-text; }
+  &.badge-blue { background: rgba($signal-blue, 0.12); color: $signal-blue-text; }
+  &.badge-green { background: rgba($signal-green, 0.12); color: $signal-green-text; }
+  &.badge-red { background: rgba($signal-red, 0.12); color: $signal-red-text; }
 }
 
 @media (prefers-reduced-motion: reduce) {

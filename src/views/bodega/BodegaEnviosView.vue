@@ -207,19 +207,19 @@ onMounted(load)
 .s-card span { color: $ink-400; font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.05em; }
 .s-card strong { color: $fg-dark; font-size: 1.3rem; }
 .s-card.accent { border-color: rgba($brand-orange, 0.3); }
-.s-card.accent strong { color: $brand-orange; }
+.s-card.accent strong { color: $brand-orange-text; }
 
 .por-asignar { background: rgba($brand-orange, 0.06); border: 1px solid rgba($brand-orange, 0.22); border-radius: 16px; padding: $space-4 $space-5; display: flex; flex-direction: column; gap: $space-3; }
-.pa-head h2 { display: flex; align-items: center; gap: $space-2; margin: 0 0 4px; color: $fg-dark; font-size: 1.1rem; i { color: $brand-orange; } }
+.pa-head h2 { display: flex; align-items: center; gap: $space-2; margin: 0 0 4px; color: $fg-dark; font-size: 1.1rem; i { color: $brand-orange-text; } }
 .pa-count { background: $brand-orange; color: #06060A; border-radius: 999px; font-size: 0.72rem; padding: 2px 9px; font-weight: 800; }
 .pa-head p { margin: 0; color: $ink-300; font-size: 0.86rem; }
 .pa-list { display: flex; flex-direction: column; gap: $space-2; }
-.pa-card { display: flex; align-items: center; justify-content: space-between; gap: $space-3; background: $ink-900; border: 1px solid $ink-700; border-radius: 12px; padding: $space-3 $space-4; }
-.pa-info { display: flex; flex-direction: column; gap: 2px; }
+.pa-card { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: $space-3; background: $ink-900; border: 1px solid $ink-700; border-radius: 12px; padding: $space-3 $space-4; .btn { flex: none; white-space: nowrap; } }
+.pa-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 160px; overflow-wrap: anywhere; }
 .pa-info strong { color: $fg-dark; }
 .pa-info span { color: $ink-400; font-size: 0.82rem; }
 .tabs { display: flex; gap: $space-2; flex-wrap: wrap; }
-.tabs button { padding: $space-2 $space-4; border-radius: 10px; background: $ink-900; border: 1px solid $ink-700; color: $ink-300; cursor: pointer; font-weight: 700; &.active { border-color: $brand-orange; color: $brand-orange; background: rgba($brand-orange, 0.08); } }
+.tabs button { padding: $space-2 $space-4; border-radius: 10px; background: $ink-900; border: 1px solid $ink-700; color: $ink-300; cursor: pointer; font-weight: 700; &.active { border-color: $brand-orange; color: $brand-orange-text; background: rgba($brand-orange, 0.08); } }
 
 .list { display: flex; flex-direction: column; gap: $space-3; }
 .card { background: $ink-900; border: 1px solid $ink-700; border-radius: 14px; padding: $space-4; display: flex; flex-direction: column; gap: $space-3; }
@@ -227,18 +227,18 @@ onMounted(load)
 .card-top strong { color: $fg-dark; display: block; }
 .dir { color: $ink-400; font-size: 0.84rem; }
 .card-meta { display: flex; align-items: center; justify-content: space-between; gap: $space-3; }
-.modo { color: $ink-300; font-size: 0.85rem; i { color: $brand-orange; margin-right: 6px; } }
-.valor { color: $brand-orange; font-weight: 800; }
+.modo { color: $ink-300; font-size: 0.85rem; i { color: $brand-orange-text; margin-right: 6px; } }
+.valor { color: $brand-orange-text; font-weight: 800; }
 .card-assign { display: flex; align-items: center; gap: $space-3; flex-wrap: wrap; border-top: 1px solid $ink-700; padding-top: $space-3; }
 .card-assign label { color: $ink-400; font-size: 0.8rem; }
-.card-assign select { background: $ink-1000; border: 1px solid $ink-500; color: $fg-dark; border-radius: 8px; padding: 6px 10px; font-family: inherit; }
-.prov { color: $ink-300; font-size: 0.85rem; i { color: $brand-orange; margin-right: 6px; } }
-.guia-link, .ev { color: $brand-orange; font-size: 0.82rem; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
-.ev { color: $signal-green; }
+.card-assign select { background: $ink-1000; border: 1px solid $ink-600; color: $fg-dark; border-radius: 8px; padding: 6px 10px; font-family: inherit; }
+.prov { color: $ink-300; font-size: 0.85rem; i { color: $brand-orange-text; margin-right: 6px; } }
+.guia-link, .ev { color: $brand-orange-text; font-size: 0.82rem; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+.ev { color: $signal-green-text; }
 .badge { padding: 3px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; background: $ink-700; color: $ink-300; }
-.badge.estado-entregado { background: rgba(43,187,146,0.15); color: $signal-green; }
-.badge.estado-en_ruta { background: rgba(240,138,31,0.16); color: $brand-orange; }
-.badge.estado-asignado { background: rgba(84,132,255,0.16); color: $signal-blue; }
+.badge.estado-entregado { background: rgba(43,187,146,0.15); color: $signal-green-text; }
+.badge.estado-en_ruta { background: rgba(240,138,31,0.16); color: $brand-orange-text; }
+.badge.estado-asignado { background: rgba(84,132,255,0.16); color: $signal-blue-text; }
 .empty { color: $ink-400; text-align: center; padding: $space-6 0; }
 
 .btn { display: inline-flex; align-items: center; gap: $space-2; border-radius: 12px; padding: $space-3 $space-4; font-weight: 700; cursor: pointer; border: 1px solid transparent; }

@@ -1,6 +1,6 @@
 import APIBase from './httpBase'
 
-export type EstadoPaquete = 'importado' | 'pendiente_validacion' | 'validado' | 'facturado' | 'pagado' | 'despachado'
+export type EstadoPaquete = 'importado' | 'pendiente_validacion' | 'validado' | 'facturado' | 'pagado' | 'despachado' | 'anulado'
 
 /** Una caja ("warehouse") tal como la ve la bodega: datos del manifiesto, su cliente y su factura. */
 export interface Warehouse {
@@ -27,6 +27,8 @@ export interface Warehouse {
   instrucciones?: 'ninguna' | 'aereo' | 'maritimo' | 'terrestre'
   tipo?: 'ninguno' | 'refrigerado' | 'express'
   shipperNombre?: string
+  shipperId?: { _id: string; nombreOficial: string; codigoCasillero: string; cedulaRuc?: string; email?: string; telefono?: string; direccion?: string } | null
+  agenteId?: { _id: string; name: string } | null
   imagenUrl?: string
   firmaNombre?: string
   firmaUrl?: string
@@ -52,6 +54,7 @@ export interface Warehouse {
     email?: string
     direccion?: string
   } | null
+  anulacion?: { fecha: string; motivo: string; estadoPrevio: EstadoPaquete } | null
   facturaId?: {
     _id: string
     numeroFactura: string

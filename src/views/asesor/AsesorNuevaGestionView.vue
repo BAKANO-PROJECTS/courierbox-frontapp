@@ -147,7 +147,7 @@ onMounted(g.load)
   align-items: center;
   gap: 8px;
   font-size: 0.72rem;
-  color: $brand-orange;
+  color: $brand-orange-text;
   text-transform: uppercase;
   letter-spacing: 0.08em;
 }
@@ -231,7 +231,7 @@ onMounted(g.load)
   gap: $space-2;
   border: 1px solid rgba($signal-red, 0.4);
   background: rgba($signal-red, 0.12);
-  color: $signal-red;
+  color: $signal-red-text;
   border-radius: 14px;
   padding: $space-3 $space-4;
   font-family: inherit;

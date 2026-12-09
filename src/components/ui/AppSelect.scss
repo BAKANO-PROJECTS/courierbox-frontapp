@@ -36,8 +36,8 @@
   }
   &--sm &__trigger { padding: 0.45rem 0.7rem; font-size: 0.84rem; border-radius: 8px; }
 
-  &__value { flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; &.is-placeholder { color: $ink-500; } }
-  &__clear { flex: 0 0 auto; color: $ink-400; font-size: 0.8rem; padding: 2px 4px; border-radius: 6px; &:hover { color: $signal-red; background: rgba($signal-red, 0.12); } }
+  &__value { flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; &.is-placeholder { color: $ink-400; } }
+  &__clear { flex: 0 0 auto; color: $ink-400; font-size: 0.8rem; padding: 2px 4px; border-radius: 6px; &:hover { color: $signal-red-text; background: rgba($signal-red, 0.12); } }
   &__chevron { flex: 0 0 auto; color: $ink-400; font-size: 0.75rem; transition: transform $dur-base $ease-out-expo; }
   &.is-open &__chevron { transform: rotate(180deg); }
 
@@ -59,7 +59,7 @@
     margin: 0 0 $space-2; padding: 0 $space-3;
     border-radius: 8px; border: 1px solid rgba($ink-500, 0.25); background: $ink-850;
     > i { color: $ink-400; font-size: 0.8rem; }
-    input { flex: 1; min-height: 38px; border: none; background: transparent; color: $fg-dark; font: inherit; font-size: 0.9rem; outline: none; &::placeholder { color: $ink-500; } }
+    input { flex: 1; min-height: 38px; border: none; background: transparent; color: $fg-dark; font: inherit; font-size: 0.9rem; outline: none; &::placeholder { color: $ink-400; } }
     &:focus-within { border-color: rgba($brand-orange, 0.5); }
   }
 
@@ -72,18 +72,18 @@
     &-label { flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     &-hint { flex: 0 0 auto; color: $ink-400; font-size: 0.78rem; font-variant-numeric: tabular-nums; }
     &.is-active { background: rgba($ink-500, 0.22); color: $fg-dark; }
-    &.is-selected { color: $brand-orange; font-weight: 600; .app-select__option-hint { color: rgba($brand-orange, 0.8); } }
+    &.is-selected { color: $brand-orange-text; font-weight: 600; .app-select__option-hint { color: rgba($brand-orange, 0.8); } }
     &.is-selected.is-active { background: rgba($brand-orange, 0.14); }
     &.is-disabled { opacity: 0.45; cursor: not-allowed; }
   }
-  &__check { flex: 0 0 auto; color: $brand-orange; font-size: 0.8rem; }
-  &__empty { padding: 0.75rem 0.85rem; color: $ink-500; font-size: 0.86rem; }
+  &__check { flex: 0 0 auto; color: $brand-orange-text; font-size: 0.8rem; }
+  &__empty { padding: 0.75rem 0.85rem; color: $ink-400; font-size: 0.86rem; }
 
   &__action {
     display: flex; align-items: center; gap: $space-2; width: 100%;
     margin-top: $space-2; padding: 0.65rem 0.85rem;
     border-radius: 8px; border: 1px dashed rgba($brand-orange, 0.45); background: rgba($brand-orange, 0.06);
-    color: $brand-orange; font: inherit; font-size: 0.88rem; font-weight: 600; text-align: left; cursor: pointer;
+    color: $brand-orange-text; font: inherit; font-size: 0.88rem; font-weight: 600; text-align: left; cursor: pointer;
     transition: background $dur-fast ease;
     &:hover { background: rgba($brand-orange, 0.14); }
     span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

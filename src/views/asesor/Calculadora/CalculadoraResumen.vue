@@ -74,9 +74,9 @@ defineProps<{ result: FeeCalculationResult | null }>()
     background: rgba($brand-orange, 0.08);
     padding: $space-3 $space-4;
     border-radius: 12px;
-    color: $brand-orange;
+    color: $brand-orange-text;
 
-    strong { color: $brand-orange; font-size: 1.1rem; }
+    strong { color: $brand-orange-text; font-size: 1.1rem; }
   }
 
   &.breakdown {
@@ -90,7 +90,7 @@ defineProps<{ result: FeeCalculationResult | null }>()
     font-weight: 700;
     color: $fg-dark;
 
-    strong { font-size: 1.4rem; color: $brand-orange; }
+    strong { font-size: 1.4rem; color: $brand-orange-text; }
   }
 }
 
@@ -114,7 +114,7 @@ defineProps<{ result: FeeCalculationResult | null }>()
   justify-content: center;
   gap: $space-3;
   padding: $space-10 0;
-  color: $ink-500;
+  color: $ink-400;
 
   i { font-size: 2.5rem; opacity: 0.5; }
   p { margin: 0; font-size: 0.95rem; }

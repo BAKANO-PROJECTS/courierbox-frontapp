@@ -98,11 +98,11 @@ const saldo = computed(() => saldoPendiente(props.gestion))
 }
 
 .inline-row { display: flex; align-items: center; gap: $space-2; flex-wrap: wrap; }
-.orange { color: $brand-orange; font-weight: 700; }
-.red { color: $signal-red; font-weight: 700; }
-.green { color: $signal-green; font-weight: 700; }
+.orange { color: $brand-orange-text; font-weight: 700; }
+.red { color: $signal-red-text; font-weight: 700; }
+.green { color: $signal-green-text; font-weight: 700; }
 .muted { color: $ink-400; }
-.link { color: $brand-orange; word-break: break-all; }
+.link { color: $brand-orange-text; word-break: break-all; }
 
 .chip {
   padding: 3px 10px;
@@ -110,7 +110,7 @@ const saldo = computed(() => saldoPendiente(props.gestion))
   font-size: 0.72rem;
   font-weight: 700;
 
-  &.green { background: rgba($signal-green, 0.15); color: $signal-green; }
+  &.green { background: rgba($signal-green, 0.15); color: $signal-green-text; }
   &.muted { background: $ink-700; color: $ink-300; }
 }
 </style>

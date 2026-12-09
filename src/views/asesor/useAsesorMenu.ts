@@ -39,6 +39,7 @@ const PAGE_META: Record<string, { title: string; sub: string }> = {
   '/asesor/ordenes': { title: 'Histórico', sub: 'Órdenes anteriores en modo de solo lectura' },
   '/asesor/gestiones-compra': { title: 'Mis Gestiones de Compra', sub: 'Administra tus gestiones del mes' },
   '/asesor/gestiones-compra/nueva': { title: 'Nueva Venta', sub: 'Registra una nueva venta de compra' },
+  '/asesor/solicitudes': { title: 'Solicitudes web', sub: 'Pedidos que llegan desde la web' },
   '/asesor/contactos': { title: 'Contactos', sub: 'Gestiona el historial de tus clientes' },
 }
 
@@ -59,6 +60,10 @@ export function useAsesorMenu() {
     userDisplayName,
     userEmail: computed(() => authStore.currentUser?.email || ''),
     userInitial: computed(() => userDisplayName.value.charAt(0).toUpperCase()),
-    pageMeta: computed(() => PAGE_META[route.path] || { title: 'Asesor', sub: '' }),
+    // Detail pages (/contactos/:key, /gestiones-compra/:id) borrow their section's title.
+    pageMeta: computed(() => {
+      const section = Object.keys(PAGE_META).filter(k => k !== '/asesor' && route.path.startsWith(`${k}/`)).sort((a, b) => b.length - a.length)[0]
+      return PAGE_META[route.path] || (section && PAGE_META[section]) || { title: 'Asesor', sub: '' }
+    }),
   }
 }

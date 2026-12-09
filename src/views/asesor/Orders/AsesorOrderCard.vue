@@ -100,7 +100,7 @@ function formatDate(date: string) {
 .order-id {
   font-size: 0.8rem;
   font-weight: 700;
-  color: $brand-orange;
+  color: $brand-orange-text;
   background: rgba($brand-orange, 0.1);
   padding: 2px 8px;
   border-radius: 6px;
@@ -165,10 +165,10 @@ function formatDate(date: string) {
   letter-spacing: 0.03em;
 }
 
-.badge-amber { background: rgba($signal-amber, 0.12); color: $signal-amber; }
-.badge-blue { background: rgba($signal-blue, 0.12); color: $signal-blue; }
-.badge-green { background: rgba($signal-green, 0.12); color: $signal-green; }
-.badge-red { background: rgba($signal-red, 0.12); color: $signal-red; }
+.badge-amber { background: rgba($signal-amber, 0.12); color: $signal-amber-text; }
+.badge-blue { background: rgba($signal-blue, 0.12); color: $signal-blue-text; }
+.badge-green { background: rgba($signal-green, 0.12); color: $signal-green-text; }
+.badge-red { background: rgba($signal-red, 0.12); color: $signal-red-text; }
 .badge-gray { background: rgba($ink-500, 0.12); color: $ink-400; }
 .badge-purple { background: rgba(#a855f7, 0.12); color: light-dark(#7C3AED, #C084FC); }
 .badge-indigo { background: rgba(#6366f1, 0.12); color: light-dark(#4F46E5, #818CF8); }
@@ -176,6 +176,6 @@ function formatDate(date: string) {
 .order-total {
   font-size: 1.3rem;
   font-weight: 700;
-  color: $brand-orange;
+  color: $brand-orange-text;
 }
 </style>

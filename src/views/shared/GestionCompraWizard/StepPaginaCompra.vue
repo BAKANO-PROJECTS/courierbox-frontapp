@@ -89,10 +89,10 @@ defineExpose({
 .mode-chosen__info { display: flex; flex-direction: column; gap: 2px; }
 .mode-chosen__label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: $ink-400; }
 .mode-chosen__info strong { color: $fg-dark; font-size: 1rem; }
-.mode-chosen__hint { display: inline-flex; align-items: center; gap: 6px; color: $signal-green; font-size: 0.8rem; font-weight: 700; }
+.mode-chosen__hint { display: inline-flex; align-items: center; gap: 6px; color: $signal-green-text; font-size: 0.8rem; font-weight: 700; }
 .mode-card {
   display: flex; flex-direction: column; gap: $space-2; text-align: left;
-  padding: $space-4; border-radius: 14px; border: 2px solid $ink-500;
+  padding: $space-4; border-radius: 14px; border: 2px solid $ink-600;
   background: $ink-900; color: $fg-dark; cursor: pointer;
   transition: all 0.18s;
   &:hover { border-color: $ink-300; }
@@ -101,15 +101,15 @@ defineExpose({
 .mode-title { font-weight: 800; font-size: 0.95rem; }
 .mode-desc { color: $ink-300; font-size: 0.82rem; line-height: 1.4; }
 .mode-badge {
-  align-self: flex-start; font-size: 0.72rem; font-weight: 700; color: $brand-orange;
+  align-self: flex-start; font-size: 0.72rem; font-weight: 700; color: $brand-orange-text;
   background: rgba(240,138,31,0.12); border-radius: 999px; padding: 4px 10px;
 }
 .url-preview {
   display: flex; align-items: center; gap: $space-2;
   padding: $space-2 $space-4; background: $ink-700; border-radius: 8px;
 }
-.url-link { color: $brand-orange; font-size: 0.85rem; word-break: break-all; }
-.field-error { color: $signal-red; font-size: 0.82rem; }
+.url-link { color: $brand-orange-text; font-size: 0.85rem; word-break: break-all; }
+.field-error { color: $signal-red-text; font-size: 0.82rem; }
 
 @media (max-width: 720px) { .mode-grid { grid-template-columns: 1fr; } }
 </style>

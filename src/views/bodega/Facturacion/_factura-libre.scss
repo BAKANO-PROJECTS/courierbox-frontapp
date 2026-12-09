@@ -1,0 +1,72 @@
+// Campos de «Nueva factura»: etiqueta encima, control de 48 px y 16 px de
+// letra mínimo (iOS no hace zoom), todo en flex para que a 390 px no desborde.
+@use '@/styles/tokens/colors' as *;
+@use '@/styles/tokens/space' as *;
+
+.bloque {
+  display: flex;
+  flex-direction: column;
+  gap: $space-3;
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  margin: 0;
+
+  > legend, > h4 {
+    padding: 0;
+    margin: 0 0 $space-2;
+    font-size: 0.74rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: $ink-400;
+  }
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+
+  > label, > span { font-size: 0.8rem; color: $ink-400; }
+
+  input[type='text'], input[type='email'] {
+    width: 100%;
+    min-height: 48px;
+    padding: $space-2 $space-3;
+    border-radius: $radius-sm;
+    border: 1px solid rgba($ink-500, 0.25);
+    background: $ink-850;
+    color: $fg-dark;
+    font: inherit;
+    font-size: max(1rem, 1em);
+    font-variant-numeric: tabular-nums;
+
+    &:focus-visible { outline: 2px solid rgba($brand-orange, 0.6); outline-offset: 1px; }
+    &[aria-invalid='true'] { border-color: $signal-red; }
+  }
+}
+
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-2;
+  min-height: 48px;
+  color: $ink-200;
+  font-size: 0.9rem;
+  cursor: pointer;
+
+  input { width: 20px; height: 20px; accent-color: $brand-orange; }
+}
+
+.fila {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-3;
+  align-items: flex-end;
+
+  > .campo { flex: 1 1 140px; }
+}
+
+.vacio { margin: 0; color: $ink-400; font-size: 0.88rem; }

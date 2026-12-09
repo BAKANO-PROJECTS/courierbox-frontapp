@@ -147,7 +147,7 @@ async function guardar() {
   align-items: center;
   gap: $space-3;
   margin: $space-5 0 $space-3;
-  color: $ink-500;
+  color: $ink-400;
   font-size: 0.7rem;
   font-weight: 700;
   letter-spacing: 0.1em;
@@ -192,11 +192,11 @@ async function guardar() {
     font-size: 1rem;
 
     span { color: $ink-200; font-weight: 600; }
-    strong { color: $brand-orange; font-size: 1.5rem; line-height: 1.1; }
+    strong { color: $brand-orange-text; font-size: 1.5rem; line-height: 1.1; }
   }
 }
 .footer-cta { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
-.mail-note { margin: 0; color: $ink-500; font-size: 0.72rem; text-align: right; max-width: 340px; }
+.mail-note { margin: 0; color: $ink-400; font-size: 0.72rem; text-align: right; max-width: 340px; }
 
 @media (max-width: 640px) {
   .form-footer { flex-direction: column; align-items: stretch; }

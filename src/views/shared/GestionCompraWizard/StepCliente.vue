@@ -181,7 +181,7 @@ defineExpose({ isValid: () => !!store.formData.contactoId })
   display: flex;
   flex-direction: column;
   gap: $space-1;
-  border: 1px solid $ink-500;
+  border: 1px solid $ink-600;
   border-radius: 8px;
   overflow: hidden;
 }
@@ -225,7 +225,7 @@ defineExpose({ isValid: () => !!store.formData.contactoId })
   margin-left: auto;
   background: none;
   border: none;
-  color: $brand-orange;
+  color: $brand-orange-text;
   cursor: pointer;
   font-family: inherit;
   font-size: 0.85rem;
@@ -234,7 +234,7 @@ defineExpose({ isValid: () => !!store.formData.contactoId })
 
 .btn-toggle-create {
   background: none;
-  border: 1px dashed $ink-500;
+  border: 1px dashed $ink-600;
   color: $ink-300;
   padding: $space-2 $space-4;
   border-radius: 8px;
@@ -244,7 +244,7 @@ defineExpose({ isValid: () => !!store.formData.contactoId })
   font-family: inherit;
   font-size: 0.9rem;
 
-  &:hover { border-color: $brand-orange; color: $brand-orange; }
+  &:hover { border-color: $brand-orange; color: $brand-orange-text; }
 }
 
 @media (prefers-reduced-motion: reduce) {

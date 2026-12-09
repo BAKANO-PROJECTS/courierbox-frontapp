@@ -117,7 +117,7 @@ onMounted(e.load)
   align-self: flex-start;
   background: transparent;
   border: none;
-  color: $brand-orange;
+  color: $brand-orange-text;
   cursor: pointer;
   padding: 0;
   display: inline-flex;
@@ -161,9 +161,9 @@ onMounted(e.load)
   background: $ink-700;
   color: $ink-300;
 
-  &.estado-entregado { background: rgba($signal-green, 0.15); color: $signal-green; }
-  &.estado-en_ruta { background: rgba($brand-orange, 0.16); color: $brand-orange; }
-  &.estado-asignado { background: rgba($signal-blue, 0.16); color: $signal-blue; }
+  &.estado-entregado { background: rgba($signal-green, 0.15); color: $signal-green-text; }
+  &.estado-en_ruta { background: rgba($brand-orange, 0.16); color: $brand-orange-text; }
+  &.estado-asignado { background: rgba($signal-blue, 0.16); color: $signal-blue-text; }
 }
 
 .dir-link,
@@ -183,7 +183,7 @@ onMounted(e.load)
 .dir-link {
   border-color: rgba($brand-orange, 0.3);
 
-  .ext { margin-left: auto; color: $brand-orange; }
+  .ext { margin-left: auto; color: $brand-orange-text; }
 }
 
 .quick-actions { display: flex; gap: $space-3; }

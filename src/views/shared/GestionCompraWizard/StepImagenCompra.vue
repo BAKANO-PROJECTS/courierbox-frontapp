@@ -103,7 +103,7 @@ defineExpose({ isValid: () => true })
 .support-card {
   flex: 1 1 220px;
   display: flex; flex-direction: column; gap: 6px; text-align: left; cursor: pointer;
-  padding: $space-4 $space-4; background: $ink-900; border: 2px solid $ink-500; border-radius: 16px;
+  padding: $space-4 $space-4; background: $ink-900; border: 2px solid $ink-600; border-radius: 16px;
   color: $fg-dark; transition: all 0.18s;
   &:hover { border-color: $ink-300; }
   &.selected { border-color: $brand-orange; background: rgba(240,138,31,0.08); }
@@ -111,7 +111,7 @@ defineExpose({ isValid: () => true })
 .support-title { font-weight: 800; font-size: 0.95rem; }
 .support-desc { font-size: 0.84rem; color: $ink-300; line-height: 1.5; }
 .drop-zone {
-  border: 2px dashed $ink-500; border-radius: 18px;
+  border: 2px dashed $ink-600; border-radius: 18px;
   padding: $space-6 $space-5; display: flex; flex-direction: column;
   align-items: center; gap: $space-3; cursor: pointer;
   transition: border-color 0.18s, background 0.18s;
@@ -119,13 +119,13 @@ defineExpose({ isValid: () => true })
   &.has-file { border-style: solid; border-color: $brand-orange; padding: $space-5; }
 }
 .hidden { display: none; }
-.drop-icon { color: $brand-orange; font-size: 2.1rem; line-height: 1; }
+.drop-icon { color: $brand-orange-text; font-size: 2.1rem; line-height: 1; }
 .drop-text { color: $ink-300; text-align: center; margin: 0; line-height: 1.55; }
 .drop-hint { color: $ink-400; font-size: 0.82rem; margin: 0; }
 .preview-img { max-width: 100%; max-height: 280px; border-radius: 12px; object-fit: contain; }
 .btn-remove {
   background: rgba(229,72,77,0.15); border: 1px solid $signal-red;
-  color: $signal-red; padding: $space-1 $space-3; border-radius: 6px;
+  color: $signal-red-text; padding: $space-1 $space-3; border-radius: 6px;
   cursor: pointer; font-size: 0.82rem;
   &:hover { background: rgba(229,72,77,0.25); }
 }
@@ -138,12 +138,11 @@ defineExpose({ isValid: () => true })
 .notas-group { display: flex; flex-direction: column; gap: $space-2; }
 .field-label { color: $ink-300; font-size: 0.85rem; font-weight: 600; }
 .notas-input {
-  background: $ink-700; border: 1px solid $ink-500; border-radius: 8px;
+  background: $ink-700; border: 1px solid $ink-600; border-radius: 8px;
   color: $fg-dark; padding: $space-3; outline: none; resize: vertical;
   font-size: 0.9rem; line-height: 1.5;
   &:focus { border-color: $brand-orange; }
 }
-.field-error { color: $signal-red; font-size: 0.82rem; }
+.field-error { color: $signal-red-text; font-size: 0.82rem; }
 
-@media (max-width: 720px) { .support-grid { flex-direction: column; } }
 </style>

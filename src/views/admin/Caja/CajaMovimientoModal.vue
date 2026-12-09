@@ -197,7 +197,7 @@ defineExpose({
   padding: 0.75rem 1rem;
   border-radius: 12px;
   background: rgba($brand-orange, 0.12);
-  color: $brand-orange;
+  color: $brand-orange-text;
 }
 
 .client-box { position: relative; }

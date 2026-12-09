@@ -114,10 +114,6 @@ onMounted(async () => {
 <template>
   <div class="page-shell">
     <header class="page-header">
-      <div>
-        <h2 class="page-title">Ventas de productos</h2>
-        <p class="page-subtitle">Inventario propio, ventas, crédito y recordatorios de cobro</p>
-      </div>
 
       <label class="mes">
         <span>Mes</span>
@@ -242,4 +238,6 @@ onMounted(async () => {
     &:not(.on) em { background: rgba($ink-500, 0.2); }
   }
 }
+/* El título vive en la barra superior: aquí sólo quedan las acciones. */
+.page-header { justify-content: flex-end; }
 </style>

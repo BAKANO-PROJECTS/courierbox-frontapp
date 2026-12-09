@@ -129,11 +129,11 @@ function activate(stat: OperationalStat) {
     background: rgba($brand-orange, 0.07);
     border-color: rgba($brand-orange, 0.22);
 
-    .stat-label i { color: $brand-orange; }
-    .stat-figure strong { color: $brand-orange; }
+    .stat-label i { color: $brand-orange-text; }
+    .stat-figure strong { color: $brand-orange-text; }
   }
 
-  &.is-missing .stat-figure strong { color: $ink-500; }
+  &.is-missing .stat-figure strong { color: $ink-400; }
 }
 
 .stat-head {

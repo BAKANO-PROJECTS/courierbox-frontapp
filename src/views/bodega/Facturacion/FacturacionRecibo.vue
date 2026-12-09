@@ -70,14 +70,14 @@ const whatsappFactura = computed(() =>
   background: rgba($signal-green, 0.06);
   transition: border-color $dur-base ease, background $dur-base ease;
 
-  &__icon { font-size: 1.6rem; color: $signal-green; }
+  &__icon { font-size: 1.6rem; color: $signal-green-text; }
   &__body { flex: 1 1 260px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
   &__body .muted { white-space: normal; }
-  &__links { display: flex; gap: $space-4; font-size: 0.82rem; a { color: $brand-orange; text-decoration: none; display: inline-flex; gap: 6px; align-items: center; } }
+  &__links { display: flex; gap: $space-4; font-size: 0.82rem; a { color: $brand-orange-text; text-decoration: none; display: inline-flex; gap: 6px; align-items: center; } }
   &__actions { display: flex; gap: $space-3; flex-wrap: wrap; }
 
-  &.sri-proceso { border-color: rgba($signal-amber, 0.4); background: rgba($signal-amber, 0.06); .receipt__icon { color: $signal-amber; } }
-  &.sri-error { border-color: rgba($signal-red, 0.4); background: rgba($signal-red, 0.06); .receipt__icon { color: $signal-red; } }
+  &.sri-proceso { border-color: rgba($signal-amber, 0.4); background: rgba($signal-amber, 0.06); .receipt__icon { color: $signal-amber-text; } }
+  &.sri-error { border-color: rgba($signal-red, 0.4); background: rgba($signal-red, 0.06); .receipt__icon { color: $signal-red-text; } }
   &.sri-neutro { border-color: rgba($ink-500, 0.3); background: $ink-900; .receipt__icon { color: $ink-400; } }
 }
 

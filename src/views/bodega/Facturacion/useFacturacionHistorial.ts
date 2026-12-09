@@ -2,6 +2,7 @@ import { computed, ref, watch, type Ref } from 'vue'
 import { facturacionApi, type FacturaDetalle, type FacturaEmitida, type FacturaHistorial } from '@/services/facturacion.api'
 import { useToastStore } from '@/stores/toast.store'
 import { errorMsg, SRI_UI } from './facturacion.ui'
+import { estaVencida } from './facturaLibre.calculo'
 
 /**
  * Lo ya emitido: historial con filtro por estado SRI, anuladas, detalle de una
@@ -36,11 +37,12 @@ export function useFacturacionHistorial(deps: { lastFactura: Ref<FacturaEmitida 
   }
 
   /** Filtro por estado en el SRI dentro de «Facturadas». */
-  const filtroSri = ref<'todas' | 'autorizadas' | 'proceso' | 'rechazadas'>('todas')
+  const filtroSri = ref<'todas' | 'autorizadas' | 'proceso' | 'rechazadas' | 'vencidas'>('todas')
 
   const facturasFiltradas = computed(() => {
     const f = filtroSri.value
     if (f === 'todas') return facturas.value
+    if (f === 'vencidas') return facturas.value.filter((x) => estaVencida(x))
     return facturas.value.filter((x) => {
       const t = SRI_UI[x.estadoSri]?.tono
       if (f === 'autorizadas') return x.estadoSri === 'autorizado'
@@ -53,6 +55,7 @@ export function useFacturacionHistorial(deps: { lastFactura: Ref<FacturaEmitida 
     autorizadas: facturas.value.filter((x) => x.estadoSri === 'autorizado').length,
     proceso: facturas.value.filter((x) => SRI_UI[x.estadoSri]?.tono === 'proceso').length,
     rechazadas: facturas.value.filter((x) => SRI_UI[x.estadoSri]?.tono === 'error').length,
+    vencidas: facturas.value.filter((x) => estaVencida(x)).length,
   }))
 
   async function cargarHistorial() {

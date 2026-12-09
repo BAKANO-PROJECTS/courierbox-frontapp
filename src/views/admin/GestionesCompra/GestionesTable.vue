@@ -104,10 +104,10 @@ const emit = defineEmits<{ open: [id: string]; nueva: [] }>()
 .client-email { display: block; font-size: 0.75rem; }
 .muted { color: $ink-400; }
 
-.amount { color: $brand-orange; font-weight: 700; }
+.amount { color: $brand-orange-text; font-weight: 700; }
 .amount-sm { font-weight: 600; }
 
-.badge-confirmed { margin-left: 6px; color: $signal-green; font-weight: 800; }
+.badge-confirmed { margin-left: 6px; color: $signal-green-text; font-weight: 800; }
 
 .estado-badge {
   display: inline-flex;
@@ -118,9 +118,9 @@ const emit = defineEmits<{ open: [id: string]; nueva: [] }>()
   font-weight: 700;
 
   &.estado-activa,
-  &.estado-completado { background: rgba($signal-green, 0.15); color: $signal-green; }
+  &.estado-completado { background: rgba($signal-green, 0.15); color: $signal-green-text; }
   &.estado-borrador { background: rgba($ink-500, 0.18); color: $ink-300; }
-  &.estado-cancelado { background: rgba($signal-red, 0.15); color: $signal-red; }
+  &.estado-cancelado { background: rgba($signal-red, 0.15); color: $signal-red-text; }
 }
 
 .empty-state {

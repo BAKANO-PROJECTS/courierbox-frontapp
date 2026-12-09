@@ -51,10 +51,6 @@ onMounted(p.loadAll)
 <template>
   <div class="providers-page">
     <div class="page-header">
-      <div>
-        <h1 class="page-title">Proveedores</h1>
-        <p class="page-subtitle">Crea, edita y conecta proveedores con costos y envíos</p>
-      </div>
       <div class="header-actions">
         <button class="btn-secondary" type="button" @click="router.push({ name: 'AdminCostos' })">Ir a costos</button>
         <button class="btn-primary" type="button" @click="openCreate">
@@ -167,8 +163,6 @@ onMounted(p.loadAll)
   @media (max-width: 900px) { flex-direction: column; align-items: stretch; }
 }
 
-.page-title { font-size: 1.5rem; font-weight: 700; margin: 0 0 $space-1; }
-.page-subtitle { margin: 0; color: $ink-400; }
 
 .stats-grid {
   display: grid;
@@ -189,7 +183,7 @@ onMounted(p.loadAll)
 
   &--accent {
     border-color: rgba($brand-orange, 0.35);
-    strong { color: $brand-orange; }
+    strong { color: $brand-orange-text; }
   }
 }
 
@@ -259,4 +253,6 @@ onMounted(p.loadAll)
     padding-block: $space-8;
   }
 }
+/* El título vive en la barra superior: aquí sólo quedan las acciones. */
+.page-header { justify-content: flex-end; }
 </style>

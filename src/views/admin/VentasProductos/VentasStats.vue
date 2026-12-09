@@ -57,14 +57,14 @@ const vencidas = computed(() => props.vp.recordatorios.filter((r: any) => r.venc
   background: rgba($ink-1000, 0.35);
 
   span { font-size: 0.68rem; letter-spacing: 0.06em; text-transform: uppercase; color: $ink-400; }
-  strong { font-size: 1.15rem; color: $brand-orange; font-variant-numeric: tabular-nums; }
+  strong { font-size: 1.15rem; color: $brand-orange-text; font-variant-numeric: tabular-nums; }
   em { font-size: 0.7rem; font-style: normal; color: $ink-400; }
 
   &.alerta {
     border-color: rgba($signal-red, 0.35);
-    strong { color: $signal-red; }
+    strong { color: $signal-red-text; }
   }
 
-  .negativo { color: $signal-red; }
+  .negativo { color: $signal-red-text; }
 }
 </style>

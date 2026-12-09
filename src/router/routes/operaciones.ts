@@ -51,6 +51,12 @@ export const operacionesRoutes: RouteRecordRaw[] = [
         meta: { title: "Bodega · Nuevo warehouse · Courier Box" },
       },
       {
+        path: "warehouses/:id/editar",
+        name: "BodegaWarehouseEditar",
+        component: () => import("@/views/admin/AdminWarehouseNuevoView.vue"),
+        meta: { title: "Bodega · Editar warehouse · Courier Box" },
+      },
+      {
         path: "warehouses",
         name: "BodegaWarehouses",
         component: () => import("@/views/admin/AdminWarehousesView.vue"),
@@ -75,6 +81,13 @@ export const operacionesRoutes: RouteRecordRaw[] = [
         meta: { title: "Bodega · Motorizados · Courier Box" },
       },
     ],
+  },
+  {
+    // Comprobante de un pago, fuera de los layouts: negro sobre blanco para imprimir o guardar en el teléfono.
+    path: "/comprobante-pago/:id",
+    name: "ComprobantePagoPrint",
+    component: () => import("@/views/PagoComprobantePrintView.vue"),
+    meta: { requiresAuth: true, requiresBodega: true, hideNavigation: true, title: "Comprobante de pago · Courier Box" },
   },
   {
     // Hoja de etiquetas fuera de los layouts: sólo las etiquetas y la barra para imprimir.

@@ -73,7 +73,7 @@ const emit = defineEmits<{ 'set-default': [id: string]; remove: [id: string] }>(
   padding: 3px 8px;
   border-radius: 20px;
   background: rgba($brand-orange, 0.12);
-  color: $brand-orange;
+  color: $brand-orange-text;
 }
 
 .config-desc {

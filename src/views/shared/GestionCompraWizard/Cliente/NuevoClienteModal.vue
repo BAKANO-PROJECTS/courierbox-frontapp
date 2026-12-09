@@ -129,7 +129,7 @@ function onPhoneInput(event: Event) {
 .history-label {
   display: inline-flex;
   margin-bottom: 2px;
-  color: $brand-orange;
+  color: $brand-orange-text;
   font-size: 0.72rem;
   font-weight: 700;
   text-transform: uppercase;
@@ -139,7 +139,7 @@ function onPhoneInput(event: Event) {
 .btn-close {
   background: transparent;
   border: 1px solid rgba($brand-orange, 0.25);
-  color: $brand-orange;
+  color: $brand-orange-text;
   border-radius: 12px;
   padding: $space-2 $space-3;
   cursor: pointer;
@@ -190,7 +190,7 @@ function onPhoneInput(event: Event) {
 
 .phone-prefix {
   padding: $space-3 $space-4;
-  color: $brand-orange;
+  color: $brand-orange-text;
   font-weight: 800;
   border-right: 1px solid rgba($ink-500, 0.18);
   min-width: 74px;
@@ -209,7 +209,7 @@ function onPhoneInput(event: Event) {
 
 .phone-hint { color: $ink-400; font-size: 0.75rem; }
 
-.field-error { color: $signal-red; font-size: 0.82rem; margin: 0; }
+.field-error { color: $signal-red-text; font-size: 0.82rem; margin: 0; }
 
 .modal-actions-row {
   display: flex;

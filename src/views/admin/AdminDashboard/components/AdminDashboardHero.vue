@@ -59,7 +59,7 @@ const chips = computed(() => ([
     font-size: 0.72rem;
     text-transform: uppercase;
     letter-spacing: 0.12em;
-    color: $brand-orange;
+    color: $brand-orange-text;
     font-weight: 700;
   }
 

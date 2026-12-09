@@ -89,7 +89,7 @@ const shift = (by: number) => {
 
     &:hover {
       background: rgba($brand-orange, 0.2);
-      color: $brand-orange;
+      color: $brand-orange-text;
     }
   }
 }
@@ -130,7 +130,7 @@ const shift = (by: number) => {
     &.in-range {
       background: rgba($brand-orange, 0.15);
       border-radius: 0;
-      color: $brand-orange;
+      color: $brand-orange-text;
     }
 
     &.selected {

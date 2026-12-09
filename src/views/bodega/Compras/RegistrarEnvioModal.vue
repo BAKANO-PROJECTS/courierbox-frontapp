@@ -190,33 +190,33 @@ async function confirmar() {
   font-size: 0.72rem;
   font-weight: 700;
   background: rgba($brand-orange, 0.14);
-  color: $brand-orange;
+  color: $brand-orange-text;
 
-  &.ready { background: rgba($signal-green, 0.14); color: $signal-green; }
+  &.ready { background: rgba($signal-green, 0.14); color: $signal-green-text; }
 }
 
 .fotos { display: flex; flex-wrap: wrap; gap: $space-3; }
 .foto { position: relative; width: 100px; height: 100px; border-radius: 12px; overflow: hidden; border: 2px solid $ink-700; background: $ink-1000; }
 .foto img { width: 100%; height: 100%; object-fit: cover; }
 .foto .rm { position: absolute; top: 4px; right: 4px; background: rgba(0,0,0,0.6); border: none; color: #fff; border-radius: 8px; width: 22px; height: 22px; cursor: pointer; &:disabled { opacity: 0.4; cursor: not-allowed; } }
-.foto.add { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; border: 2px dashed $ink-500; color: $ink-400; cursor: pointer; i { font-size: 1.1rem; color: $brand-orange; } span { font-size: 0.72rem; } }
+.foto.add { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; border: 2px dashed $ink-600; color: $ink-400; cursor: pointer; i { font-size: 1.1rem; color: $brand-orange-text; } span { font-size: 0.72rem; } }
 
 /* The border is the at-a-glance answer to "which ones are not saved yet?". */
 .foto.uploading { border-color: $brand-orange; }
 .foto.done { border-color: $signal-green; }
 .foto.error { border-color: $signal-red; }
 
-.foto-tag { position: absolute; left: 4px; bottom: 4px; display: inline-flex; align-items: center; gap: 4px; background: rgba(0,0,0,0.65); color: $brand-orange; font-size: 0.62rem; font-weight: 700; padding: 2px 6px; border-radius: 6px; }
-.foto.done .foto-tag { color: $signal-green; }
-.foto.error .foto-tag { color: $signal-red; }
+.foto-tag { position: absolute; left: 4px; bottom: 4px; display: inline-flex; align-items: center; gap: 4px; background: rgba(0,0,0,0.65); color: $brand-orange-text; font-size: 0.62rem; font-weight: 700; padding: 2px 6px; border-radius: 6px; }
+.foto.done .foto-tag { color: $signal-green-text; }
+.foto.error .foto-tag { color: $signal-red-text; }
 .foto.pending .foto-tag { color: #B7B6B0; }
 
 .hint-sm { color: $ink-400; font-size: 0.76rem; }
 .hidden { display: none; }
 .chips { display: flex; flex-wrap: wrap; gap: $space-2; }
-.chip { padding: 6px 12px; border-radius: 999px; background: $ink-1000; border: 1px solid $ink-500; color: $ink-300; cursor: pointer; font-size: 0.82rem; font-weight: 600; &.selected { border-color: $brand-orange; background: rgba($brand-orange, 0.1); color: $brand-orange; } }
-.eta-input, textarea { background: $ink-1000; border: 1px solid $ink-500; border-radius: 10px; color: $fg-dark; padding: $space-3; font-family: inherit; outline: none; &:focus { border-color: $brand-orange; } }
-.preview-toggle { align-self: flex-start; background: transparent; border: none; color: $brand-orange; cursor: pointer; display: inline-flex; align-items: center; gap: $space-2; font-weight: 700; font-size: 0.88rem; padding: 0; }
+.chip { padding: 6px 12px; border-radius: 999px; background: $ink-1000; border: 1px solid $ink-600; color: $ink-300; cursor: pointer; font-size: 0.82rem; font-weight: 600; &.selected { border-color: $brand-orange; background: rgba($brand-orange, 0.1); color: $brand-orange-text; } }
+.eta-input, textarea { background: $ink-1000; border: 1px solid $ink-600; border-radius: 10px; color: $fg-dark; padding: $space-3; font-family: inherit; outline: none; &:focus { border-color: $brand-orange; } }
+.preview-toggle { align-self: flex-start; background: transparent; border: none; color: $brand-orange-text; cursor: pointer; display: inline-flex; align-items: center; gap: $space-2; font-weight: 700; font-size: 0.88rem; padding: 0; }
 .email-preview { border: 1px solid $ink-700; border-radius: 12px; overflow: hidden; }
 .ep-banner { background: #f57c00; color: #fff; padding: $space-4; font-weight: 800; }
 .ep-inner { background: #1a1a1a; color: #e0e0e0; padding: $space-4; }
@@ -225,8 +225,8 @@ async function confirmar() {
 .ep-fotos { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; img { width: 46%; border-radius: 8px; border: 1px solid #333; } }
 .ep-nota { color: #aaa; }
 .ep-btn { background: #f57c00; color: #fff; text-align: center; padding: 12px; border-radius: 8px; font-weight: bold; margin-top: 12px; }
-.ep-page { display: inline-flex; align-items: center; gap: 6px; color: $brand-orange; text-decoration: none; padding: $space-3; font-size: 0.85rem; }
-.err { color: $signal-red; font-size: 0.85rem; margin: 0; }
+.ep-page { display: inline-flex; align-items: center; gap: 6px; color: $brand-orange-text; text-decoration: none; padding: $space-3; font-size: 0.85rem; }
+.err { color: $signal-red-text; font-size: 0.85rem; margin: 0; }
 .rm-foot { display: flex; justify-content: flex-end; gap: $space-3; }
 
 .btn { display: inline-flex; align-items: center; gap: $space-2; border-radius: 12px; padding: $space-3 $space-4; font-weight: 700; cursor: pointer; border: 1px solid transparent; }

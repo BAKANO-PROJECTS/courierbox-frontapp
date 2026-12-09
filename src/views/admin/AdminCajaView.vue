@@ -87,10 +87,6 @@ onMounted(caja.load)
 <template>
   <div class="page-shell">
     <div class="page-header caja-header">
-      <div>
-        <h2 class="page-title">Caja</h2>
-        <p class="page-subtitle">Control claro de ingresos, egresos y balance operativo</p>
-      </div>
       <button class="btn-primary" type="button" @click="showMovimientoModal = true">
         <i class="fa-solid fa-plus" /> Nuevo movimiento
       </button>
@@ -160,7 +156,7 @@ onMounted(caja.load)
 
 .caja-header {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end; // the title lives in the top bar
   align-items: end;
   gap: $space-4;
   flex-wrap: wrap;

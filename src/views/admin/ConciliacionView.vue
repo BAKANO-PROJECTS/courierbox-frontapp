@@ -3,7 +3,7 @@
 import { computed, nextTick, onMounted, ref } from 'vue'
 import AppButton from '@/components/ui/AppButton.vue'
 import AppConfirmModal from '@/components/ui/AppConfirmModal.vue'
-import type { PagoFactura } from '@/services/pagos_factura.api'
+import { pagosFacturaApi, type PagoFactura } from '@/services/pagos_factura.api'
 import { useToastStore } from '@/stores/toast.store'
 import { formatCount, formatCurrency } from '@/utils/format'
 import CargarCsv from './Conciliacion/CargarCsv.vue'
@@ -36,10 +36,22 @@ function teclaTab(e: KeyboardEvent, i: number) {
 }
 
 const nuevoPago = ref(false)
-function pagoCreado(numero: string) {
+function pagoCreado(pago: PagoFactura) {
   nuevoPago.value = false
-  toast.showNotification(`${numero} registrado, queda por verificar`, 'success')
+  toast.showNotification(`${pago.numero} registrado, queda por verificar`, 'success')
   if (p.estado.value === 'por_verificar') p.cargar()
+}
+
+const enviando = ref('')
+async function enviarEmail(pago: PagoFactura) {
+  enviando.value = pago._id
+  try {
+    toast.showNotification(`Comprobante ${pago.numero} enviado a ${await pagosFacturaApi.enviarEmail(pago._id)}`, 'success')
+  } catch (e: any) {
+    toast.showNotification(e?.data?.error || e?.message || 'No se pudo enviar el email', 'error')
+  } finally {
+    enviando.value = ''
+  }
 }
 
 // Una acción a la vez: verificar, devolver o anular uno, o verificar la selección.
@@ -85,20 +97,15 @@ onMounted(() => {
 
 <template>
   <div class="pagos-view">
-    <header class="cabecera">
-      <div>
-        <h1>Pagos</h1>
-        <p>Verifica los pagos de facturas y concílialos con el banco.</p>
+    <div class="barra">
+      <div class="tabs" role="tablist" aria-label="Estado de los pagos">
+        <button
+          v-for="(t, i) in tabs" :id="`tab-${t.id}`" :key="t.id" type="button" role="tab"
+          :aria-selected="tab === t.id" :tabindex="tab === t.id ? 0 : -1"
+          @click="elegirTab(t.id)" @keydown="teclaTab($event, i)"
+        >{{ t.label }}</button>
       </div>
       <AppButton size="sm" data-test="nuevo-pago" @click="nuevoPago = true"><i class="fa-solid fa-plus" aria-hidden="true" /> Nuevo pago</AppButton>
-    </header>
-
-    <div class="tabs" role="tablist" aria-label="Estado de los pagos">
-      <button
-        v-for="(t, i) in tabs" :id="`tab-${t.id}`" :key="t.id" type="button" role="tab"
-        :aria-selected="tab === t.id" :tabindex="tab === t.id ? 0 : -1"
-        @click="elegirTab(t.id)" @keydown="teclaTab($event, i)"
-      >{{ t.label }}</button>
     </div>
 
     <div role="tabpanel" :aria-labelledby="`tab-${tab}`" class="panel">
@@ -107,7 +114,7 @@ onMounted(() => {
         <PagosFiltros :filtros="p.filtros" :cuentas="p.cuentas.value" :agentes="p.agentes.value" @limpiar="p.limpiarFiltros" />
         <PagosTabla
           :pagos="p.pagos.value" :estado="p.estado.value" :cargando="p.cargando.value" :seleccion="p.seleccion.value" :todos="p.todos.value" :vacio="tabActual?.vacio ?? ''"
-          @alternar="p.alternar" @alternar-todos="p.alternarTodos" @accion="abrirAccion"
+          :enviando="enviando" @alternar="p.alternar" @alternar-todos="p.alternarTodos" @accion="abrirAccion" @email="enviarEmail"
         />
         <footer class="pie" aria-live="polite">
           <span><strong>{{ formatCount(p.totales.value.count) }}</strong> pago(s) {{ tabActual?.label.toLowerCase() }} · <strong>{{ formatCurrency(p.totales.value.monto) }}</strong></span>
@@ -142,15 +149,14 @@ onMounted(() => {
 @use '@/styles/tokens/colors' as *;
 @use '@/styles/tokens/space' as *;
 
-.pagos-view { display: flex; flex-direction: column; gap: $space-4; padding: $space-6 0 $space-12; color: $fg-dark; }
-.cabecera { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: $space-4;
-  h1 { margin: 0 0 $space-1; font-size: 1.8rem; } p { margin: 0; color: $ink-400; } }
+.pagos-view { display: flex; flex-direction: column; gap: $space-4; padding-bottom: $space-12; color: $fg-dark; }
+.barra { display: flex; flex-wrap: wrap-reverse; align-items: center; justify-content: flex-end; gap: $space-3; } // phone: the button sits above the tabs
 
-.tabs { display: flex; gap: $space-1; overflow-x: auto; border-bottom: 1px solid rgba($ink-500, 0.2); scrollbar-width: none;
+.tabs { flex: 1 1 320px; min-width: 0; display: flex; gap: $space-1; overflow-x: auto; border-bottom: 1px solid rgba($ink-500, 0.2); scrollbar-width: none;
   [role='tab'] { position: relative; flex: none; padding: $space-3 $space-4; border: 0; background: none; color: $ink-400; font: inherit; font-size: 0.92rem; cursor: pointer;
     &:hover { color: $fg-dark; }
     &:focus-visible { outline: 2px solid $brand-orange; outline-offset: -2px; border-radius: $radius-sm; }
-    &[aria-selected='true'] { color: $brand-orange;
+    &[aria-selected='true'] { color: $brand-orange-text;
       &::after { content: ''; position: absolute; inset: auto 0 0; border-block-end: 3px solid $brand-orange; } } } }
 
 .panel { display: flex; flex-direction: column; gap: $space-4; }
@@ -162,5 +168,5 @@ onMounted(() => {
 .motivo { display: flex; flex-direction: column; gap: 6px; margin-top: $space-3; text-align: left; color: $ink-400; font-size: 0.8rem;
   textarea { resize: vertical; min-height: 80px; padding: $space-3; border-radius: $radius-sm; border: 1px solid rgba($ink-500, 0.3); background: $ink-850; color: $fg-dark; font: inherit; font-size: 0.9rem;
     &:focus-visible { outline: 2px solid $brand-orange; outline-offset: 1px; } }
-  small { color: $signal-amber; } }
+  small { color: $signal-amber-text; } }
 </style>

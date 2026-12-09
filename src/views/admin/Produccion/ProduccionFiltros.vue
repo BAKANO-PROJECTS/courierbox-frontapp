@@ -59,7 +59,7 @@ const opciones: { value: Periodo; label: string }[] = [
   transition: background $dur-fast ease, border-color $dur-fast ease, color $dur-fast ease;
 
   &:hover { border-color: rgba($brand-orange, .5); color: $fg-dark; }
-  &.active { background: rgba($brand-orange, .14); border-color: $brand-orange; color: $brand-orange; }
+  &.active { background: rgba($brand-orange, .14); border-color: $brand-orange; color: $brand-orange-text; }
   &:focus-visible { outline: 2px solid $brand-orange; outline-offset: 2px; }
 }
 .rango { display: flex; flex-wrap: wrap; gap: $space-4; > * { flex: 1 1 200px; max-width: 280px; } }

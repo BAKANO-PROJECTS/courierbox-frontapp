@@ -51,12 +51,12 @@ function confirmar() {
   padding-top: $space-4;
   border-top: 1px solid rgba($signal-red, 0.3);
 
-  label { color: $signal-red; font-weight: 700; }
+  label { color: $signal-red-text; font-weight: 700; }
 }
 
 textarea {
   background: $ink-1000;
-  border: 1px solid $ink-500;
+  border: 1px solid $ink-600;
   border-radius: 10px;
   color: $fg-dark;
   padding: $space-3;
@@ -76,7 +76,7 @@ textarea {
   border-radius: 10px;
   padding: $space-3 $space-4;
   background: rgba($signal-red, 0.12);
-  color: $signal-red;
+  color: $signal-red-text;
   font-family: inherit;
   font-weight: 800;
   cursor: pointer;

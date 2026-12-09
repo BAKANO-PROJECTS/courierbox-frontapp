@@ -109,7 +109,7 @@ const emit = defineEmits<{ close: []; confirmar: []; retry: [] }>()
   justify-content: center;
   font-size: 1.4rem;
 
-  &.warn { background: rgba($brand-orange, 0.14); color: $brand-orange; }
+  &.warn { background: rgba($brand-orange, 0.14); color: $brand-orange-text; }
 }
 
 </style>

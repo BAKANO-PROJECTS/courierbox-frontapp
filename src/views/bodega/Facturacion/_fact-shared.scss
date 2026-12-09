@@ -53,9 +53,9 @@
   border-radius: $radius-pill;
   font-size: 0.74rem;
   font-weight: 700;
-  &--ok { background: rgba($signal-green, 0.14); color: $signal-green; }
-  &--proceso { background: rgba($signal-amber, 0.16); color: $signal-amber; }
-  &--error { background: rgba($signal-red, 0.16); color: $signal-red; }
+  &--ok { background: rgba($signal-green, 0.14); color: $signal-green-text; }
+  &--proceso { background: rgba($signal-amber, 0.16); color: $signal-amber-text; }
+  &--error { background: rgba($signal-red, 0.16); color: $signal-red-text; }
   &--neutro { background: rgba($ink-500, 0.25); color: $ink-300; }
 }
 
@@ -66,7 +66,7 @@
   gap: $space-3;
   padding: $space-8;
   margin: 0;
-  color: $ink-500;
+  color: $ink-400;
   font-size: 0.88rem;
 }
 
@@ -74,13 +74,13 @@
   background: none;
   border: none;
   padding: 0;
-  color: $brand-orange;
+  color: $brand-orange-text;
   font: inherit;
   font-size: 0.82rem;
   cursor: pointer;
 
   &:hover { text-decoration: underline; }
-  &--peligro { color: $signal-red; }
+  &--peligro { color: $signal-red-text; }
 }
 
 .btn {
@@ -100,7 +100,7 @@
   &.wa {
     background: rgba(37, 211, 102, 0.14);
     border-color: rgba(37, 211, 102, 0.4);
-    color: $signal-green;
+    color: $signal-green-text;
 
     &:hover { background: rgba(37, 211, 102, 0.22); }
   }

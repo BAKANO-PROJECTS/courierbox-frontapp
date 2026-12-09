@@ -154,7 +154,6 @@ $cream: $ink-100;
   padding: 0 $space-3;
   border: 1px solid rgba($cream, 0.24);
   color: $cream;
-  color-scheme: dark;
   background: $ink-1000;
 }
 
@@ -173,7 +172,7 @@ $cream: $ink-100;
 
 .period-divider {
   align-self: center;
-  color: rgba($cream, 0.46);
+  color: $ink-400;
   font-size: 0.75rem;
   white-space: nowrap;
 }

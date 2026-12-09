@@ -6,20 +6,29 @@
  */
 import { computed, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
+import AppButton from '@/components/ui/AppButton.vue'
 import AppSelect from '@/components/ui/AppSelect.vue'
 import AppDatePicker from '@/components/ui/AppDatePicker.vue'
 import AppSkeleton from '@/components/ui/AppSkeleton.vue'
 import type { Warehouse } from '@/services/paquetes.api'
-import { formatDate } from '@/utils/format'
+import { useAuthStore } from '@/stores/auth.store'
 import WarehouseDetalleModal from './Warehouses/WarehouseDetalleModal.vue'
 import { ESTADO_UI, useWarehouses } from './Warehouses/useWarehouses'
+import WarehousesTabla from './Warehouses/WarehousesTabla.vue'
+import AnularWarehouseModal from './Warehouses/AnularWarehouseModal.vue'
+import { useAnularWarehouse } from './Warehouses/useAnularWarehouse'
 
 const w = useWarehouses()
 const route = useRoute()
+const an = useAnularWarehouse(() => w.cargar())
+const auth = useAuthStore()
+const puedeAnular = computed(() => ['admin', 'gerencia', 'superadmin'].includes(auth.userRole ?? ''))
 
 /** La bodega factura en su propio panel; el admin, en el suyo. */
 const enBodega = computed(() => route.path.startsWith('/bodega'))
-const facturarUrl = (p: Warehouse | null) => {
+const base = computed(() => (enBodega.value ? '/bodega/warehouses' : '/admin/warehouses'))
+const editarUrl = (p: Warehouse | null): string => (p ? `${base.value}/${p._id}/editar` : '')
+const facturarUrl = (p: Warehouse | null): string => {
   if (!p) return ''
   const base = enBodega.value ? '/bodega/facturacion' : '/admin/facturacion'
   const q = p.masterClienteId?.codigoCasillero || ''
@@ -49,9 +58,12 @@ onMounted(() => {
   <div class="wh">
     <header class="head">
       <div>
-        <h1>Warehouses</h1>
+        <h1 class="shell-dup">Warehouses</h1>
         <p>Cada caja que entró con su WR. Busca, revisa su detalle e imprime las etiquetas de bodega (4×6).</p>
       </div>
+      <AppButton :as="'router-link'" :to="`${base}/nuevo`" size="sm" data-test="nuevo-warehouse">
+        <i class="fa-solid fa-plus" aria-hidden="true" /> Nuevo warehouse
+      </AppButton>
       <div class="stats" aria-live="polite">
         <template v-if="w.cargando.value && !w.cargado.value">
           <div v-for="k in ['Cajas', 'Peso', 'Sin factura']" :key="k"><span>{{ k }}</span><AppSkeleton variant="title" width="3.5rem" /></div>
@@ -96,44 +108,22 @@ onMounted(() => {
         <i class="fa-solid fa-boxes-stacked" aria-hidden="true" />
         {{ w.hayFiltros.value ? 'Ninguna caja con esos filtros.' : 'Todavía no hay cajas ingresadas.' }}
       </p>
-      <div v-else class="tabla-wrap" :class="{ cargando: w.cargando.value }">
-        <table class="tabla">
-          <thead>
-            <tr>
-              <th class="chk"><input type="checkbox" :checked="w.todosMarcados.value" aria-label="Marcar toda la página" @change="w.toggleTodos" /></th>
-              <th>Warehouse</th>
-              <th>Ingreso</th>
-              <th>Cliente · agencia</th>
-              <th class="num">Peso</th>
-              <th>Estado</th>
-              <th>Factura</th>
-              <th class="acc"><span class="sr-only">Acciones</span></th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="p in w.paquetes.value" :key="p._id" :class="{ marcada: w.seleccion.value.has(p._id) }" :data-test="`wh-${p._id}`">
-              <td class="chk"><input type="checkbox" :checked="w.seleccion.value.has(p._id)" :aria-label="`Marcar ${p.wr}`" @change="w.toggle(p._id)" /></td>
-              <td>
-                <button type="button" class="wr" @click="w.abierto.value = p">{{ p.wr || p.sh || p.trackingOriginal }}</button>
-                <small>{{ p.mg || '—' }} · {{ p.contenido || 'Sin descripción' }}</small>
-              </td>
-              <td class="nowrap">{{ formatDate(p.fechaIngreso || p.createdAt) }}</td>
-              <td class="cliente">
-                <span>{{ p.masterClienteId?.nombreOficial || p.consigneeLimpio || '—' }}</span>
-                <small>{{ [p.masterClienteId?.codigoCasillero, p.agencia?.trim()].filter(Boolean).join(' · ') || '—' }}</small>
-              </td>
-              <td class="num">{{ (Number(p.pesoLb) || 0).toFixed(2) }}</td>
-              <td><span class="pill" :class="`pill--${ESTADO_UI[p.estado]?.tono ?? 'neutro'}`">{{ ESTADO_UI[p.estado]?.label ?? p.estado }}</span></td>
-              <td class="nowrap">{{ p.facturaId?.numeroFactura || '—' }}</td>
-              <td class="acc">
-                <button type="button" class="icono" :title="`Imprimir etiqueta de ${p.wr}`" :aria-label="`Imprimir etiqueta de ${p.wr}`" @click="w.imprimir([p._id])">
-                  <i class="fa-solid fa-print" aria-hidden="true" />
-                </button>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      <WarehousesTabla
+        v-else
+        :paquetes="w.paquetes.value"
+        :seleccion="w.seleccion.value"
+        :todos-marcados="w.todosMarcados.value"
+        :cargando="w.cargando.value"
+        :puede-anular="puedeAnular"
+        :editar-url="editarUrl"
+        :facturar-url="facturarUrl"
+        @toggle="w.toggle"
+        @toggle-todos="w.toggleTodos"
+        @abrir="(p) => (w.abierto.value = p)"
+        @imprimir="(p) => w.imprimir([p._id])"
+        @anular="(p) => (an.aAnular.value = p)"
+        @reactivar="an.reactivar"
+      />
 
       <nav v-if="w.paginas.value > 1" class="pager" aria-label="Páginas">
         <button type="button" class="btn ghost" :disabled="w.page.value <= 1 || w.cargando.value" @click="w.page.value--">Anterior</button>
@@ -145,9 +135,11 @@ onMounted(() => {
     <WarehouseDetalleModal
       :paquete="w.abierto.value"
       :facturar-url="facturarUrl(w.abierto.value)"
+      :editar-url="editarUrl(w.abierto.value)"
       @close="w.abierto.value = null"
       @imprimir="(p) => w.imprimir([p._id])"
     />
+    <AnularWarehouseModal :paquete="an.aAnular.value" :anulando="an.anulando.value" @close="an.aAnular.value = null" @confirmar="an.confirmar" />
   </div>
 </template>
 
@@ -164,6 +156,7 @@ onMounted(() => {
   display: flex; align-items: flex-start; justify-content: space-between; gap: $space-4; flex-wrap: wrap;
   h1 { margin: 0 0 $space-1; font-size: 1.5rem; }
   p { margin: 0; color: $ink-400; font-size: 0.9rem; max-width: 60ch; }
+  > div:first-child { flex: 1 1 20rem; }
 }
 .stats {
   display: flex; gap: $space-3; flex-wrap: wrap;
@@ -181,7 +174,7 @@ onMounted(() => {
   input { flex: 1; min-width: 0; min-height: 48px; border: none; background: transparent; color: $fg-dark; font: inherit; outline: none; }
   &:focus-within { border-color: rgba($brand-orange, 0.5); }
 }
-.spin { color: $brand-orange; }
+.spin { color: $brand-orange-text; }
 
 .filtros__fila { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: $space-3; align-items: center; }
 
@@ -192,35 +185,13 @@ onMounted(() => {
   > span { flex: 1; color: $fg-dark; }
 }
 
-.tabla-wrap { position: relative; width: 100%; max-width: 100%; overflow-x: auto; transition: opacity $dur-fast ease; &.cargando { opacity: 0.55; } }
-.tabla {
-  width: 100%; border-collapse: collapse; font-size: 0.86rem;
-  th { text-align: left; color: $ink-400; font-weight: 600; font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.05em; padding: $space-2 $space-3; border-bottom: 1px solid rgba($ink-500, 0.25); white-space: nowrap; }
-  td { padding: $space-3; border-bottom: 1px solid rgba($ink-500, 0.12); color: $ink-200; vertical-align: top;
-    small { display: block; color: $ink-500; font-size: 0.76rem; max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } }
-  tr.marcada td { background: rgba($brand-orange, 0.06); }
-  .chk { width: 36px; input { width: 18px; height: 18px; accent-color: $brand-orange; } }
-  .num { text-align: right; font-variant-numeric: tabular-nums; }
-  .nowrap { white-space: nowrap; }
-  .acc { width: 48px; text-align: right; }
-  .cliente { min-width: 170px; }
-}
-.wr { background: none; border: none; padding: 0; font: inherit; font-weight: 700; color: $fg-dark; cursor: pointer; font-variant-numeric: tabular-nums; &:hover { color: $brand-orange; text-decoration: underline; } }
-.icono { width: 36px; height: 36px; border-radius: $radius-sm; border: 1px solid rgba($ink-500, 0.25); background: transparent; color: $ink-300; cursor: pointer; &:hover { color: $brand-orange; border-color: rgba($brand-orange, 0.4); } }
-
-.pill { display: inline-block; padding: 2px 10px; border-radius: $radius-pill; font-size: 0.74rem; font-weight: 700; white-space: nowrap;
-  &--ok { background: rgba($signal-green, 0.14); color: $signal-green; }
-  &--proceso { background: rgba($signal-amber, 0.16); color: $signal-amber; }
-  &--info { background: rgba($brand-orange, 0.14); color: $brand-orange; }
-  &--neutro { background: rgba($ink-500, 0.25); color: $ink-300; } }
-
 .pager { display: flex; align-items: center; justify-content: center; gap: $space-4; color: $ink-400; font-size: 0.85rem; }
 
-.empty { display: flex; align-items: center; justify-content: center; gap: $space-3; padding: $space-8; margin: 0; color: $ink-500; font-size: 0.88rem; }
-.link { background: none; border: none; padding: 0; color: $brand-orange; font: inherit; font-size: 0.85rem; cursor: pointer; &:hover { text-decoration: underline; } }
+.empty { display: flex; align-items: center; justify-content: center; gap: $space-3; padding: $space-8; margin: 0; color: $ink-400; font-size: 0.88rem; }
+.link { background: none; border: none; padding: 0; color: $brand-orange-text; font: inherit; font-size: 0.85rem; cursor: pointer; &:hover { text-decoration: underline; } }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 
 .bar-enter-active, .bar-leave-active { transition: opacity $dur-fast ease, transform $dur-base $ease-out-expo; }
 .bar-enter-from, .bar-leave-to { opacity: 0; transform: translateY(-6px); }
-@media (prefers-reduced-motion: reduce) { .bar-enter-active, .bar-leave-active, .tabla-wrap { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .bar-enter-active, .bar-leave-active { transition: none; } }
 </style>

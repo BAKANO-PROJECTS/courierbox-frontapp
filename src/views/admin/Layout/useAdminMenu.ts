@@ -40,6 +40,7 @@ const PAGE_META: Record<string, { title: string; sub: string }> = {
   '/admin/homologacion': { title: 'Homologación de clientes', sub: 'Vincula los paquetes del manifiesto con su dueño' },
   '/admin/contactos': { title: 'Contactos', sub: 'Busca clientes, revisa órdenes e historial de gestión' },
   '/admin/conciliacion': { title: 'Pagos', sub: 'Verifica pagos de facturas y concílialos con el banco' },
+  '/admin/gestiones-compra/nueva': { title: 'Nueva gestión de compra', sub: 'Registra una gestión paso a paso' },
   '/admin/gestiones-compra': { title: 'Gestiones de Compra', sub: 'Administra las gestiones de compra del equipo' },
   '/admin/cuentas-bancarias': { title: 'Cuentas Bancarias', sub: 'Configura las cuentas de cobro de reservas' },
   '/admin/notificaciones': { title: 'Notificaciones', sub: 'Supervisa y reintenta la entrega de correos' },
@@ -170,7 +171,11 @@ export function useAdminMenu() {
     return 'Admin Panel'
   })
 
-  const pageMeta = computed(() => PAGE_META[route.path] || { title: 'Admin', sub: '' })
+  /** Detail pages (/gestiones-compra/:id…) borrow the title of their section. */
+  const pageMeta = computed(() => {
+    const section = Object.keys(PAGE_META).filter(k => k.split('/').length > 2 && route.path.startsWith(`${k}/`)).sort((a, b) => b.length - a.length)[0]
+    return PAGE_META[route.path] || (section && PAGE_META[section]) || { title: 'Admin', sub: '' }
+  })
 
   return { authStore, currentPath, menuGroups, userDisplayName, userEmail, userInitial, roleLabel, pageMeta }
 }

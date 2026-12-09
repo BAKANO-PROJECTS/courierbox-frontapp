@@ -250,7 +250,7 @@ onMounted(async () => {
   padding: $space-3 $space-4;
   border-radius: 12px;
   font-size: 0.85rem;
-  color: $brand-orange;
+  color: $brand-orange-text;
   background: rgba($brand-orange, 0.08);
   border: 1px solid rgba($brand-orange, 0.22);
 }

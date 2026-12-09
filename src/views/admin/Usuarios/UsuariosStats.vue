@@ -72,10 +72,10 @@ const cards = computed(() => [
   font-size: 1.15rem;
   flex-shrink: 0;
 
-  &.users { background: rgba($signal-blue, 0.12); color: $signal-blue; }
-  &.admin { background: rgba($signal-red, 0.12); color: $signal-red; }
-  &.asesor { background: rgba($brand-orange, 0.12); color: $brand-orange; }
-  &.user { background: rgba($signal-green, 0.12); color: $signal-green; }
+  &.users { background: rgba($signal-blue, 0.12); color: $signal-blue-text; }
+  &.admin { background: rgba($signal-red, 0.12); color: $signal-red-text; }
+  &.asesor { background: rgba($brand-orange, 0.12); color: $brand-orange-text; }
+  &.user { background: rgba($signal-green, 0.12); color: $signal-green-text; }
 }
 
 .stat-value {

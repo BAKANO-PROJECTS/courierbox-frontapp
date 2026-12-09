@@ -193,7 +193,7 @@ function handleSave() {
   &:disabled { opacity: 0.75; cursor: not-allowed; }
 }
 
-.field-note { font-size: 0.75rem; color: $ink-500; }
+.field-note { font-size: 0.75rem; color: $ink-400; }
 
 .toggle-row {
   display: flex;

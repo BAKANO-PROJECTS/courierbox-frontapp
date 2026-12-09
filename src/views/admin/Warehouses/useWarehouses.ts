@@ -3,13 +3,14 @@ import { useRouter } from 'vue-router'
 import { paquetesApi, type FiltrosWarehouses, type Warehouse, type EstadoPaquete } from '@/services/paquetes.api'
 import { useToastStore } from '@/stores/toast.store'
 
-export const ESTADO_UI: Record<EstadoPaquete, { label: string; tono: 'neutro' | 'proceso' | 'ok' | 'info' }> = {
+export const ESTADO_UI: Record<EstadoPaquete, { label: string; tono: 'neutro' | 'proceso' | 'ok' | 'info' | 'anulado' }> = {
   importado: { label: 'Recibido', tono: 'neutro' },
   pendiente_validacion: { label: 'Sin cliente', tono: 'proceso' },
   validado: { label: 'Por facturar', tono: 'info' },
   facturado: { label: 'Facturado', tono: 'proceso' },
   pagado: { label: 'Pagado', tono: 'ok' },
   despachado: { label: 'Entregado', tono: 'ok' },
+  anulado: { label: 'Anulado', tono: 'anulado' },
 }
 
 /** Máximo de etiquetas por hoja: más que eso la pestaña de impresión se vuelve lenta. */
