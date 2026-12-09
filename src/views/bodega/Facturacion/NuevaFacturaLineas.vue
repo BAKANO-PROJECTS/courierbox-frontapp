@@ -76,7 +76,7 @@ const ETIQUETA = { servicio: 'Servicio', item: 'Ítem' } as const
 .quitar {
   width: 48px; height: 48px; flex: 0 0 auto; margin-inline-start: auto;
   border-radius: $radius-sm; border: 1px solid rgba($ink-500, 0.25); background: transparent; color: $ink-300; cursor: pointer;
-  &:hover, &:focus-visible { color: $signal-red; border-color: $signal-red; }
+  &:hover, &:focus-visible { color: $signal-red-text; border-color: $signal-red; }
 }
 .acciones { display: flex; flex-wrap: wrap; gap: $space-2; }
 .hint { color: $ink-500; font-size: 0.74rem; }
