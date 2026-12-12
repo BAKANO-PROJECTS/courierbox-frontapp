@@ -9,7 +9,7 @@ import { errorMsg, NUEVO_PERFIL } from './facturacion.ui'
 /** Una línea mientras el counter la escribe: cantidad y precio como texto. */
 export interface LineaForm {
   key: number
-  tipo: Exclude<TipoLineaLibre, 'seguro'>
+  tipo: Extract<TipoLineaLibre, 'servicio' | 'item' | 'delivery'>
   descripcion: string
   cantidad: string
   precioUnitario: string
@@ -90,16 +90,30 @@ export function useFacturaLibre(tarifas: () => Tarifas) {
   }
   const quitarLinea = (key: number) => (lineas.value = lineas.value.filter((l) => l.key !== key))
 
+  function conceptosIniciales() {
+    return ([
+      { codigo: 'CATB01', tipo: 'courier', descripcion: 'Courier Services', gravaIva: true },
+      { codigo: 'REEMB', tipo: 'reembolso', descripcion: 'Reembolso de impuestos', gravaIva: false },
+      { codigo: 'TADU01', tipo: 'aduana', descripcion: 'Trámite Aduanal', gravaIva: true },
+      { codigo: 'DLV001', tipo: 'delivery', descripcion: 'Delivery', gravaIva: false },
+    ] as const).map(l => ({ ...l, cantidad: '1', precioUnitario: '', activo: true }))
+  }
+  const habituales = ref(conceptosIniciales())
+  const habitualesVisibles = computed(() => habituales.value.filter(l =>
+    !cajasElegidas.value.length || (l.tipo !== 'courier' && l.tipo !== 'reembolso')))
+  const conPrecio = computed(() => habitualesVisibles.value.filter(l => l.activo && l.precioUnitario.trim()))
+  const borradores = computed(() => [...conPrecio.value, ...lineas.value])
+
   /** Lo que se mandaría: líneas completas y, si hay monto, el seguro. */
   const libres = computed<LineaLibre[]>(() => {
-    const out: LineaLibre[] = lineas.value
+    const out: LineaLibre[] = borradores.value
       .map((l) => ({ tipo: l.tipo, descripcion: l.descripcion.trim(), cantidad: aNumero(l.cantidad), precioUnitario: aNumero(l.precioUnitario), gravaIva: l.gravaIva }))
       .filter((l) => l.descripcion && l.cantidad > 0 && l.precioUnitario > 0)
     const montoSeguro = aNumero(seguro.monto)
     if (montoSeguro > 0) out.push({ tipo: 'seguro', descripcion: 'Seguro', cantidad: 1, precioUnitario: montoSeguro, gravaIva: seguro.gravaIva })
     return out
   })
-  const lineasIncompletas = computed(() => lineas.value.length + (aNumero(seguro.monto) > 0 ? 1 : 0) - libres.value.length)
+  const lineasIncompletas = computed(() => borradores.value.length + (aNumero(seguro.monto) > 0 ? 1 : 0) - libres.value.length)
 
   const descuentoPct = computed(() => {
     const n = aNumero(descuento.value || 0)
@@ -212,6 +226,7 @@ export function useFacturaLibre(tarifas: () => Tarifas) {
   function reiniciar() {
     cliente.value = null
     lineas.value = []
+    habituales.value = conceptosIniciales()
     descuento.value = ''
     Object.assign(seguro, { monto: '', gravaIva: true })
     vencimiento.value = hoyEcuador()
@@ -221,7 +236,7 @@ export function useFacturaLibre(tarifas: () => Tarifas) {
   }
 
   return {
-    iniciar, ajustes, cliente, notificar, cajas, cargandoCajas, seleccion, toggleCaja, lineas, libres, agregarLinea, quitarLinea, descuento, seguro, vencimiento,
+    iniciar, ajustes, cliente, notificar, cajas, cargandoCajas, seleccion, toggleCaja, habitualesVisibles, lineas, libres, agregarLinea, quitarLinea, descuento, seguro, vencimiento,
     totales, ivaPorcentaje, bloqueo, preview, revisar, revisando, perfilId, consumidorFinal, sinIdentificacion, requeridos, puedeEmitir,
     elegirPerfil, guardarPerfil, eliminarPerfil, guardandoPerfil, emitir, emitiendo, error, reiniciar, cajasElegidas,
   }
