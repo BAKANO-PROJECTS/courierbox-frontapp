@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /** Transfer receipt for the selected invoices. */
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 import AppFileUpload from '@/components/ui/AppFileUpload.vue'
 import { formatMoney } from './usePaymentPortal'
 
@@ -12,13 +12,14 @@ const comprobante = ref<File | null>(null)
 
 function submit() {
   emit('submit', referencia.value, comprobante.value)
-  // The parent reloads on success; clearing here keeps a retry from resending
-  // the same receipt by accident.
-  if (!props.submitting) {
+}
+
+watch(() => props.seleccionadas, cantidad => {
+  if (!cantidad) {
     referencia.value = ''
     comprobante.value = null
   }
-}
+})
 </script>
 
 <template>
