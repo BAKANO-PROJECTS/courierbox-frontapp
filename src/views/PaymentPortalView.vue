@@ -1,10 +1,12 @@
 <script setup lang="ts">
 /** Public portal: look up your invoices by locker code and register a transfer. */
+import TransferenciaDirecta from './PaymentPortal/TransferenciaDirecta.vue'
 import FacturaCard from './PaymentPortal/FacturaCard.vue'
 import RegistrarPagoForm from './PaymentPortal/RegistrarPagoForm.vue'
 import { formatMoney, usePaymentPortal } from './PaymentPortal/usePaymentPortal'
 
 const p = usePaymentPortal()
+const token = new URLSearchParams(window.location.hash.slice(1)).get('transferencia')
 
 async function onSubmit(referencia: string, comprobante: File | null) {
   await p.enviarPago(referencia, comprobante)
@@ -13,6 +15,8 @@ async function onSubmit(referencia: string, comprobante: File | null) {
 
 <template>
   <div class="payment-portal">
+    <TransferenciaDirecta v-if="token !== null" :token="token" />
+    <template v-else>
     <section class="hero-section">
       <div class="container">
         <h1>Mis Pagos</h1>
@@ -101,6 +105,7 @@ async function onSubmit(referencia: string, comprobante: File | null) {
         />
       </div>
     </section>
+    </template>
   </div>
 </template>
 
