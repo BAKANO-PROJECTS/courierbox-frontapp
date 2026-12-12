@@ -36,7 +36,7 @@ export function useTarifasInvoice(cajas: Ref<PaqueteFacturable[]>, tarifas: () =
   function editar(p: PaqueteFacturable, campo: 'fleteLb' | 'arancelLb' | 'pesoLb', valor: string) {
     const cargo = cambios.value[p._id] ?? original(p)
     cambios.value[p._id] = {
-      ...cargo, nombre: campo === 'pesoLb' ? cargo.nombre : 'Personalizada',
+      ...cargo, nombre: campo === 'pesoLb' || cargo.nombre === 'Courier Categoría B' ? cargo.nombre : 'Personalizada',
       [campo]: valor.trim() ? aNumero(valor) : NaN,
     }
   }
