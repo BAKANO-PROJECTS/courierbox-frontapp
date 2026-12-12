@@ -90,18 +90,34 @@ export function useFacturaLibre(tarifas: () => Tarifas) {
   }
   const quitarLinea = (key: number) => (lineas.value = lineas.value.filter((l) => l.key !== key))
 
+  const tarifaArancel = computed(() => tarifas().arancelLb.toFixed(2))
   function conceptosIniciales() {
     return ([
       { codigo: 'CATB01', tipo: 'courier', descripcion: 'Courier Services', gravaIva: true },
       { codigo: 'REEMB', tipo: 'reembolso', descripcion: 'Reembolso de impuestos', gravaIva: false },
       { codigo: 'TADU01', tipo: 'aduana', descripcion: 'Trámite Aduanal', gravaIva: true },
       { codigo: 'DLV001', tipo: 'delivery', descripcion: 'Delivery', gravaIva: false },
-    ] as const).map(l => ({ ...l, cantidad: '1', precioUnitario: '', activo: true }))
+    ] as const).map(l => ({
+      ...l, activo: true,
+      cantidad: l.tipo === 'reembolso' ? '' : '1',
+      precioUnitario: l.tipo === 'reembolso' ? tarifaArancel.value : '',
+    }))
   }
   const habituales = ref(conceptosIniciales())
+  watch(tarifaArancel, (precio, anterior) => {
+    const arancel = habituales.value.find(l => l.tipo === 'reembolso')
+    if (arancel?.precioUnitario === anterior) arancel.precioUnitario = precio
+  })
+  const librasCourier = computed(() => {
+    const courier = habituales.value.find(l => l.tipo === 'courier')
+    return courier?.activo && courier.precioUnitario.trim() ? courier.cantidad.trim() : ''
+  })
   const habitualesVisibles = computed(() => habituales.value.filter(l =>
     !cajasElegidas.value.length || (l.tipo !== 'courier' && l.tipo !== 'reembolso')))
-  const conPrecio = computed(() => habitualesVisibles.value.filter(l => l.activo && l.precioUnitario.trim()))
+  const conPrecio = computed(() => habitualesVisibles.value
+    .filter(l => l.activo && l.precioUnitario.trim())
+    .map(l => l.tipo === 'reembolso' && !l.cantidad.trim() ? { ...l, cantidad: librasCourier.value } : l)
+    .filter(l => l.tipo !== 'reembolso' || l.cantidad.trim()))
   const borradores = computed(() => [...conPrecio.value, ...lineas.value])
 
   /** Lo que se mandaría: líneas completas y, si hay monto, el seguro. */
@@ -236,7 +252,7 @@ export function useFacturaLibre(tarifas: () => Tarifas) {
   }
 
   return {
-    iniciar, ajustes, cliente, notificar, cajas, cargandoCajas, seleccion, toggleCaja, habitualesVisibles, lineas, libres, agregarLinea, quitarLinea, descuento, seguro, vencimiento,
+    iniciar, ajustes, cliente, notificar, cajas, cargandoCajas, seleccion, toggleCaja, librasCourier, habitualesVisibles, lineas, libres, agregarLinea, quitarLinea, descuento, seguro, vencimiento,
     totales, ivaPorcentaje, bloqueo, preview, revisar, revisando, perfilId, consumidorFinal, sinIdentificacion, requeridos, puedeEmitir,
     elegirPerfil, guardarPerfil, eliminarPerfil, guardandoPerfil, emitir, emitiendo, error, reiniciar, cajasElegidas,
   }

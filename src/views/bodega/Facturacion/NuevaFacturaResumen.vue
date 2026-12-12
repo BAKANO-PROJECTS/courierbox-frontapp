@@ -17,12 +17,12 @@ const difiere = computed(() => !!props.n.preview.value && props.n.preview.value.
   <section class="resumen" aria-labelledby="nf-resumen-t" data-test="nf-resumen">
     <h4 id="nf-resumen-t">Resumen</h4>
     <dl>
-      <template v-for="c in n.ajustes.cargos.value" :key="c.paqueteId">
+      <template v-for="c in n.ajustes.resumenCargos.value" :key="c.paqueteId">
         <div v-if="c.fleteLb"><dt>Flete · {{ c.nombre }}</dt><dd>{{ money(c.pesoLb * c.fleteLb) }}</dd></div>
-        <div v-if="c.arancelLb"><dt>Arancel · {{ c.pesoLb }} lb</dt><dd>{{ money(c.pesoLb * c.arancelLb) }}</dd></div>
+        <div v-if="c.arancelLb"><dt>Arancel · {{ c.pesoLb }} lb × {{ money(c.arancelLb) }}</dt><dd>{{ money(c.pesoLb * c.arancelLb) }}</dd></div>
       </template>
       <div v-for="(l, i) in n.libres.value" :key="i">
-        <dt>{{ l.cantidad }} × {{ l.descripcion }}<template v-if="l.tipo === 'delivery' && l.descripcion === 'Delivery'"> · DLV001 · IVA 0 %</template></dt><dd>{{ money(l.cantidad * l.precioUnitario) }}</dd>
+        <dt><template v-if="l.tipo === 'reembolso'">Arancel · {{ l.cantidad }} lb × {{ money(l.precioUnitario) }}</template><template v-else>{{ l.cantidad }} × {{ l.descripcion }}</template><template v-if="l.tipo === 'delivery' && l.descripcion === 'Delivery'"> · DLV001 · IVA 0 %</template></dt><dd>{{ money(l.cantidad * l.precioUnitario) }}</dd>
       </div>
       <div><dt>Subtotal</dt><dd>{{ money(t.subtotal) }}</dd></div>
       <div v-if="t.descuento"><dt>Descuento</dt><dd>−{{ money(t.descuento) }}</dd></div>
