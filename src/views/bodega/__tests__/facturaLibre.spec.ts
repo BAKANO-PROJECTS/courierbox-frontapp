@@ -104,3 +104,18 @@ describe('useFacturaLibre', () => {
     expect(n.bloqueo.value).toMatch(/descuento/)
   })
 })
+
+it('aplica arancel por libra sin cobrarlo si no hay peso y permite editarlo', () => {
+  const n = useFacturaLibre(() => ({ ...base, arancelLb: 2.5, iva: 0.15, ivaPorcentaje: 15 }))
+  const [courier, arancel] = n.habitualesVisibles.value
+  expect(n.libres.value).toEqual([])
+  expect(arancel!.precioUnitario).toBe('2.50')
+  Object.assign(courier!, { cantidad: '4', precioUnitario: '5' })
+  expect(n.totales.value.baseCero).toBe(10)
+  arancel!.precioUnitario = '2,75'
+  expect(n.totales.value.baseCero).toBe(11)
+  arancel!.cantidad = '2'
+  expect(n.totales.value.baseCero).toBe(5.5)
+  arancel!.activo = false
+  expect(n.totales.value.baseCero).toBe(0)
+})
