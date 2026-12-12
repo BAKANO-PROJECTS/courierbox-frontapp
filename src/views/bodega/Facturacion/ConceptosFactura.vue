@@ -5,7 +5,8 @@ import type { FacturaLibre } from './useFacturaLibre'
 const props = defineProps<{ n: FacturaLibre }>()
 const opciones = [
   ['cajas', 'fa-box', 'Cajas y tarifas'],
-  ['servicio', 'fa-truck', 'Servicio'],
+  ['delivery', 'fa-truck', 'Delivery'],
+  ['servicio', 'fa-briefcase', 'Servicio'],
   ['item', 'fa-tag', 'Ítem'],
   ['seguro', 'fa-shield-halved', 'Seguro'],
 ] as const
@@ -39,7 +40,7 @@ async function elegir(tipo: typeof opciones[number][0]) {
 
 <style scoped lang="scss">
 @use '@/styles/tokens/colors' as *;
-.opciones { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 10px }
+.opciones { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-top: 10px }
 button {
   display: flex; gap: 7px; justify-content: center; align-items: center; min-height: 46px;
   color: $fg-dark; background: $ink-850; border: 1px solid rgba($ink-500,.4); border-radius: 9px;
