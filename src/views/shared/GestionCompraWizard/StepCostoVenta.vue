@@ -46,6 +46,11 @@ defineExpose({
       error.value = 'Ingresa el costo de venta (puede ser 0)'
       return false
     }
+    const base = (!esCourier.value && store.formData.costoVenta) || store.formData.valorTotal || 0
+    if (Number(store.formData.valorReserva) > base) {
+      error.value = 'La reserva supera el importe a cobrar. Revisa los valores.'
+      return false
+    }
     error.value = ''
     return true
   }
