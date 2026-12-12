@@ -3,7 +3,13 @@
 import AppSkeleton from '@/components/ui/AppSkeleton.vue'
 import type { Facturacion } from './useFacturacion'
 
-defineProps<{ f: Facturacion }>()
+import type { PaqueteFacturable } from '@/services/facturacion.api'
+const props = defineProps<{ f: Facturacion }>()
+const emit = defineEmits<{ elegir: [cajas: PaqueteFacturable[]] }>()
+function elegir(p: PaqueteFacturable) {
+  const f = props.f
+  emit('elegir', f.selectedIds.value.has(p._id) && !f.clientesDistintos.value ? f.seleccionados.value : [p])
+}
 </script>
 
 <template>
@@ -39,25 +45,35 @@ defineProps<{ f: Facturacion }>()
 
       <ul class="list">
         <li v-for="p in f.paquetes.value" :key="p._id">
-          <label class="pkg" :class="{ selected: f.selectedIds.value.has(p._id) }">
-            <input type="checkbox" :checked="f.selectedIds.value.has(p._id)" @change="f.toggle(p._id)" />
-            <span class="pkg__body">
-              <strong>{{ p.wr || p.sh || p.trackingOriginal }}</strong>
-              <span class="muted">{{ p.contenido || 'Sin descripción' }}</span>
-              <span class="muted">
-                {{ p.masterClienteId?.nombreOficial || p.consigneeLimpio }}
-                <template v-if="p.masterClienteId?.codigoCasillero">
-                  · {{ p.masterClienteId.codigoCasillero }}
-                </template>
+          <div class="pkg" :class="{ selected: f.selectedIds.value.has(p._id) }">
+            <label class="datos">
+              <input type="checkbox" :checked="f.selectedIds.value.has(p._id)" @change="f.toggle(p._id)" />
+              <span class="pkg__body">
+                <strong>{{ p.wr || p.sh || p.trackingOriginal }}</strong>
+                <span class="muted">{{ p.contenido || 'Sin descripción' }}</span>
+                <span class="muted">
+                  {{ p.masterClienteId?.nombreOficial || p.consigneeLimpio }}
+                  <template v-if="p.masterClienteId?.codigoCasillero">
+                    · {{ p.masterClienteId.codigoCasillero }}
+                  </template>
+                </span>
+                <span v-if="p.tarifa?.especial" class="pkg__tarifa" :data-test="`tarifa-${p._id}`">
+                  <i class="fa-solid fa-tag" aria-hidden="true" />
+                  {{ p.tarifa.aliado }} · flete ${{ p.tarifa.fleteLb.toFixed(2) }}/lb · arancel ${{ p.tarifa.arancelLb.toFixed(2) }}/lb
+                </span>
               </span>
-              <span v-if="p.tarifa?.especial" class="pkg__tarifa" :data-test="`tarifa-${p._id}`">
-                <i class="fa-solid fa-tag" aria-hidden="true" />
-                {{ p.tarifa.aliado }} · flete ${{ p.tarifa.fleteLb.toFixed(2) }}/lb · arancel ${{ p.tarifa.arancelLb.toFixed(2) }}/lb
-              </span>
-            </span>
-            <span class="pkg__peso">{{ (Number(p.pesoLb) || 0).toFixed(2) }} lb</span>
-            <button type="button" class="pkg__detalle" :data-test="`detalle-${p._id}`" title="Ver detalles" @click.prevent.stop="f.paqueteAbierto.value = p"><i class="fa-solid fa-circle-info" aria-hidden="true" /> Detalles</button>
-          </label>
+              <span class="pkg__peso">{{ (Number(p.pesoLb) || 0).toFixed(2) }} lb</span>
+            </label>
+            <div class="acciones">
+              <button type="button" class="pkg__detalle" :data-test="`detalle-${p._id}`" title="Ver detalles" @click.prevent.stop="f.paqueteAbierto.value = p"><i class="fa-solid fa-circle-info" aria-hidden="true" /> Detalles</button>
+              <button v-if="p.masterClienteId?._id" type="button" class="elegir" :data-test="`elegir-${p._id}`" @click="elegir(p)">
+                <i class="fa-solid fa-list-check" aria-hidden="true" />
+                {{ f.selectedIds.value.has(p._id) && !f.clientesDistintos.value && f.seleccionados.value.length > 1
+                  ? `Elegir qué facturar (${f.seleccionados.value.length})` : 'Elegir qué facturar' }}
+              </button>
+              <span v-else>Vincula un cliente en Homologación</span>
+            </div>
+          </div>
         </li>
       </ul>
     </template>
@@ -99,7 +115,6 @@ defineProps<{ f: Facturacion }>()
   border-radius: $radius-md;
   border: 1px solid rgba($ink-500, 0.2);
   background: $ink-850;
-  cursor: pointer;
   transition: border-color $dur-fast ease, background $dur-fast ease;
 
   &:hover { border-color: rgba($brand-orange, 0.35); }
@@ -134,6 +149,25 @@ defineProps<{ f: Facturacion }>()
   }
 }
 
+.datos, .acciones { display: flex; align-items: center; gap: 10px; min-width: 0 }
+.datos { flex: 1; cursor: pointer }
+.acciones { flex-wrap: wrap; font-size: .82rem; justify-content: space-between }
+.pkg__detalle, .elegir { min-height: 40px }
+.elegir {
+  background: rgba($brand-orange, .1); color: $brand-orange-text; border: 1px solid rgba($brand-orange, .4);
+  border-radius: $radius-sm; padding: 6px 10px; font: inherit; font-weight: 650; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 6px;
+  &:hover { background: rgba($brand-orange, .18) }
+}
+@media (max-width: 980px) {
+  .panel { padding: 12px }
+  .pkg { flex-direction: column; align-items: stretch; padding: 12px }
+  .results-head { flex-wrap: wrap; gap: 8px }
+  .pkg__body .muted:last-of-type { white-space: normal; overflow-wrap: anywhere }
+  .search input { min-width: 0 }
+  .acciones { gap: 6px }
+  .elegir { flex: 1; justify-content: center }
+}
 @media (prefers-reduced-motion: reduce) {
   .pkg { transition: none; }
 }
