@@ -96,6 +96,7 @@ export function useFacturaLibre(tarifas: () => Tarifas) {
       { codigo: 'CATB01', tipo: 'courier', descripcion: 'Courier Services', gravaIva: true },
       { codigo: 'REEMB', tipo: 'reembolso', descripcion: 'Reembolso de impuestos', gravaIva: false },
       { codigo: 'TADU01', tipo: 'aduana', descripcion: 'Trámite Aduanal', gravaIva: true },
+      { codigo: 'GCOMP01', tipo: 'gestion', descripcion: 'Gestión de compra', gravaIva: false },
       { codigo: 'DLV001', tipo: 'delivery', descripcion: 'Delivery', gravaIva: false },
     ] as const).map(l => ({
       ...l, activo: true,
