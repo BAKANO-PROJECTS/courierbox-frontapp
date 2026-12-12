@@ -8,17 +8,18 @@ defineProps<{ n: FacturaLibre }>()
     <legend>Servicios habituales</legend>
     <p>Solo se cobran los conceptos marcados con precio. Deja el precio vacío si no aplica.</p>
     <p v-if="n.cajasElegidas.value.length">Las cajas ya incluyen Courier Services y reembolso según las tarifas seleccionadas.</p>
+    <p v-else>El arancel usa las libras de Courier Services. Puedes cambiar el peso o el precio por libra, o desmarcarlo.</p>
     <div v-for="l in n.habitualesVisibles.value" :key="l.codigo" class="fila">
       <label class="check">
         <input v-model="l.activo" type="checkbox" />
-        <span>{{ l.descripcion }}<small>{{ l.codigo }} · IVA {{ l.gravaIva ? n.ivaPorcentaje.value : 0 }} %</small></span>
+        <span>{{ l.tipo === 'reembolso' ? 'Arancel · Reembolso de impuestos' : l.descripcion }}<small>{{ l.codigo }} · IVA {{ l.gravaIva ? n.ivaPorcentaje.value : 0 }} %</small></span>
       </label>
       <label class="campo">
-        <span>{{ l.tipo === 'courier' ? 'Libras' : 'Cantidad' }}</span>
-        <input v-model="l.cantidad" :aria-label="'Cantidad ' + l.codigo" :disabled="!l.activo" type="text" inputmode="decimal" />
+        <span>{{ (l.tipo === 'courier' || l.tipo === 'reembolso') ? 'Libras' : 'Cantidad' }}</span>
+        <input v-model="l.cantidad" :placeholder="l.tipo === 'reembolso' ? n.librasCourier.value || '0' : undefined" :aria-label="'Cantidad ' + l.codigo" :disabled="!l.activo" type="text" inputmode="decimal" />
       </label>
       <label class="campo">
-        <span>Precio unit. ($)</span>
+        <span>{{ l.tipo === 'reembolso' || l.tipo === 'courier' ? 'Precio ($/lb)' : 'Precio unit. ($)' }}</span>
         <input :id="'precio-' + l.codigo" v-model="l.precioUnitario" :aria-label="'Precio ' + l.codigo" :disabled="!l.activo" type="text" inputmode="decimal" placeholder="0.00" />
       </label>
     </div>
