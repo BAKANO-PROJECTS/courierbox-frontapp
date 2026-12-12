@@ -4,7 +4,9 @@
  * pendientes y/o servicios e ítems → descuento, seguro, vencimiento → revisar
  * con el servidor → emitir a Contifico.
  */
-import { ref } from 'vue'
+import TarifasInvoice from './TarifasInvoice.vue'
+import type { PaqueteFacturable } from '@/services/facturacion.api'
+import { nextTick, ref, watch } from 'vue'
 import AppModal from '@/components/ui/AppModal.vue'
 import AppButton from '@/components/ui/AppButton.vue'
 import AppSkeleton from '@/components/ui/AppSkeleton.vue'
@@ -17,10 +19,13 @@ import NuevaFacturaResumen from './NuevaFacturaResumen.vue'
 import { money } from './facturacion.ui'
 import { useFacturaLibre } from './useFacturaLibre'
 
-const props = defineProps<{ open: boolean; tarifas: Tarifas }>()
+const props = defineProps<{ open: boolean; tarifas: Tarifas; seleccion?: PaqueteFacturable[] }>()
 const emit = defineEmits<{ close: []; emitida: [facturaId: string] }>()
 
 const n = useFacturaLibre(() => props.tarifas)
+watch(() => props.open, abierto => {
+  if (abierto && props.seleccion?.length) n.iniciar(props.seleccion)
+})
 const confirmando = ref(false)
 const datosAbiertos = ref(false)
 
@@ -36,7 +41,10 @@ async function onSubmit() {
     else datosAbiertos.value = true
     return
   }
-  await n.revisar()
+  if (await n.revisar()) {
+    await nextTick()
+    document.querySelector('#nf-resumen-t')?.scrollIntoView({ block: 'center' })
+  }
 }
 
 async function onEmitir() {
@@ -51,7 +59,7 @@ const nombreCaja = (p: { wr: string; sh: string; trackingOriginal: string }) => 
 </script>
 
 <template>
-  <AppModal :show="open" title="Nueva factura" icon="fa-solid fa-file-invoice-dollar" max-width="760px" :prevent-close-on-overlay="n.emitiendo.value" @close="cerrar">
+  <AppModal :show="open" :title="seleccion?.length ? 'Editar factura' : 'Nueva factura'" icon="fa-solid fa-file-invoice-dollar" max-width="760px" :prevent-close-on-overlay="n.emitiendo.value" @close="cerrar">
     <form id="nueva-factura" class="nf" novalidate data-test="nueva-factura" @submit.prevent="onSubmit">
       <ClienteCard v-model:cliente="n.cliente.value" v-model:notificar="n.notificar.value" titulo="Cliente" />
 
@@ -73,6 +81,7 @@ const nombreCaja = (p: { wr: string; sh: string; trackingOriginal: string }) => 
         </ul>
       </fieldset>
 
+      <TarifasInvoice v-if="n.cajasElegidas.value.length" :ajustes="n.ajustes" />
       <NuevaFacturaLineas :n="n" />
       <NuevaFacturaResumen :n="n" @datos="datosAbiertos = true" />
 
