@@ -51,6 +51,7 @@ export function useFacturaLibre(tarifas: () => Tarifas) {
     let activo = true
     onCleanup(() => { activo = false })
     ajustes.cambios.value = {}
+    ajustes.excluidos.value = {}
     cargandoCajas.value = false
     consumidorFinal.value = false
     cajas.value = []
@@ -62,13 +63,14 @@ export function useFacturaLibre(tarifas: () => Tarifas) {
       cajas.value = precarga
       seleccion.value = new Set(precarga.map(p => p._id))
       precarga = []
-      return
     }
     cargandoCajas.value = true
     try {
       const r = await facturacionApi.facturables(c.codigoCasillero || c.nombreOficial)
       if (!activo) return
-      cajas.value = r.paquetes.filter((p) => p.masterClienteId?._id === c._id)
+      const pendientes = r.paquetes.filter((p) => p.masterClienteId?._id === c._id)
+      const existentes = new Set(cajas.value.map(p => p._id))
+      cajas.value = [...cajas.value, ...pendientes.filter(p => !existentes.has(p._id))]
     } catch (e) {
       if (activo) error.value = errorMsg(e, 'No se pudieron cargar los warehouses del cliente')
     } finally {
@@ -115,6 +117,8 @@ export function useFacturaLibre(tarifas: () => Tarifas) {
   const bloqueo = computed(() => {
     if (!cliente.value) return 'Elige el cliente.'
     if (!cajasElegidas.value.length && !libres.value.length) return 'Agrega un warehouse, un servicio o un ítem.'
+    if (ajustes.cargos.value?.some(c => !ajustes.incluido(c.paqueteId, 'fleteLb') && !ajustes.incluido(c.paqueteId, 'arancelLb')))
+      return 'Elige flete o arancel por caja. Para cobrar solo servicios o ítems, desmarca la caja.'
     if (ajustes.invalido.value) return 'Revisa precios y libras. Usa hasta dos decimales y un peso mayor a cero.'
     if (lineasIncompletas.value > 0) return 'Completa descripción, cantidad y precio de cada línea (o quítala).'
     if (Number.isNaN(descuentoPct.value)) return 'El descuento debe estar entre 0 % y 99.99 %.'
