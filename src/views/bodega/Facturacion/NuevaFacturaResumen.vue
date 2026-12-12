@@ -22,7 +22,7 @@ const difiere = computed(() => !!props.n.preview.value && props.n.preview.value.
         <div v-if="c.arancelLb"><dt>Arancel · {{ c.pesoLb }} lb</dt><dd>{{ money(c.pesoLb * c.arancelLb) }}</dd></div>
       </template>
       <div v-for="(l, i) in n.libres.value" :key="i">
-        <dt>{{ l.cantidad }} × {{ l.descripcion }}</dt><dd>{{ money(l.cantidad * l.precioUnitario) }}</dd>
+        <dt>{{ l.cantidad }} × {{ l.descripcion }}<template v-if="l.tipo === 'delivery' && l.descripcion === 'Delivery'"> · DLV001 · IVA 0 %</template></dt><dd>{{ money(l.cantidad * l.precioUnitario) }}</dd>
       </div>
       <div><dt>Subtotal</dt><dd>{{ money(t.subtotal) }}</dd></div>
       <div v-if="t.descuento"><dt>Descuento</dt><dd>−{{ money(t.descuento) }}</dd></div>

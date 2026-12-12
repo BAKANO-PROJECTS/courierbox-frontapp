@@ -18,8 +18,8 @@ const ETIQUETA = { servicio: 'Servicio', item: 'Ítem', delivery: 'Delivery' } a
       <li v-for="(l, i) in n.lineas.value" :key="l.key" class="linea" :data-test="`nf-linea-${i}`">
         <div class="campo linea__desc">
           <label :for="`nf-desc-${l.key}`">{{ ETIQUETA[l.tipo] }} {{ i + 1 }} · descripción</label>
-          <select v-if="l.tipo === 'delivery'" :id="`nf-desc-${l.key}`" v-model="l.descripcion" required>
-            <option disabled value="">Elige el producto de Contifico</option>
+          <select v-if="l.tipo === 'delivery'" :id="`nf-desc-${l.key}`" v-model="l.descripcion" required @change="l.gravaIva = l.descripcion !== 'Delivery'">
+            <option value="Delivery">DLV001 · Delivery · IVA 0 %</option>
             <option>DELIVERY AIRPORT</option>
             <option>ALMACENAJE APROX + DELIVERY</option>
           </select>
@@ -33,7 +33,8 @@ const ETIQUETA = { servicio: 'Servicio', item: 'Ítem', delivery: 'Delivery' } a
           <label :for="`nf-precio-${l.key}`">Precio unit. ($)</label>
           <input :id="`nf-precio-${l.key}`" v-model="l.precioUnitario" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00" required />
         </div>
-        <label class="check"><input v-model="l.gravaIva" type="checkbox" /> IVA {{ n.ivaPorcentaje.value }} %</label>
+        <strong v-if="l.tipo === 'delivery' && l.descripcion === 'Delivery'" class="check">IVA 0 %</strong>
+        <label v-else class="check"><input v-model="l.gravaIva" type="checkbox" /> IVA {{ n.ivaPorcentaje.value }} %</label>
         <button type="button" class="quitar" :aria-label="`Quitar ${ETIQUETA[l.tipo].toLowerCase()} ${i + 1}`" @click="n.quitarLinea(l.key)">
           <i class="fa-solid fa-trash" aria-hidden="true" />
         </button>

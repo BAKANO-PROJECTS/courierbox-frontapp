@@ -86,7 +86,7 @@ export function useFacturaLibre(tarifas: () => Tarifas) {
   }
 
   function agregarLinea(tipo: LineaForm['tipo']) {
-    lineas.value.push({ key: siguiente++, tipo, descripcion: '', cantidad: '1', precioUnitario: '', gravaIva: true })
+    lineas.value.push({ key: siguiente++, tipo, descripcion: tipo === 'delivery' ? 'Delivery' : '', cantidad: '1', precioUnitario: '', gravaIva: tipo !== 'delivery' })
   }
   const quitarLinea = (key: number) => (lineas.value = lineas.value.filter((l) => l.key !== key))
 
