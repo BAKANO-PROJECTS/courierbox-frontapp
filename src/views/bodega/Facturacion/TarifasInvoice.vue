@@ -19,7 +19,7 @@ const opciones = computed(() => [
   { value: 'base', label: 'Tarifa original' },
   ...catalogo.value.tarifas.map(t => ({ value: 't-' + t.nombre, label: t.nombre, hint: money(t.fleteLb) + '/lb' })),
 ])
-const conceptos = [{ campo: 'fleteLb', nombre: 'Courier Services · CATB01' }, { campo: 'arancelLb', nombre: 'Reembolso de impuestos · REEMB' }] as const
+const conceptos = [{ campo: 'fleteLb', nombre: 'Courier Services · CATB01' }, { campo: 'arancelLb', nombre: 'Arancel · Reembolso de impuestos · REEMB' }] as const
 const campos = [
   ['pesoLb', 'A cobrar (lb)'], ['fleteLb', 'Flete ($/lb)'], ['arancelLb', 'Arancel ($/lb)'],
 ] as const
