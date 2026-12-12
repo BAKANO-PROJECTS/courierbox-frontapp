@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import EditarNombre from "@/views/shared/GestionCompraWizard/EditarNombre.vue"
 /** Cliente y resumen de valores de una gestión, con el saldo que aún debe el cliente. */
 import { computed } from 'vue'
 import type { GestionCompra } from '@/services/gestiones_compra.api'
@@ -17,7 +18,7 @@ const saldo = computed(() => saldoPendiente(props.gestion))
   <article class="card info-card">
     <div class="panel-head"><h3><i class="fa-solid fa-user" aria-hidden="true" /> Cliente</h3></div>
     <div class="info-list">
-      <div class="info-row"><span>Nombre</span><strong>{{ contacto?.nombre ?? '—' }}</strong></div>
+      <EditarNombre :key="gestion._id" :contacto="contacto" @guardado="nombre => { if (contacto) contacto.nombre = nombre }" />
       <div v-if="contacto?.email" class="info-row">
         <span>Email</span>
         <a :href="`mailto:${contacto.email}`" class="link">{{ contacto.email }}</a>
