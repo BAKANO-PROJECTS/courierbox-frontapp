@@ -10,19 +10,24 @@ defineProps<{ f: Facturacion }>()
     <button type="button" class="tab" :class="{ active: f.vista.value === 'pendientes' }" data-test="tab-pendientes" @click="f.vista.value = 'pendientes'">
       <i class="fa-solid fa-box-open" aria-hidden="true" />
       <span>Por facturar</span>
-      <b>{{ f.paquetes.value.length }}</b>
+      <b>{{ f.searching.value ? '…' : f.paquetes.value.length }}</b>
     </button>
     <button type="button" class="tab" :class="{ active: f.vista.value === 'facturadas' }" data-test="tab-facturadas" @click="f.vista.value = 'facturadas'">
       <i class="fa-solid fa-file-invoice-dollar" aria-hidden="true" />
       <span>Facturadas</span>
-      <b>{{ f.facturas.value.length }}</b>
+      <b>{{ f.cargandoHistorial.value ? '…' : f.facturas.value.length }}</b>
     </button>
     <button type="button" class="tab" :class="{ active: f.vista.value === 'anuladas' }" data-test="tab-anuladas" @click="f.vista.value = 'anuladas'">
       <i class="fa-solid fa-ban" aria-hidden="true" />
       <span>Anuladas</span>
-      <b>{{ f.anuladas.value.length }}</b>
+      <b>{{ f.cargandoHistorial.value ? '…' : f.anuladas.value.length }}</b>
     </button>
   </nav>
+  <p v-if="f.errorPaquetes.value || f.errorHistorial.value" role="alert">
+    No se pudo cargar {{ f.errorPaquetes.value ? 'la lista de paquetes' : 'el historial' }}.
+    <button type="button" class="retry" @click="f.cargarPendientes(); f.cargarHistorial()">Reintentar</button>
+  </p>
+  <p v-else-if="f.searching.value || f.cargandoHistorial.value" role="status">Cargando facturación…</p>
 </template>
 
 <style scoped lang="scss">
@@ -30,6 +35,7 @@ defineProps<{ f: Facturacion }>()
 @use '@/styles/tokens/space' as *;
 @use '@/styles/tokens/motion' as *;
 
+.retry { color: $brand-orange-text; background: transparent; border: none; cursor: pointer; text-decoration: underline; font: inherit; }
 .tabs {
   display: flex;
   gap: $space-2;
