@@ -18,7 +18,7 @@ const aliados = ref<Aliado[]>([])
 const cargando = ref(true)
 const errorCarga = ref('')
 
-const base = reactive({ fleteLb: 6.5, arancelLb: 1.99, ivaPorcentaje: 15 })
+const base = reactive({ fleteLb: 6.5, arancelLb: 2.5, ivaPorcentaje: 15 })
 const baseForm = reactive({ fleteLb: '', arancelLb: '' })
 const guardandoBase = ref(false)
 
