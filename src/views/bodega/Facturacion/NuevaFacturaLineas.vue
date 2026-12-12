@@ -7,18 +7,23 @@ import type { FacturaLibre } from './useFacturaLibre'
 
 defineProps<{ n: FacturaLibre }>()
 
-const ETIQUETA = { servicio: 'Servicio', item: 'Ítem' } as const
+const ETIQUETA = { servicio: 'Servicio', item: 'Ítem', delivery: 'Delivery' } as const
 </script>
 
 <template>
   <fieldset class="bloque" data-test="nf-lineas">
     <legend>Servicios e ítems</legend>
-    <p v-if="!n.lineas.value.length" class="vacio">Sin líneas. Agrega un servicio (embalaje, entrega…) o un ítem.</p>
+    <p v-if="!n.lineas.value.length" class="vacio">Sin líneas. Agrega Delivery, un servicio o un ítem.</p>
     <ul class="lineas">
       <li v-for="(l, i) in n.lineas.value" :key="l.key" class="linea" :data-test="`nf-linea-${i}`">
         <div class="campo linea__desc">
           <label :for="`nf-desc-${l.key}`">{{ ETIQUETA[l.tipo] }} {{ i + 1 }} · descripción</label>
-          <input :id="`nf-desc-${l.key}`" v-model="l.descripcion" type="text" maxlength="200" required enterkeyhint="next" />
+          <select v-if="l.tipo === 'delivery'" :id="`nf-desc-${l.key}`" v-model="l.descripcion" required>
+            <option disabled value="">Elige el producto de Contifico</option>
+            <option>DELIVERY AIRPORT</option>
+            <option>ALMACENAJE APROX + DELIVERY</option>
+          </select>
+          <input v-else :id="`nf-desc-${l.key}`" v-model="l.descripcion" type="text" maxlength="200" required enterkeyhint="next" />
         </div>
         <div class="campo linea__num">
           <label :for="`nf-cant-${l.key}`">Cantidad</label>
@@ -70,7 +75,13 @@ const ETIQUETA = { servicio: 'Servicio', item: 'Ítem' } as const
 .linea {
   display: flex; flex-wrap: wrap; gap: $space-2 $space-3; align-items: flex-end;
   padding: $space-3; border-radius: $radius-md; background: $ink-850; border: 1px solid rgba($ink-500, 0.15);
-  &__desc { flex: 1 1 100%; }
+  &__desc { flex: 1 1 100%; min-width: 0; }
+  select {
+    width: 100%; min-width: 0; min-height: 46px; padding: $space-2;
+    border: 1px solid rgba($ink-500, .5); border-radius: $radius-sm;
+    color: $fg-dark; background: $ink-900; font: inherit;
+    &:focus-visible { outline: 2px solid $brand-orange; }
+  }
   &__num { flex: 1 1 110px; }
 }
 .quitar {
