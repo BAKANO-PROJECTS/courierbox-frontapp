@@ -16,6 +16,10 @@ async function elegir(tipo: typeof opciones[number][0]) {
   let selector = '#nf-seguro'
   if (tipo === 'cajas') {
     selector = n.cajasElegidas.value.length ? '[data-test="tarifas-invoice"]' : n.cliente.value ? '[data-test="nf-cajas"]' : '#nueva-factura input'
+  } else if (tipo === 'delivery') {
+    const delivery = n.habitualesVisibles.value.find(l => l.tipo === 'delivery')
+    if (delivery) delivery.activo = true
+    selector = '#precio-DLV001'
   } else if (tipo !== 'seguro') {
     n.agregarLinea(tipo)
     selector = '#nf-desc-' + n.lineas.value.at(-1)?.key
