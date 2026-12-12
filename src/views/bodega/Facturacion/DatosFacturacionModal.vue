@@ -69,7 +69,11 @@ function guardar() {
 }
 
 function resumen(p: PerfilFacturacion) {
-  return [p.identificacion || 'sin cédula/RUC', p.email || 'sin correo'].join(' · ')
+  const detalle = [p.identificacion || 'sin cédula/RUC', p.email || 'sin correo']
+  if (props.perfiles.some(q => q.id !== p.id && q.identificacion === p.identificacion)) {
+    detalle.push(p.direccion || 'sin dirección', p.telefono || 'sin teléfono')
+  }
+  return detalle.join(' · ')
 }
 </script>
 
@@ -105,7 +109,7 @@ function resumen(p: PerfilFacturacion) {
           </button>
           <button type="button" class="perfil nuevo" :class="{ selected: creando }" data-test="perfil-nuevo" @click="emit('elegir', NUEVO)">
             <span class="perfil__plus"><i class="fa-solid fa-plus" aria-hidden="true" /></span>
-            <span class="perfil__body"><strong>Agregar otros datos de facturación</strong><small>Su empresa, un familiar, otra cédula…</small></span>
+            <span class="perfil__body"><strong>Agregar otros datos de facturación</strong><small>Otra dirección, correo, empresa o familiar. Se guarda en este cliente.</small></span>
           </button>
         </div>
 
