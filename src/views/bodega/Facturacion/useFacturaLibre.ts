@@ -116,7 +116,7 @@ export function useFacturaLibre(tarifas: () => Tarifas) {
   /** Por qué todavía no se puede revisar, en una frase; vacío si se puede. */
   const bloqueo = computed(() => {
     if (!cliente.value) return 'Elige el cliente.'
-    if (!cajasElegidas.value.length && !libres.value.length) return 'Agrega un warehouse, un servicio o un ítem.'
+    if (!cajasElegidas.value.length && !libres.value.length) return 'Agrega una caja, Delivery, un servicio o un ítem.'
     if (ajustes.cargos.value?.some(c => !ajustes.incluido(c.paqueteId, 'fleteLb') && !ajustes.incluido(c.paqueteId, 'arancelLb')))
       return 'Elige flete o arancel por caja. Para cobrar solo servicios o ítems, desmarca la caja.'
     if (ajustes.invalido.value) return 'Revisa precios y libras. Usa hasta dos decimales y un peso mayor a cero.'
@@ -221,7 +221,7 @@ export function useFacturaLibre(tarifas: () => Tarifas) {
   }
 
   return {
-    iniciar, ajustes, cliente, notificar, cajas, cargandoCajas, seleccion, toggleCaja, lineas, agregarLinea, quitarLinea, descuento, seguro, vencimiento,
+    iniciar, ajustes, cliente, notificar, cajas, cargandoCajas, seleccion, toggleCaja, lineas, libres, agregarLinea, quitarLinea, descuento, seguro, vencimiento,
     totales, ivaPorcentaje, bloqueo, preview, revisar, revisando, perfilId, consumidorFinal, sinIdentificacion, requeridos, puedeEmitir,
     elegirPerfil, guardarPerfil, eliminarPerfil, guardandoPerfil, emitir, emitiendo, error, reiniciar, cajasElegidas,
   }
