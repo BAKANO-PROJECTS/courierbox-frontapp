@@ -1,8 +1,18 @@
-/**
- * Lo que el cliente aún debe. La reserva ya se pagó al inicio, así que también
- * se descuenta: saldo = valorTotal − valorReserva − valorPagado (nunca negativo).
- */
-export function saldoPendiente(g: { valorTotal: number; valorReserva?: number; valorPagado?: number }) {
-  const debe = (Number(g.valorTotal) || 0) - (Number(g.valorReserva) || 0) - (Number(g.valorPagado) || 0)
-  return Math.max(0, Math.round(debe * 100) / 100)
+type Venta = {
+  valorTotal?: number | null
+  costoVenta?: number | null
+  tipoServicio?: string
+  serviceType?: string | null
+  valorReserva?: number | null
+  valorPagado?: number
+}
+
+export function baseVenta(g: Venta) {
+  const courier = (g.tipoServicio ?? g.serviceType) === 'logistica'
+  return !courier && Number(g.costoVenta) > 0 ? Number(g.costoVenta) : Number(g.valorTotal) || 0
+}
+
+export function saldoPendiente(g: Venta) {
+  const cents = (n?: number | null) => Math.round((Number(n) || 0) * 100)
+  return Math.max(0, cents(baseVenta(g)) - cents(g.valorReserva) - cents(g.valorPagado)) / 100
 }

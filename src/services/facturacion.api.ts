@@ -105,6 +105,7 @@ export interface FacturaDetalle extends Omit<FacturaHistorial, 'paquetes' | 'mas
   sriRevisadoEn?: string | null
   contificoId: string
   /** Factura libre: servicios, ítems y seguro; subtotal/descuento/baseIva en 0 si sólo lleva cajas. */
+  cargos?: import('./facturaLibre.api').Cargo[]
   lineas?: LineaLibre[]
   subtotal?: number
   descuento?: number

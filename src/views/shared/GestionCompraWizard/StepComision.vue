@@ -57,7 +57,7 @@
       </div>
       <p class="breakdown-note">
         <i class="fa-solid fa-circle-info" aria-hidden="true" />
-        La comisión <strong>sale del valor total</strong>; el cliente sigue pagando ${{ money(valorTotalNum) }}, no se le suma nada extra.
+        La comisión se calcula sobre el valor total. No se suma al saldo del cliente.
       </p>
     </div>
 

@@ -89,7 +89,7 @@ function mensajeConfirmacion() {
         <AppFileUpload
           v-model="ic.archivo.value"
           label="Manifiesto de ingreso de carga"
-          hint="Excel con las columnas BOX ID, CLIENTE, Peso, Descripción… como el archivo INGRESO DE CARGA.xlsx"
+          hint="Excel TMA (Shipper | Name y Consignee Name) o Ingreso de carga (BOX ID y CLIENTE). Sube el archivo original sin cambiar las columnas."
           accept=".xlsx,.xls"
           :disabled="ic.cargando.value || ic.aplicando.value"
           :error="ic.errorArchivo.value"

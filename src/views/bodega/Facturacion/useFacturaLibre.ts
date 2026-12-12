@@ -1,3 +1,4 @@
+import { useTarifasInvoice } from './useTarifasInvoice'
 import { computed, reactive, ref, watch } from 'vue'
 import { facturacionApi, type DatosPerfil, type PaqueteFacturable, type Tarifas } from '@/services/facturacion.api'
 import { facturaLibreApi, type EntradaLibre, type LineaLibre, type PreviewLibre, type TipoLineaLibre } from '@/services/facturaLibre.api'
@@ -39,20 +40,39 @@ export function useFacturaLibre(tarifas: () => Tarifas) {
   let siguiente = 1
 
   // Las cajas del cliente: se buscan por casillero y se filtran por id (la búsqueda también trae parecidos).
-  watch(cliente, async (c) => {
+  let precarga: PaqueteFacturable[] = []
+  function iniciar(paquetes: PaqueteFacturable[]) {
+    const c = paquetes[0]?.masterClienteId
+    if (!c) return
+    precarga = paquetes
+    cliente.value = { ...c, nombreOficial: c.nombreOficial || paquetes[0]!.consigneeLimpio, codigoCasillero: c.codigoCasillero || '' }
+  }
+  watch(cliente, async (c, _, onCleanup) => {
+    let activo = true
+    onCleanup(() => { activo = false })
+    ajustes.cambios.value = {}
+    cargandoCajas.value = false
+    consumidorFinal.value = false
     cajas.value = []
     seleccion.value = new Set()
     perfilId.value = 'principal'
     preview.value = null
     if (!c) return
+    if (precarga.length) {
+      cajas.value = precarga
+      seleccion.value = new Set(precarga.map(p => p._id))
+      precarga = []
+      return
+    }
     cargandoCajas.value = true
     try {
       const r = await facturacionApi.facturables(c.codigoCasillero || c.nombreOficial)
+      if (!activo) return
       cajas.value = r.paquetes.filter((p) => p.masterClienteId?._id === c._id)
     } catch (e) {
-      error.value = errorMsg(e, 'No se pudieron cargar los warehouses del cliente')
+      if (activo) error.value = errorMsg(e, 'No se pudieron cargar los warehouses del cliente')
     } finally {
-      cargandoCajas.value = false
+      if (activo) cargandoCajas.value = false
     }
   })
 
@@ -85,15 +105,17 @@ export function useFacturaLibre(tarifas: () => Tarifas) {
   })
 
   const cajasElegidas = computed(() => cajas.value.filter((p) => seleccion.value.has(p._id)))
+  const ajustes = useTarifasInvoice(cajasElegidas, tarifas)
   const ivaPorcentaje = computed(() => tarifas().ivaPorcentaje ?? Math.round(tarifas().iva * 100))
   const totales = computed(() =>
-    calcularTotalesLibre(lineasDeFactura(cajasElegidas.value, tarifas(), libres.value, ivaPorcentaje.value), descuentoPct.value || 0),
+    calcularTotalesLibre(lineasDeFactura(ajustes.calculo.value, tarifas(), libres.value, ivaPorcentaje.value), descuentoPct.value || 0),
   )
 
   /** Por qué todavía no se puede revisar, en una frase; vacío si se puede. */
   const bloqueo = computed(() => {
     if (!cliente.value) return 'Elige el cliente.'
     if (!cajasElegidas.value.length && !libres.value.length) return 'Agrega un warehouse, un servicio o un ítem.'
+    if (ajustes.invalido.value) return 'Revisa precios y libras. Usa hasta dos decimales y un peso mayor a cero.'
     if (lineasIncompletas.value > 0) return 'Completa descripción, cantidad y precio de cada línea (o quítala).'
     if (Number.isNaN(descuentoPct.value)) return 'El descuento debe estar entre 0 % y 99.99 %.'
     if (!vencimiento.value || vencimiento.value < hoyEcuador()) return 'El vencimiento no puede ser antes de hoy.'
@@ -105,6 +127,7 @@ export function useFacturaLibre(tarifas: () => Tarifas) {
     clienteId: cliente.value?._id ?? '',
     paqueteIds: cajasElegidas.value.map((p) => p._id),
     lineas: libres.value,
+    cargos: ajustes.cargos.value,
     descuentoPorcentaje: descuentoPct.value || 0,
     fechaVencimiento: vencimiento.value,
     perfilId: perfilId.value === NUEVO_PERFIL ? undefined : perfilId.value,
@@ -112,12 +135,17 @@ export function useFacturaLibre(tarifas: () => Tarifas) {
     notificar: notificar.value,
   })
 
+  let revision = 0
   async function revisar() {
     if (bloqueo.value) return false
+    const turno = ++revision
     revisando.value = true
+    preview.value = null
     error.value = ''
     try {
-      preview.value = await facturaLibreApi.preview(entrada())
+      const resultado = await facturaLibreApi.preview(entrada())
+      if (turno !== revision) return false
+      preview.value = resultado
       perfilId.value = preview.value.perfilId
       return true
     } catch (e) {
@@ -129,7 +157,7 @@ export function useFacturaLibre(tarifas: () => Tarifas) {
   }
 
   // Cualquier cambio invalida la vista previa: se emite sólo lo que se revisó.
-  watch([cajasElegidas, libres, descuentoPct, vencimiento], () => (preview.value = null), { deep: true })
+  watch([cajasElegidas, ajustes.cargos, libres, descuentoPct, vencimiento], () => { revision++; preview.value = null }, { deep: true, flush: 'sync' })
 
   const sinIdentificacion = computed(() => !preview.value?.cliente.cedulaRuc.replace(/\D+/g, ''))
   const requeridos = computed(() => (preview.value?.faltantes ?? []).filter((f) => f.requerido))
@@ -164,11 +192,11 @@ export function useFacturaLibre(tarifas: () => Tarifas) {
   }
 
   async function emitir() {
-    if (!puedeEmitir.value) return null
+    if (!puedeEmitir.value || emitiendo.value || revisando.value || bloqueo.value) return null
     emitiendo.value = true
     error.value = ''
     try {
-      return await facturaLibreApi.emitir(entrada())
+      return await facturaLibreApi.emitir({ ...entrada(), totalRevisado: preview.value?.totales.total })
     } catch (e) {
       error.value = errorMsg(e, 'No se pudo emitir la factura')
       return null
@@ -189,7 +217,7 @@ export function useFacturaLibre(tarifas: () => Tarifas) {
   }
 
   return {
-    cliente, notificar, cajas, cargandoCajas, seleccion, toggleCaja, lineas, agregarLinea, quitarLinea, descuento, seguro, vencimiento,
+    iniciar, ajustes, cliente, notificar, cajas, cargandoCajas, seleccion, toggleCaja, lineas, agregarLinea, quitarLinea, descuento, seguro, vencimiento,
     totales, ivaPorcentaje, bloqueo, preview, revisar, revisando, perfilId, consumidorFinal, sinIdentificacion, requeridos, puedeEmitir,
     elegirPerfil, guardarPerfil, eliminarPerfil, guardandoPerfil, emitir, emitiendo, error, reiniciar, cajasElegidas,
   }

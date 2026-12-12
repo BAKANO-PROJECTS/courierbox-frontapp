@@ -22,7 +22,14 @@ export interface TotalesLibre {
   total: number
 }
 
+export type TarifaInvoice = { nombre: string; fleteLb: number; arancelLb: number | null }
+export type Cargo = TarifaInvoice & { paqueteId: string; pesoLb: number; arancelLb: number }
+type Catalogo = { tarifas: TarifaInvoice[]; version: string }
+const ruta = 'v1/facturacion/tarifas-invoice'
+
 export interface EntradaLibre {
+  cargos?: Cargo[]
+  totalRevisado?: number
   clienteId: string
   paqueteIds: string[]
   lineas: LineaLibre[]
@@ -48,6 +55,11 @@ export interface PreviewLibre {
 }
 
 class FacturaLibreAPI extends APIBase {
+  async catalogo() { return (await this.get<Catalogo>(ruta)).data }
+  async guardarTarifa(tarifa: TarifaInvoice, anterior: string, version: string) {
+    return (await this.put<Catalogo>(ruta, { tarifa, anterior, version })).data
+  }
+
   /** Los totales y la validación del cliente, calculados en el servidor igual que al emitir. */
   async preview(entrada: EntradaLibre) {
     return (await this.post<PreviewLibre>('v1/facturacion/libre/preview', entrada)).data

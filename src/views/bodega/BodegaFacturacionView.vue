@@ -102,6 +102,7 @@ const motivoBloqueo = computed(() => {
 
 /** «Nueva factura» (factura libre): al emitirse se ve en Facturadas, abierta en detalle. */
 const nuevaAbierta = ref(false)
+const iniciales = ref<PaqueteFacturable[]>([])
 function onLibreEmitida(facturaId: string) {
   nuevaAbierta.value = false
   f.vista.value = 'facturadas'
@@ -143,7 +144,7 @@ async function onEmitir() {
       <div>
         <h1 class="shell-dup">Facturación en counter</h1>
         <p>Selecciona los paquetes, revisa el total y emite la factura electrónica a Contifico.</p>
-        <AppButton class="nueva" data-test="nueva-factura-btn" @click="nuevaAbierta = true"><i class="fa-solid fa-plus" aria-hidden="true" /> Nueva factura</AppButton>
+        <AppButton class="nueva" data-test="nueva-factura-btn" @click="iniciales = []; nuevaAbierta = true"><i class="fa-solid fa-plus" aria-hidden="true" /> Nueva factura</AppButton>
       </div>
       <div class="iva" data-test="iva-global">
         <span class="iva__label">IVA del flete</span>
@@ -177,6 +178,7 @@ async function onEmitir() {
         :motivo-bloqueo="motivoBloqueo"
         :consumidor-final="f.consumidorFinal.value && f.sinIdentificacion.value"
         :iva-porcentaje="f.ivaPorcentaje.value"
+        @editar="iniciales = f.seleccionados.value; nuevaAbierta = true"
         @emitir="onEmitirClick"
         @datos="abrirDatos(false)"
       />
@@ -223,7 +225,7 @@ async function onEmitir() {
       @sri="f.facturaAbierta.value && f.actualizarSriDe(f.facturaAbierta.value._id)"
     />
 
-    <NuevaFacturaModal :open="nuevaAbierta" :tarifas="f.tarifas.value" @close="nuevaAbierta = false" @emitida="onLibreEmitida" />
+    <NuevaFacturaModal :seleccion="iniciales" :open="nuevaAbierta" :tarifas="f.tarifas.value" @close="nuevaAbierta = false" @emitida="onLibreEmitida" />
 
     <PaqueteDetalleModal :paquete="f.paqueteAbierto.value" @close="f.paqueteAbierto.value = null" @facturar="facturarDesdeDetalle" />
 

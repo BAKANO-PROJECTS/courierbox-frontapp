@@ -34,7 +34,7 @@
         <!-- Cliente -->
         <div class="detail-card">
           <h3 class="card-title">Cliente</h3>
-          <p class="info-row"><span>Nombre</span><strong>{{ contacto?.nombre ?? '—' }}</strong></p>
+          <EditarNombre :key="gestion._id" :contacto="contacto" @guardado="nombre => { if (contacto) contacto.nombre = nombre }" />
           <p class="info-row" v-if="contacto?.email"><span>Email</span><a :href="`mailto:${contacto.email}`" class="link">{{ contacto.email }}</a></p>
           <p class="info-row" v-if="contacto?.telefono"><span>Teléfono</span><strong>{{ contacto.telefono }}</strong></p>
         </div>
@@ -223,6 +223,7 @@
 </template>
 
 <script setup lang="ts">
+import EditarNombre from "@/views/shared/GestionCompraWizard/EditarNombre.vue"
 import { computed, ref } from 'vue'
 import AppButton from '@/components/ui/AppButton.vue'
 import AppSkeleton from '@/components/ui/AppSkeleton.vue'

@@ -17,7 +17,7 @@ defineProps<{
   ivaPorcentaje: number
 }>()
 
-const emit = defineEmits<{ emitir: []; datos: [] }>()
+const emit = defineEmits<{ emitir: []; datos: []; editar: [] }>()
 </script>
 
 <template>
@@ -31,6 +31,9 @@ const emit = defineEmits<{ emitir: []; datos: [] }>()
         {{ cliente.casillero }}<template v-if="cliente.identificacion && !consumidorFinal"> · {{ cliente.identificacion }}</template>
         <template v-if="consumidorFinal"> · 9999999999999</template>
       </span>
+      <button v-if="!clientesDistintos" type="button" class="link" @click="emit('editar')">
+        <i class="fa-solid fa-pen-to-square" aria-hidden="true" /> Editar factura y tarifas
+      </button>
       <button type="button" class="link" data-test="datos-facturacion" @click="emit('datos')">
         <i class="fa-solid fa-id-card" aria-hidden="true" /> Datos de facturación
       </button>

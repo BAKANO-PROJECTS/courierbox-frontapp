@@ -21,6 +21,10 @@
         <span class="value">${{ money(store.formData.valorReserva) }}</span>
       </div>
       <div class="summary-row">
+        <span class="label">Saldo pendiente</span>
+        <strong>${{ money(calcularSaldo(store.formData)) }}</strong>
+      </div>
+      <div class="summary-row">
         <span class="label">Cuenta de pago</span>
         <span class="value">{{ cuentaText }}</span>
       </div>
@@ -86,6 +90,8 @@
 </template>
 
 <script setup lang="ts">
+import { saldoPendiente as calcularSaldo } from '@/views/asesor/GestionDetalle/saldo'
+
 import { computed } from 'vue'
 import { useGestionCompraFormStore } from '@/stores/gestion_compra_form.store'
 

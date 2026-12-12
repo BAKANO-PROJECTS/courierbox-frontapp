@@ -49,6 +49,7 @@ export interface GestionCompra {
   _id: string
   asesorId: { _id: string; name: string; email: string } | string
   contactoId: Contacto | string
+  tipoServicio?: string
   valorTotal: number
   valorReserva: number
   cuentaBancariaId: CuentaBancaria | string
@@ -109,6 +110,7 @@ export interface CreateGestionCompraInput {
   contactoId: string
   valorTotal: number
   valorReserva: number
+  reservaConfirmada?: boolean
   cuentaBancariaId: string
   costoVenta: number
   valorComision: number
