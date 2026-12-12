@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Recuperar acceso · Courier Box</title>
+  <style>
+    body { background:#09090c; color:#fafafa; font:1rem/1.5 system-ui; margin:0; }
+    main { margin:15vh auto; max-width:26rem; padding:1.5rem; }
+    strong, a { color:#ff9a36; }
+    h1 { font-size:1.5rem; }
+    button { border:0; border-radius:2rem; padding:.8rem 1.3rem; background:#ff9224; font:inherit; cursor:pointer; color:#171311; }
+  </style>
+</head>
+<body>
+  <main>
+    <strong>Courier Box</strong>
+    <h1>Recuperar acceso</h1>
+    <p role="status">Buscando la versión más reciente…</p>
+    <button hidden type="button">Reintentar</button>
+    <p><a href="/admin/facturacion">Abrir Facturación</a></p>
+  </main>
+  <script>
+    // Las versiones anteriores excluyen /api/ de la navegación almacenada.
+    const boton = document.querySelector('button')
+    const mensaje = document.querySelector('[role=status]')
+    boton.onclick = () => location.reload()
+    async function actualizar() {
+      if (!('serviceWorker' in navigator)) return
+      const registro = await navigator.serviceWorker.getRegistration('/')
+      if (!registro) return
+      await registro.update()
+      const nuevo = registro.installing || registro.waiting || registro.active
+      if (!nuevo || nuevo.state === 'activated') return
+      await new Promise((resolve, reject) => {
+        function revisar() {
+          if (nuevo.state === 'activated') resolve()
+          if (nuevo.state === 'redundant') reject()
+          if (nuevo.state === 'installed') nuevo.postMessage({ type: 'SKIP_WAITING' })
+        }
+        nuevo.addEventListener('statechange', revisar)
+        revisar()
+      })
+    }
+    const limite = new Promise((_, reject) => setTimeout(reject, 15000))
+    Promise.race([actualizar(), limite]).then(() => {
+      location.replace('/admin/facturacion')
+    }).catch(() => {
+      mensaje.textContent = 'No se pudo actualizar. Comprueba tu conexión y vuelve a intentarlo.'
+      boton.hidden = false
+    })
+  </script>
+</body>
+</html>
