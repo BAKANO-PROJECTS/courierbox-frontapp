@@ -3,7 +3,7 @@ import type { ClienteFacturable, DatoFaltante, FacturaEmitida, PerfilFacturacion
 
 /** «Factura libre» (Crear factura de TP): warehouses del cliente más líneas de servicio, ítem o seguro. */
 
-export type TipoLineaLibre = 'servicio' | 'item' | 'seguro' | 'delivery'
+export type TipoLineaLibre = 'servicio' | 'item' | 'seguro' | 'delivery' | 'courier' | 'reembolso' | 'aduana'
 
 export interface LineaLibre {
   tipo: TipoLineaLibre
