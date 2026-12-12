@@ -7,7 +7,7 @@ class CourierBridgeAPI extends APIBase {
   }
 
   async transferencia(token: string) {
-    const res = await this.post<{ numeroFactura: string; estado: string; saldo: number }>("v1/facturacion/transferencia", { token });
+    const res = await this.post<{ numeroFactura: string; estado: string; saldo: number; paquetes?: Array<{ referencia: string; tracking: string; descripcion?: string; pesoLb?: number }> }>("v1/facturacion/transferencia", { token });
     return res.data;
   }
 
