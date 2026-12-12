@@ -8,6 +8,7 @@
  * próximas facturas; «Continuar a emitir» sigue con el perfil marcado.
  */
 import { computed, reactive, watch } from 'vue'
+import AyudaEtiqueta from './AyudaEtiqueta.vue'
 import AppOverlay from '@/components/ui/AppOverlay.vue'
 import type { DatoFaltante, DatosPerfil, PerfilFacturacion } from '@/services/facturacion.api'
 import { NUEVO_PERFIL } from './useFacturacion'
@@ -118,10 +119,10 @@ function resumen(p: PerfilFacturacion) {
         </label>
 
         <form class="grid" @submit.prevent="guardar">
-          <label v-if="creando || !seleccion?.principal" class="field span-2">
-            <span>Etiqueta (para reconocerlo)</span>
-            <input v-model="form.etiqueta" type="text" placeholder="Mi empresa, mi mamá…" :disabled="guardando" data-test="input-etiqueta" />
-          </label>
+          <div v-if="creando || !seleccion?.principal" class="field span-2">
+            <AyudaEtiqueta :key="perfilId" />
+            <input id="perfil-etiqueta" v-model="form.etiqueta" maxlength="60" type="text" placeholder="Mi empresa, Familia…" :disabled="guardando" data-test="input-etiqueta" />
+          </div>
           <label class="field span-2" :class="{ falta: faltantePor.nombreOficial }">
             <span>Nombre o razón social *</span>
             <input v-model="form.razonSocial" type="text" placeholder="Como debe salir en la factura" :disabled="guardando" data-test="input-nombreOficial" />
