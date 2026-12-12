@@ -25,6 +25,8 @@ export function useFacturacion() {
   const toast = useToastStore()
 
   const query = ref('')
+  const errorPaquetes = ref(false)
+  let consulta = 0
   const searching = ref(false)
   const searched = ref(false)
   const paquetes = ref<PaqueteFacturable[]>([])
@@ -166,9 +168,12 @@ export function useFacturacion() {
   }
 
   async function buscar() {
+    const id = ++consulta
+    errorPaquetes.value = false
     searching.value = true
     try {
       const data = await facturacionApi.facturables(query.value.trim())
+      if (id !== consulta) return
       paquetes.value = data.paquetes
       tarifas.value = data.tarifas
       searched.value = true
@@ -178,9 +183,11 @@ export function useFacturacion() {
         preseleccion = null
       }
     } catch (error) {
+      if (id !== consulta) return
+      errorPaquetes.value = true
       fail(error, 'No se pudo buscar paquetes')
     } finally {
-      searching.value = false
+      if (id === consulta) searching.value = false
     }
   }
 
@@ -275,7 +282,7 @@ export function useFacturacion() {
     ...historial,
     paqueteAbierto, vista, query, cargarPendientes,
     tarifas, ivaPorcentaje, ivaOpciones, guardandoIva, cambiarIva,
-    searching, searched, paquetes, selectedIds, emitting, lastFactura, sincronizando,
+    errorPaquetes, searching, searched, paquetes, selectedIds, emitting, lastFactura, sincronizando,
     validacion, validando, consumidorFinal, consumidorFinalPosible, sinIdentificacion,
     faltantes, faltantesRequeridos, seleccionados, cliente, clientesDistintos, totales, puedeFacturar,
     toggle, seleccionarTodos, limpiar, iniciarDesde, validar, emitir, actualizarSri,
