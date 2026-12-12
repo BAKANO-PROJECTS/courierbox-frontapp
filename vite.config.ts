@@ -9,7 +9,7 @@ export default defineConfig({
     VitePWA({
       // Drivers and counter staff run this on phones and tablets, so the app
       // has to install and survive a flaky connection.
-      registerType: 'prompt',
+      registerType: 'autoUpdate',
       includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
       manifest: {
         name: 'Courier Box Logistics',
@@ -46,6 +46,7 @@ export default defineConfig({
         navigateFallbackDenylist: [/^\/api\//],
         cleanupOutdatedCaches: true,
         clientsClaim: true,
+        skipWaiting: true,
         runtimeCaching: [
           {
             // Read-only API data: serve from network, fall back to the last
