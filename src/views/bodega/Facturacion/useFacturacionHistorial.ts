@@ -14,6 +14,7 @@ export function useFacturacionHistorial(deps: { lastFactura: Ref<FacturaEmitida 
 
   /** Facturas ya emitidas, para que el counter vea número, estado SRI y PDF sin salir. */
   const facturas = ref<FacturaHistorial[]>([])
+  const errorHistorial = ref(false)
   const cargandoHistorial = ref(false)
   const filtroHistorial = ref('')
   const sincronizandoId = ref<string | null>(null)
@@ -59,6 +60,7 @@ export function useFacturacionHistorial(deps: { lastFactura: Ref<FacturaEmitida 
   }))
 
   async function cargarHistorial() {
+    errorHistorial.value = false
     cargandoHistorial.value = true
     try {
       const q = filtroHistorial.value.trim()
@@ -66,7 +68,7 @@ export function useFacturacionHistorial(deps: { lastFactura: Ref<FacturaEmitida 
       facturas.value = vigentes
       anuladas.value = nulas
     } catch {
-      // El counter sigue pudiendo facturar aunque el historial no cargue.
+      errorHistorial.value = true
     } finally {
       cargandoHistorial.value = false
     }
@@ -118,7 +120,7 @@ export function useFacturacionHistorial(deps: { lastFactura: Ref<FacturaEmitida 
     facturasFiltradas,
     conteoSri,
     filtroSri,
-    cargandoHistorial,
+    errorHistorial, cargandoHistorial,
     filtroHistorial,
     sincronizandoId,
     cargarHistorial,

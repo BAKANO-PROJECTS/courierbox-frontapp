@@ -4,6 +4,7 @@
  * pendientes y/o servicios e ítems → descuento, seguro, vencimiento → revisar
  * con el servidor → emitir a Contifico.
  */
+import HabitualesFactura from './HabitualesFactura.vue'
 import ConceptosFactura from './ConceptosFactura.vue'
 import TarifasInvoice from './TarifasInvoice.vue'
 import type { PaqueteFacturable } from '@/services/facturacion.api'
@@ -84,6 +85,7 @@ const nombreCaja = (p: { wr: string; sh: string; trackingOriginal: string }) => 
       </fieldset>
 
       <TarifasInvoice v-if="n.cajasElegidas.value.length" :ajustes="n.ajustes" />
+      <HabitualesFactura :n="n" />
       <NuevaFacturaLineas :n="n" />
       <NuevaFacturaResumen :n="n" @datos="datosAbiertos = true" />
 

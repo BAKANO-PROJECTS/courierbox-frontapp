@@ -19,6 +19,14 @@ import "@/styles/main.scss";
 const app = createApp(App);
 const pinia = createPinia();
 app.use(pinia);
+// Tras un despliegue, una pestaña antigua puede pedir un módulo que ya no existe.
+router.onError((error, to) => {
+  if (!/dynamically imported module|module script|loading chunk|preload CSS/i.test(error.message)) return;
+  const key = "cb:ultimo-reintento";
+  if (Date.now() - Number(sessionStorage.getItem(key) || 0) < 60000) return;
+  sessionStorage.setItem(key, String(Date.now()));
+  window.location.replace(router.resolve(to.fullPath).href);
+});
 app.use(router);
 
 installNumberInputWheelGuard();
@@ -26,6 +34,6 @@ installNumberInputWheelGuard();
 const authStore = useAuthStore(pinia);
 
 (async () => {
-  await authStore.bootstrap();
+  await Promise.all([authStore.bootstrap(), router.isReady()]);
   app.mount("#app");
 })();
