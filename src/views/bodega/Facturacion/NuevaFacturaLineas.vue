@@ -13,7 +13,7 @@ const ETIQUETA = { servicio: 'Servicio', item: 'Ítem', delivery: 'Delivery' } a
 <template>
   <fieldset class="bloque" data-test="nf-lineas">
     <legend>Servicios e ítems</legend>
-    <p v-if="!n.lineas.value.length" class="vacio">Sin líneas. Agrega Delivery, un servicio o un ítem.</p>
+    <p v-if="!n.lineas.value.length" class="vacio">Agrega aquí otros servicios o ítems.</p>
     <ul class="lineas">
       <li v-for="(l, i) in n.lineas.value" :key="l.key" class="linea" :data-test="`nf-linea-${i}`">
         <div class="campo linea__desc">
@@ -41,6 +41,7 @@ const ETIQUETA = { servicio: 'Servicio', item: 'Ítem', delivery: 'Delivery' } a
       </li>
     </ul>
     <div class="acciones">
+      <AppButton variant="outline" size="sm" @click="n.agregarLinea('delivery')">Otro delivery</AppButton>
       <AppButton variant="outline" size="sm" data-test="nf-incluir-servicio" @click="n.agregarLinea('servicio')"><i class="fa-solid fa-plus" aria-hidden="true" /> Incluir servicio</AppButton>
       <AppButton variant="outline" size="sm" data-test="nf-incluir-item" @click="n.agregarLinea('item')"><i class="fa-solid fa-plus" aria-hidden="true" /> Incluir ítem</AppButton>
     </div>
