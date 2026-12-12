@@ -1,6 +1,7 @@
 <script setup lang="ts">
 /** «Enviar por email» (plantilla de factura con el RIDE si lo hay) y «Compartir por WhatsApp» al cliente. */
 import { computed, ref, watch } from 'vue'
+import { courierBridgeApi } from '@/services/courierbridge.api'
 import AppButton from '@/components/ui/AppButton.vue'
 import type { FacturaDetalle } from '@/services/facturacion.api'
 import { facturaLibreApi } from '@/services/facturaLibre.api'
@@ -15,6 +16,16 @@ const toast = useToastStore()
 const para = ref('')
 const enviando = ref(false)
 watch(() => props.factura._id, () => (para.value = props.factura.facturadoA?.email || props.factura.masterClienteId?.email || ''), { immediate: true })
+
+async function copiarEnlace() {
+  try {
+    const url = await courierBridgeApi.enlaceTransferencia(props.factura._id)
+    await navigator.clipboard.writeText(url)
+    toast.showNotification('Enlace copiado. Válido por 30 días.', 'success')
+  } catch (e) {
+    toast.showNotification(errorMsg(e, 'No se pudo copiar el enlace'), 'error')
+  }
+}
 
 async function enviar() {
   enviando.value = true
@@ -48,6 +59,9 @@ const whatsapp = computed(() => {
       </div>
       <AppButton type="submit" variant="secondary" :loading="enviando" data-test="fc-enviar"><i class="fa-solid fa-envelope" aria-hidden="true" /> Enviar por email</AppButton>
     </form>
+    <AppButton v-if="factura.estado === 'pendiente'" variant="outline" @click="copiarEnlace">
+      <i class="fa-solid fa-link" aria-hidden="true" /> Copiar enlace de transferencia
+    </AppButton>
     <AppButton v-if="telefono" as="a" :href="whatsapp" variant="outline" target="_blank" rel="noopener" data-test="fc-whatsapp">
       <i class="fa-brands fa-whatsapp" aria-hidden="true" /> Compartir por WhatsApp
     </AppButton>
