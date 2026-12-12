@@ -1,3 +1,4 @@
+import { baseVenta, saldoPendiente as calcularSaldo } from '@/views/asesor/GestionDetalle/saldo'
 import { ref, computed, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { gestionesCompraAPI } from '@/services/gestiones_compra.api'
@@ -62,13 +63,8 @@ export function useGestionDetail() {
   const cuentaText = computed(() => cuenta.value ? `${cuenta.value.banco} · ${cuenta.value.numeroCuenta}` : '—')
   const margin = computed(() => (gestion.value?.valorTotal ?? 0) - (gestion.value?.valorComision ?? 0) - (gestion.value?.costoVenta ?? 0))
 
-  /** What the client still owes: the reserva was paid up front, so it comes off too. */
-  const saldoPendiente = computed(() => {
-    const g = gestion.value
-    const debe = (g?.valorTotal ?? 0) - (g?.valorReserva ?? 0) - Number(g?.valorPagado ?? 0)
-    return Math.max(0, Math.round(debe * 100) / 100)
-  })
-  const pagado = computed(() => Math.round(((gestion.value?.valorTotal ?? 0) - saldoPendiente.value) * 100) / 100)
+  const saldoPendiente = computed(() => calcularSaldo(gestion.value ?? {}))
+  const pagado = computed(() => Math.round((baseVenta(gestion.value ?? {}) - saldoPendiente.value) * 100) / 100)
   const abonos = computed(() => gestion.value?.abonos ?? [])
   const puedeAbonar = computed(
     () => saldoPendiente.value > 0 && !['rechazado', 'reembolsado'].includes(gestion.value?.estadoPago ?? ''),
