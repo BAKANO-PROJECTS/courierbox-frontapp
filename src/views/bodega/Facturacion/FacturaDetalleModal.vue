@@ -58,6 +58,13 @@ const ESTADO_PAGO: Record<string, { label: string; tono: string }> = {
             </div>
           </section>
 
+          <section v-if="factura.cargos?.length" class="bloque">
+            <h3>Tarifas aplicadas</h3>
+            <p v-for="c in factura.cargos" :key="c.paqueteId">
+              {{ factura.paquetes?.find(p => p._id === c.paqueteId)?.wr || c.paqueteId }} · {{ c.nombre }}
+              · {{ c.pesoLb }} lb × {{ money(c.fleteLb) }} · Arancel {{ money(c.arancelLb) }}/lb
+            </p>
+          </section>
           <section v-if="factura.lineas?.length" class="bloque" data-test="detalle-lineas">
             <h4>Servicios e ítems</h4>
             <table class="cajas">
