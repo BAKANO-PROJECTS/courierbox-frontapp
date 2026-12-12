@@ -25,3 +25,16 @@ it('aplica tarifa global, conserva arancel por aliado y cambia una sola caja', (
   n.aplicar(p)
   expect(n.cargos.value?.[0]?.pesoLb).toBe(1)
 })
+
+it('permite elegir solo flete, solo arancel o ambos sin perder el precio editado', () => {
+  const caja = { _id: '1', pesoLb: 2 } as PaqueteFacturable
+  const n = useTarifasInvoice(ref([caja]), () => ({ fleteLb: 6.5, arancelLb: 1.99 } as Tarifas))
+  n.editar(caja, 'fleteLb', '8.99')
+  n.alternar('1', 'arancelLb')
+  expect(n.cargos.value?.[0]).toMatchObject({ fleteLb: 8.99, arancelLb: 0 })
+  n.alternar('1', 'arancelLb')
+  n.alternar('1', 'fleteLb')
+  expect(n.cargos.value?.[0]).toMatchObject({ fleteLb: 0, arancelLb: 1.99 })
+  n.alternar('1', 'fleteLb')
+  expect(n.cargos.value?.[0]).toMatchObject({ fleteLb: 8.99, arancelLb: 1.99 })
+})
