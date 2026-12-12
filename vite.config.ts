@@ -41,13 +41,20 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,woff,woff2}'],
-        // SPA fallback, but never shadow the API or the SW itself.
-        navigateFallback: '/index.html',
-        navigateFallbackDenylist: [/^\/api\//],
+        globIgnores: ['**/api/**'],
+        directoryIndex: null,
+        navigateFallback: null,
         cleanupOutdatedCaches: true,
         clientsClaim: true,
         skipWaiting: true,
         runtimeCaching: [
+          {
+            // Con conexión, abrir siempre el HTML publicado. Sin red, usar la aplicación instalada.
+            urlPattern: ({ request, url, sameOrigin }) =>
+              sameOrigin && request.mode === 'navigate' && !url.pathname.startsWith('/api/'),
+            handler: 'NetworkOnly',
+            options: { precacheFallback: { fallbackURL: '/index.html' } },
+          },
           {
             // Read-only API data: serve from network, fall back to the last
             // good response so a driver in a dead zone still sees their route.
