@@ -38,3 +38,16 @@ it('permite elegir solo flete, solo arancel o ambos sin perder el precio editado
   n.alternar('1', 'fleteLb')
   expect(n.cargos.value?.[0]).toMatchObject({ fleteLb: 8.99, arancelLb: 1.99 })
 })
+
+it('separa el IVA de Courier Categoría B al editar el arancel y conserva la gestión de compra', () => {
+  const caja = { _id: '1', pesoLb: 0.3 } as PaqueteFacturable
+  const base = { fleteLb: 6.5, arancelLb: 2.5 } as Tarifas
+  const n = useTarifasInvoice(ref([caja]), () => base)
+  n.aplicar(caja, { nombre: 'Courier Categoría B', fleteLb: 5.99, arancelLb: null })
+  n.editar(caja, 'arancelLb', '2,50')
+  const gestion = { tipo: 'gestion' as const, descripcion: 'Gestión de compra', cantidad: 1, precioUnitario: 5, gravaIva: false }
+  const total = () => calcularTotalesLibre(lineasDeFactura(n.calculo.value, base, [gestion], 15), 0)
+  expect(total()).toMatchObject({ subtotal: 7.55, iva: 0, total: 7.55 })
+  n.aplicar(caja, { nombre: 'Otra', fleteLb: 5.99, arancelLb: null })
+  expect(total()).toMatchObject({ iva: 0.27, total: 7.82 })
+})
