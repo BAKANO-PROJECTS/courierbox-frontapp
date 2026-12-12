@@ -65,6 +65,9 @@ export interface ModalBehaviorOptions {
   closable?: () => boolean;
 }
 
+// Solo la última ventana abierta controla Tab y Escape.
+const modalesAbiertos: ModalBehaviorOptions[] = [];
+
 export function useModalBehavior(options: ModalBehaviorOptions) {
   const { isOpen, container, onEscape } = options;
   const previouslyFocused = ref<HTMLElement | null>(null);
@@ -74,7 +77,7 @@ export function useModalBehavior(options: ModalBehaviorOptions) {
   }
 
   function handleKeydown(e: KeyboardEvent) {
-    if (!isOpen.value) return;
+    if (!isOpen.value || modalesAbiertos[modalesAbiertos.length - 1] !== options) return;
 
     if (e.key === "Escape") {
       if (canClose() && onEscape) {
@@ -108,6 +111,7 @@ export function useModalBehavior(options: ModalBehaviorOptions) {
   }
 
   async function activate() {
+    modalesAbiertos.push(options);
     previouslyFocused.value = (document.activeElement as HTMLElement) ?? null;
     lockScroll();
     document.addEventListener("keydown", handleKeydown, true);
@@ -120,6 +124,8 @@ export function useModalBehavior(options: ModalBehaviorOptions) {
   }
 
   function deactivate() {
+    const index = modalesAbiertos.lastIndexOf(options);
+    if (index >= 0) modalesAbiertos.splice(index, 1);
     document.removeEventListener("keydown", handleKeydown, true);
     unlockScroll();
     previouslyFocused.value?.focus?.({ preventScroll: true });
