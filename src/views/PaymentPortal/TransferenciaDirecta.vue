@@ -5,6 +5,7 @@ import RegistrarPagoForm from './RegistrarPagoForm.vue'
 
 const props = defineProps<{ token: string }>()
 const factura = ref<Awaited<ReturnType<typeof courierBridgeApi.transferencia>>>()
+const detalle = ref(new URLSearchParams(window.location.hash.slice(1)).get('vista') === 'pedido')
 const error = ref('')
 const enviando = ref(false)
 const recibido = ref(false)
@@ -40,13 +41,27 @@ onMounted(consultar)
 
 <template>
   <section class="directo container">
-    <h1>Comprobante de transferencia</h1>
+    <h1>{{ detalle ? 'Mi pedido' : 'Comprobante de transferencia' }}</h1>
     <p v-if="factura">Factura {{ factura.numeroFactura }}</p>
+    <template v-if="factura">
+      <div v-if="detalle" class="pedido">
+        <article v-for="(p, i) in factura.paquetes" :key="i">
+          <h2>{{ p.descripcion || 'Paquete ' + (i + 1) }}</h2>
+          <div v-if="p.tracking"><strong>Tracking</strong> {{ p.tracking }}</div>
+          <div v-if="p.referencia && p.referencia !== p.tracking">Guía {{ p.referencia }}</div>
+          <div v-if="p.pesoLb != null">{{ p.pesoLb }} lb</div>
+        </article>
+        <p v-if="!factura.paquetes?.length">Esta factura no tiene paquetes asociados.</p>
+        <button v-if="factura.estado === 'pendiente' && factura.saldo > 0 && !recibido" class="pagar"
+          type="button" @click="detalle = false">Subir comprobante · ${{ factura.saldo.toFixed(2) }}</button>
+      </div>
+      <button v-else-if="factura.paquetes?.length && !enviando" type="button" @click="detalle = true">Ver mi pedido</button>
+    </template>
     <p v-if="error" role="alert">{{ error }}</p>
     <button v-if="error && !factura" type="button" @click="consultar">Reintentar</button>
     <p v-if="recibido || factura?.estado === 'verificando'" role="status">Comprobante recibido. Estamos verificando tu transferencia.</p>
     <p v-else-if="factura?.estado === 'pagada'" role="status">Esta factura ya está pagada.</p>
-    <RegistrarPagoForm v-else-if="factura?.estado === 'pendiente' && factura.saldo > 0"
+    <RegistrarPagoForm v-show="!detalle" v-else-if="factura?.estado === 'pendiente' && factura.saldo > 0"
       :total="factura.saldo" :seleccionadas="1" :submitting="enviando" @submit="subir" />
     <p v-else-if="factura" role="status">Esta factura no admite pagos pendientes.</p>
     <p v-else-if="!error" role="status">Consultando la factura…</p>
@@ -62,4 +77,9 @@ p { margin: 12px 0 20px; }
 [role='alert'] { color: $signal-red-text; }
 a, button { display: inline-flex; align-items: center; min-height: 44px; margin-right: 1rem; color: $brand-orange-text; }
 button { border: none; background: transparent; font: inherit; cursor: pointer; }
+.pedido { display: grid; gap: 14px; margin-bottom: 18px; }
+article { border: 1px solid currentColor; border-radius: 14px; padding: 16px; line-height: 1.65; overflow-wrap: anywhere; }
+h2 { margin: 0 0 8px; font-size: 1.05rem; }
+strong { color: $brand-orange-text; margin-right: 5px; }
+.pagar { justify-content: center; padding: 10px 15px; border-radius: 24px; color: #17120d; background: #f58b1f; font-weight: 700; margin: 0; }
 </style>
