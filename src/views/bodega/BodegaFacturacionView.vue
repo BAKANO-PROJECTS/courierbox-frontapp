@@ -103,8 +103,13 @@ const motivoBloqueo = computed(() => {
 /** «Nueva factura» (factura libre): al emitirse se ve en Facturadas, abierta en detalle. */
 const nuevaAbierta = ref(false)
 const iniciales = ref<PaqueteFacturable[]>([])
+function elegir(cajas: PaqueteFacturable[]) {
+  iniciales.value = cajas
+  nuevaAbierta.value = true
+}
 function onLibreEmitida(facturaId: string) {
   nuevaAbierta.value = false
+  f.limpiar()
   f.vista.value = 'facturadas'
   Promise.all([f.cargarHistorial(), f.cargarPendientes()])
   f.abrirFactura(facturaId)
@@ -116,6 +121,7 @@ function facturarDesdeDetalle(p: PaqueteFacturable) {
   f.limpiar()
   f.toggle(p._id)
   f.vista.value = 'pendientes'
+  elegir([p])
 }
 
 const nombreEnFactura = computed(() => (f.consumidorFinal.value && f.sinIdentificacion.value ? 'Consumidor Final' : f.cliente.value.nombre))
@@ -143,8 +149,8 @@ async function onEmitir() {
     <header class="head">
       <div>
         <h1 class="shell-dup">Facturación en counter</h1>
-        <p>Selecciona los paquetes, revisa el total y emite la factura electrónica a Contifico.</p>
-        <AppButton class="nueva" data-test="nueva-factura-btn" @click="iniciales = []; nuevaAbierta = true"><i class="fa-solid fa-plus" aria-hidden="true" /> Nueva factura</AppButton>
+        <p>Elige qué facturar en cada caja o marca varias del mismo cliente. Para cobrar solo servicios o ítems, usa Nueva factura.</p>
+        <AppButton class="nueva" data-test="nueva-factura-btn" @click="elegir([])"><i class="fa-solid fa-plus" aria-hidden="true" /> Nueva factura</AppButton>
       </div>
       <div class="iva" data-test="iva-global">
         <span class="iva__label">IVA del flete</span>
@@ -164,7 +170,7 @@ async function onEmitir() {
 
     <FacturacionTabs :f="f" />
 
-    <FacturacionPendientes :f="f" />
+    <FacturacionPendientes :f="f" @elegir="elegir" />
 
     <Transition name="bar">
       <FacturacionTotales
@@ -178,7 +184,7 @@ async function onEmitir() {
         :motivo-bloqueo="motivoBloqueo"
         :consumidor-final="f.consumidorFinal.value && f.sinIdentificacion.value"
         :iva-porcentaje="f.ivaPorcentaje.value"
-        @editar="iniciales = f.seleccionados.value; nuevaAbierta = true"
+        @editar="elegir(f.seleccionados.value)"
         @emitir="onEmitirClick"
         @datos="abrirDatos(false)"
       />
@@ -255,44 +261,5 @@ async function onEmitir() {
 </template>
 
 <style scoped lang="scss">
-@use '@/styles/tokens/colors' as *;
-@use '@/styles/tokens/space' as *;
-@use '@/styles/tokens/motion' as *;
-
-.fact {
-  display: flex;
-  flex-direction: column;
-  gap: $space-5;
-}
-
-.head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: $space-4;
-  flex-wrap: wrap;
-  h1 { margin: 0 0 $space-1; font-size: 1.5rem; }
-  p { margin: 0; color: $ink-400; font-size: 0.9rem; }
-  .nueva { margin-top: $space-3; }
-}
-
-.iva {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: $space-3 $space-4;
-  border-radius: $radius-md;
-  border: 1px solid rgba($brand-orange, 0.3);
-  background: rgba($brand-orange, 0.06);
-  min-width: 220px;
-
-  &__label { color: $ink-400; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; }
-  &__select { width: 100%; }
-  &__valor { font-size: 1.2rem; color: $brand-orange-text; }
-  small { color: $ink-400; font-size: 0.74rem; }
-}
-
-.bar-enter-active, .bar-leave-active { transition: opacity $dur-fast ease, transform $dur-base $ease-out-expo; }
-.bar-enter-from, .bar-leave-to { opacity: 0; transform: translateY(12px); }
-@media (prefers-reduced-motion: reduce) { .bar-enter-active, .bar-leave-active { transition: none; } }
+@use './Facturacion/facturacion-page';
 </style>

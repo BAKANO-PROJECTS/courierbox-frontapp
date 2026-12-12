@@ -31,8 +31,8 @@ const emit = defineEmits<{ emitir: []; datos: []; editar: [] }>()
         {{ cliente.casillero }}<template v-if="cliente.identificacion && !consumidorFinal"> · {{ cliente.identificacion }}</template>
         <template v-if="consumidorFinal"> · 9999999999999</template>
       </span>
-      <button v-if="!clientesDistintos" type="button" class="link" @click="emit('editar')">
-        <i class="fa-solid fa-pen-to-square" aria-hidden="true" /> Editar factura y tarifas
+      <button v-if="!clientesDistintos" type="button" class="btn elegir" @click="emit('editar')">
+        <i class="fa-solid fa-pen-to-square" aria-hidden="true" /> Elegir qué facturar
       </button>
       <button type="button" class="link" data-test="datos-facturacion" @click="emit('datos')">
         <i class="fa-solid fa-id-card" aria-hidden="true" /> Datos de facturación
@@ -167,6 +167,20 @@ const emit = defineEmits<{ emitir: []; datos: []; editar: [] }>()
 .swap-enter-from { opacity: 0; transform: translateY(6px); }
 .swap-leave-to { opacity: 0; }
 
+.elegir { background: $brand-orange; color: #06060a; justify-content: center; margin: 5px 0 }
+.btn.primary { background: transparent; color: $brand-orange-text; border-color: rgba($brand-orange,.5) }
+@media (max-width: 760px) {
+  .totales { gap: 6px; padding: 10px 12px; bottom: 6px }
+  .totales__cliente { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 4px }
+  .totales__cliente strong { text-overflow: ellipsis; white-space: nowrap; overflow: hidden }
+  .totales__cliente .muted { display: none }
+  .totales__cliente .link { grid-column: 2; grid-row: 1; min-height: 36px; margin: 0 }
+  .elegir { grid-column: 1 / -1; margin: 0 }
+  .totales__grid { justify-content: space-between; gap: 5px }
+  .totales__grid dd, .totales__grid .is-total dd { font-size: .85rem }
+  .totales__grid dt { font-size: .65rem }
+  .btn.primary { width: 100%; justify-content: center }
+}
 @media (prefers-reduced-motion: reduce) {
   .btn, .swap-enter-active, .swap-leave-active { transition: none; }
 }

@@ -6,6 +6,12 @@ import { aNumero } from './facturaLibre.calculo'
 export function useTarifasInvoice(cajas: Ref<PaqueteFacturable[]>, tarifas: () => Tarifas) {
   const cambios = ref<Record<string, Cargo>>({})
 
+  type Concepto = 'fleteLb' | 'arancelLb'
+  const excluidos = ref<Record<string, Partial<Record<Concepto, boolean>>>>({})
+  const incluido = (id: string, campo: Concepto) => !excluidos.value[id]?.[campo]
+  function alternar(id: string, campo: Concepto) {
+    excluidos.value[id] = { ...excluidos.value[id], [campo]: incluido(id, campo) }
+  }
   function original(p: PaqueteFacturable): Cargo {
     const base = p.tarifa ?? tarifas()
     return {
@@ -16,6 +22,7 @@ export function useTarifasInvoice(cajas: Ref<PaqueteFacturable[]>, tarifas: () =
 
   function aplicar(p: PaqueteFacturable, tarifa?: TarifaInvoice) {
     if (!tarifa) {
+      delete excluidos.value[p._id]
       delete cambios.value[p._id]
       return
     }
@@ -35,10 +42,14 @@ export function useTarifasInvoice(cajas: Ref<PaqueteFacturable[]>, tarifas: () =
   }
 
   const filas = computed(() => cajas.value.map(p => ({ p, cargo: cambios.value[p._id] ?? original(p) })))
-  const modificado = computed(() => cajas.value.some(p => cambios.value[p._id]))
-  const cargos = computed(() => modificado.value ? filas.value.map(f => f.cargo) : undefined)
+  const modificado = computed(() => cajas.value.some(p => cambios.value[p._id] || excluidos.value[p._id]))
+  const cargos = computed(() => modificado.value ? filas.value.map(({ cargo: c }) => ({
+    ...c,
+    fleteLb: incluido(c.paqueteId, 'fleteLb') ? c.fleteLb : 0,
+    arancelLb: incluido(c.paqueteId, 'arancelLb') ? c.arancelLb : 0,
+  })) : undefined)
   const invalido = computed(() => cargos.value?.some(c => c.pesoLb <= 0 ||
     [c.fleteLb, c.pesoLb, c.arancelLb].some(n => !Number.isFinite(n) || n < 0 || n > 100000 || Number(n.toFixed(2)) !== n)))
   const calculo = computed(() => cargos.value?.map(c => ({ pesoLb: c.pesoLb, tarifa: c })) ?? cajas.value)
-  return { cambios, aplicar, editar, filas, cargos, calculo, invalido }
+  return { excluidos, incluido, alternar, cambios, aplicar, editar, filas, cargos, calculo, invalido }
 }

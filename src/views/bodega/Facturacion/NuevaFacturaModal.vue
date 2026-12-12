@@ -4,6 +4,7 @@
  * pendientes y/o servicios e ítems → descuento, seguro, vencimiento → revisar
  * con el servidor → emitir a Contifico.
  */
+import ConceptosFactura from './ConceptosFactura.vue'
 import TarifasInvoice from './TarifasInvoice.vue'
 import type { PaqueteFacturable } from '@/services/facturacion.api'
 import { nextTick, ref, watch } from 'vue'
@@ -59,13 +60,14 @@ const nombreCaja = (p: { wr: string; sh: string; trackingOriginal: string }) => 
 </script>
 
 <template>
-  <AppModal :show="open" :title="seleccion?.length ? 'Editar factura' : 'Nueva factura'" icon="fa-solid fa-file-invoice-dollar" max-width="760px" :prevent-close-on-overlay="n.emitiendo.value" @close="cerrar">
+  <AppModal :show="open" :title="seleccion?.length ? 'Elegir qué facturar' : 'Nueva factura'" icon="fa-solid fa-file-invoice-dollar" max-width="760px" :prevent-close-on-overlay="n.emitiendo.value || datosAbiertos || confirmando" @close="cerrar">
     <form id="nueva-factura" class="nf" novalidate data-test="nueva-factura" @submit.prevent="onSubmit">
+      <ConceptosFactura :n="n" />
       <ClienteCard v-model:cliente="n.cliente.value" v-model:notificar="n.notificar.value" titulo="Cliente" />
 
       <fieldset v-if="n.cliente.value" class="bloque" data-test="nf-cajas">
-        <legend>Warehouses pendientes de facturar</legend>
-        <AppSkeleton v-if="n.cargandoCajas.value" variant="card" height="56px" :count="2" gap="0.5rem" />
+        <legend>Cajas del cliente · {{ n.seleccion.value.size }} seleccionadas</legend>
+        <AppSkeleton v-if="n.cargandoCajas.value && !n.cajas.value.length" variant="card" height="56px" :count="2" gap="0.5rem" />
         <p v-else-if="!n.cajas.value.length" class="vacio">Este cliente no tiene warehouses por facturar.</p>
         <ul v-else class="cajas">
           <li v-for="p in n.cajas.value" :key="p._id">

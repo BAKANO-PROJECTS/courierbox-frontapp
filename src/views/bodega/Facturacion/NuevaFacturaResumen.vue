@@ -17,6 +17,10 @@ const difiere = computed(() => !!props.n.preview.value && props.n.preview.value.
   <section class="resumen" aria-labelledby="nf-resumen-t" data-test="nf-resumen">
     <h4 id="nf-resumen-t">Resumen</h4>
     <dl>
+      <template v-for="c in n.ajustes.cargos.value" :key="c.paqueteId">
+        <div v-if="c.fleteLb"><dt>Flete · {{ c.nombre }}</dt><dd>{{ money(c.pesoLb * c.fleteLb) }}</dd></div>
+        <div v-if="c.arancelLb"><dt>Arancel · {{ c.pesoLb }} lb</dt><dd>{{ money(c.pesoLb * c.arancelLb) }}</dd></div>
+      </template>
       <div><dt>Subtotal</dt><dd>{{ money(t.subtotal) }}</dd></div>
       <div v-if="t.descuento"><dt>Descuento</dt><dd>−{{ money(t.descuento) }}</dd></div>
       <div><dt>Base IVA {{ n.ivaPorcentaje.value }} %</dt><dd>{{ money(t.baseIva) }}</dd></div>
