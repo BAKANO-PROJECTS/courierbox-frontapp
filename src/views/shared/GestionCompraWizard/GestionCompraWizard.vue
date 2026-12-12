@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { baseVenta } from '@/views/asesor/GestionDetalle/saldo'
+
 /** Step-by-step sale capture, ending in the confirmed order's reservation slip. */
 import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
@@ -62,6 +64,7 @@ async function handleSubmit() {
       asesorId: data.asesorId || undefined,
       contactoId: data.contactoId,
       valorTotal: Number(data.valorTotal) || 0,
+      reservaConfirmada: store.isAdminMode && data.reservaConfirmada,
       valorReserva: Number(data.valorReserva) || 0,
       cuentaBancariaId: data.cuentaBancariaId,
       costoVenta: Number(data.costoVenta) || 0,
@@ -80,7 +83,7 @@ async function handleSubmit() {
       id: String(gestion._id),
       asesorNombre: data.asesorNombre || auth.currentUser?.name || 'Courier Box',
       clienteNombre: data.contacto?.nombre ?? '',
-      valorTotal: Number(data.valorTotal) || 0,
+      valorTotal: baseVenta(gestion),
       valorReserva: Number(data.valorReserva) || 0,
       paginaCompra: data.paginaCompra ?? '',
       fecha: data.fechaEntregaTentativa
