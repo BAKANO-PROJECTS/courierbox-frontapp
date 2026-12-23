@@ -1,24 +1,18 @@
 <script setup lang="ts">
-/** La factura recién emitida: estado en el SRI, RIDE/XML y aviso por WhatsApp. */
+/** La factura recién emitida: estado en el SRI, RIDE/XML y estado del correo. */
 import { computed } from 'vue'
-import { WHATSAPP_DISPLAY, whatsappUrl } from '@/config/contact'
 import type { FacturaEmitida } from '@/services/facturacion.api'
-import { money, SRI_UI } from './facturacion.ui'
+import { ESTADO_CORREO, money, puedeConsultarSri, SRI_UI } from './facturacion.ui'
 
 const props = defineProps<{ factura: FacturaEmitida; sincronizando: boolean }>()
-defineEmits<{ sri: [] }>()
+defineEmits<{ sri: []; detalle: [] }>()
 
 const sri = computed(() => SRI_UI[props.factura.estadoSri] ?? { label: props.factura.estadoSri, tono: 'neutro' as const })
 
-const whatsappFactura = computed(() =>
-  whatsappUrl(
-    `Hola Courier Box, soy ${props.factura.clienteNombre}. Recibí mi factura ${props.factura.numeroFactura} por ${money(props.factura.totalGeneral)} y quiero coordinar el pago.`,
-  ),
-)
 </script>
 
 <template>
-  <section class="panel receipt" :class="`sri-${sri.tono}`" data-test="recibo">
+  <section class="panel receipt" role="status" :class="`sri-${sri.tono}`" data-test="recibo">
     <div class="receipt__icon">
       <i class="fa-solid" :class="sri.tono === 'ok' ? 'fa-circle-check' : sri.tono === 'error' ? 'fa-circle-xmark' : 'fa-hourglass-half'" aria-hidden="true" />
     </div>
@@ -32,6 +26,10 @@ const whatsappFactura = computed(() =>
         <template v-if="factura.autorizacionSri">Autorización {{ factura.autorizacionSri }}.</template>
         <template v-else-if="factura.mensajeSri && sri.tono !== 'ok'">{{ factura.mensajeSri }}</template>
       </span>
+      <span v-if="factura.estadoCorreo" class="correo" :class="{ fallo: factura.estadoCorreo === 'fallido' }" data-test="estado-correo">
+        {{ ESTADO_CORREO[factura.estadoCorreo] }}
+      </span>
+      <span v-if="factura.estadoSri === 'autorizado' && puedeConsultarSri(factura)" class="muted">Faltan documentos. Consulta el SRI para actualizarlos.</span>
       <span class="receipt__links">
         <a v-if="factura.pdfUrl" :href="factura.pdfUrl" target="_blank" rel="noopener"><i class="fa-solid fa-file-pdf" aria-hidden="true" /> RIDE (PDF)</a>
         <a v-if="factura.xmlUrl" :href="factura.xmlUrl" target="_blank" rel="noopener"><i class="fa-solid fa-file-code" aria-hidden="true" /> XML</a>
@@ -39,18 +37,18 @@ const whatsappFactura = computed(() =>
     </div>
     <div class="receipt__actions">
       <button
-        v-if="factura.estadoSri !== 'autorizado' && factura.estadoSri !== 'simulado'"
+        v-if="puedeConsultarSri(factura)"
         type="button"
         class="btn ghost"
         :disabled="sincronizando"
-        data-test="actualizar-sri"
+        :data-test="factura.estadoSri === 'autorizado' ? 'actualizar-documentos' : 'actualizar-sri'"
         @click="$emit('sri')"
       >
         <i class="fa-solid fa-rotate" :class="{ 'fa-spin': sincronizando }" aria-hidden="true" /> Consultar SRI
       </button>
-      <a class="btn wa" :href="whatsappFactura" target="_blank" rel="noopener" :title="WHATSAPP_DISPLAY">
-        <i class="fa-brands fa-whatsapp" aria-hidden="true" /> Enviar por WhatsApp
-      </a>
+      <button class="btn ghost" type="button" data-test="detalle-recibo" @click="$emit('detalle')">
+        <i class="fa-solid fa-share-nodes" aria-hidden="true" /> Detalle y envío
+      </button>
     </div>
   </section>
 </template>
@@ -72,7 +70,10 @@ const whatsappFactura = computed(() =>
 
   &__icon { font-size: 1.6rem; color: $signal-green-text; }
   &__body { flex: 1 1 260px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-  &__body .muted { white-space: normal; }
+  &__body { overflow-wrap: anywhere; }
+  &__body .muted { white-space: normal; color: $ink-200; }
+  .correo { font-size: 0.875rem; color: $ink-200; }
+  .fallo { color: $signal-amber-text; }
   &__links { display: flex; gap: $space-4; font-size: 0.82rem; a { color: $brand-orange-text; text-decoration: none; display: inline-flex; gap: 6px; align-items: center; } }
   &__actions { display: flex; gap: $space-3; flex-wrap: wrap; }
 
