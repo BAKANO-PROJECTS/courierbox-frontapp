@@ -1,14 +1,15 @@
 import { computed, onScopeDispose, ref, watch, type Ref } from 'vue'
 import { facturacionApi, type FacturaDetalle, type FacturaEmitida, type FacturaHistorial } from '@/services/facturacion.api'
 import { useToastStore } from '@/stores/toast.store'
-import { errorMsg, puedeConsultarSri, SRI_UI } from './facturacion.ui'
+import { errorMsg, SRI_UI } from './facturacion.ui'
+import { useSeguimientoSri } from './useSeguimientoSri'
 import { estaVencida } from './facturaLibre.calculo'
 
 /**
  * Lo ya emitido: historial con filtro por estado SRI, anuladas, detalle de una
  * factura y re-consulta al SRI. `buscar` refresca lo pendiente tras anular.
  */
-export function useFacturacionHistorial(deps: { lastFactura: Ref<FacturaEmitida | null>; buscar: () => Promise<void> }) {
+export function useFacturacionHistorial(deps: { vista: Ref<string>; lastFactura: Ref<FacturaEmitida | null>; buscar: () => Promise<void> }) {
   const toast = useToastStore()
   const fail = (error: unknown, fallback: string) => toast.showNotification(errorMsg(error, fallback), 'error')
 
@@ -71,7 +72,7 @@ export function useFacturacionHistorial(deps: { lastFactura: Ref<FacturaEmitida 
       const q = filtroHistorial.value.trim()
       const [vigentes, nulas] = await Promise.all([facturacionApi.historial(q), facturacionApi.historial(q, 50, 'anuladas')])
       if (turno !== consulta) return
-      facturas.value = vigentes
+      aplicarHistorial(vigentes)
       anuladas.value = nulas
     } catch {
       if (turno === consulta) errorHistorial.value = true
@@ -97,8 +98,21 @@ export function useFacturacionHistorial(deps: { lastFactura: Ref<FacturaEmitida 
     }
   }
 
+  function aplicarHistorial(vigentes: FacturaHistorial[]) {
+    const anteriores = new Map(facturas.value.map(f => [f._id, f]))
+    facturas.value = vigentes.map(f => {
+      const previa = anteriores.get(f._id)
+      if (previa?.estadoSri !== 'autorizado' || f.estadoSri === 'autorizado') return f
+      return { ...f, estadoSri: previa.estadoSri, mensajeSri: previa.mensajeSri, autorizacionSri: previa.autorizacionSri,
+        pdfUrl: previa.pdfUrl, xmlUrl: previa.xmlUrl }
+    })
+    for (const f of facturas.value) {
+      if (f._id === deps.lastFactura.value?.facturaId || f._id === facturaAbierta.value?._id) reflejar(f._id, f)
+    }
+  }
+
   // El resumen debe sobrevivir a fallos de detalle y a consultas parciales.
-  function reflejar(id: string, datos: FacturaEmitida | FacturaDetalle) {
+  function reflejar(id: string, datos: FacturaEmitida | FacturaDetalle | FacturaHistorial) {
     function combinar<T extends FacturaHistorial | FacturaDetalle | FacturaEmitida>(f: T): T {
       const autorizado = f.estadoSri === 'autorizado' && datos.estadoSri !== 'autorizado'
       return {
@@ -117,35 +131,33 @@ export function useFacturacionHistorial(deps: { lastFactura: Ref<FacturaEmitida 
     facturas.value = facturas.value.map(f => f._id === id ? combinar(f) : f)
   }
 
-  // Actualizar el detalle local sin volver a emitir ni pedir un reenvío al SRI.
-  const idVisible = computed(() => facturaAbierta.value?._id ?? deps.lastFactura.value?.facturaId)
   let version = 0
-  watch(idVisible, (id, _, limpiar) => {
-    if (!id) return
-    const esperas = [5000, 10000, 20000, 30000, 60000]
-    let activo = true
-    let timer: number
-    limpiar(() => { activo = false; window.clearTimeout(timer) })
-    function programar(facturaId: string) {
-      const f = facturaAbierta.value ?? deps.lastFactura.value
-      const espera = esperas.shift()
-      if (!activo || !f || espera === undefined) return
-      if (f.estadoCorreo !== 'pendiente' && (!puedeConsultarSri(f) || f.estadoSri === 'rechazado')) return
-      timer = window.setTimeout(async () => {
-        const turno = version
-        try {
-          const detalle = await facturacionApi.detalle(facturaId)
-          if (activo && turno === version) reflejar(facturaId, detalle)
-        } catch {
-          // Conservar el comprobante y permitir la consulta manual.
-        }
-        programar(facturaId)
-      }, espera)
-    }
-    programar(id)
+  useSeguimientoSri({
+    vista: deps.vista, lastFactura: deps.lastFactura, facturaAbierta, facturas,
+    ocupado: () => !!sincronizandoId.value || cargandoHistorial.value || cargandoDetalle.value,
+    consultarSri: id => actualizarSriDe(id, true),
+    async consultarDetalle(id) {
+      const turno = version
+      try {
+        const detalle = await facturacionApi.detalle(id)
+        if (turno === version) reflejar(id, detalle)
+      } catch {
+        // Conservar el comprobante y permitir la consulta manual.
+      }
+    },
+    async consultarHistorial() {
+      const turno = consulta
+      const q = filtroHistorial.value.trim()
+      try {
+        const vigentes = await facturacionApi.historial(q)
+        if (turno === consulta && q === filtroHistorial.value.trim()) aplicarHistorial(vigentes)
+      } catch {
+        // Un fallo transitorio no debe ocultar las facturas ya cargadas.
+      }
+    },
   })
 
-  async function actualizarSriDe(facturaId: string) {
+  async function actualizarSriDe(facturaId: string, automatica = false) {
     if (sincronizandoId.value) return
     sincronizandoId.value = facturaId
     try {
@@ -153,7 +165,7 @@ export function useFacturacionHistorial(deps: { lastFactura: Ref<FacturaEmitida 
       version++
       reflejar(facturaId, f)
     } catch (error) {
-      fail(error, 'No se pudo consultar el SRI')
+      if (!automatica) fail(error, 'No se pudo consultar el SRI')
     } finally {
       sincronizandoId.value = null
     }
