@@ -4,6 +4,7 @@ import AppSkeleton from '@/components/ui/AppSkeleton.vue'
 import type { FacturaHistorial } from '@/services/facturacion.api'
 import { formatDate } from '@/utils/format'
 import { money, SRI_UI, type Facturacion } from './useFacturacion'
+import { puedeConsultarSri } from './facturacion.ui'
 import { estaVencida, vencimientoDe } from './facturaLibre.calculo'
 
 defineProps<{ f: Facturacion; puedeAnular: boolean }>()
@@ -29,7 +30,7 @@ function identificacionDe(fx: FacturaHistorial) {
       </div>
       <div class="search small">
         <i class="fa-solid fa-magnifying-glass" aria-hidden="true" />
-        <input v-model="f.filtroHistorial.value" type="search" placeholder="Buscar por número, cliente, cédula o casillero…" aria-label="Buscar facturas" data-test="buscar-facturas" />
+        <input v-model="f.filtroHistorial.value" type="search" placeholder="Número, cliente, WR o tracking…" aria-label="Buscar facturas" data-test="buscar-facturas" />
       </div>
     </div>
 
@@ -42,7 +43,7 @@ function identificacionDe(fx: FacturaHistorial) {
     </div>
 
     <div v-if="f.cargandoHistorial.value && !f.facturas.value.length" aria-busy="true"><AppSkeleton variant="card" height="120px" :count="3" gap="0.75rem" /></div>
-    <p v-else-if="!f.facturasFiltradas.value.length" class="empty"><i class="fa-solid fa-file-invoice" aria-hidden="true" /> {{ f.facturas.value.length ? 'Ninguna factura con ese estado.' : 'Todavía no hay facturas emitidas.' }}</p>
+    <p v-else-if="!f.errorHistorial.value && !f.facturasFiltradas.value.length" class="empty"><i class="fa-solid fa-file-invoice" aria-hidden="true" /> {{ f.facturas.value.length ? 'Ninguna factura con ese estado.' : 'Todavía no hay facturas emitidas.' }}</p>
     <TransitionGroup v-else name="lista" tag="ul" class="tarjetas">
       <li v-for="fx in f.facturasFiltradas.value" :key="fx._id" class="tarjeta" :class="`tono-${tono(fx)}`" :data-test="`factura-${fx._id}`">
         <div class="tarjeta__top">
@@ -67,7 +68,7 @@ function identificacionDe(fx: FacturaHistorial) {
           <span class="tarjeta__acciones">
             <a v-if="fx.pdfUrl" :href="fx.pdfUrl" target="_blank" rel="noopener"><i class="fa-solid fa-file-pdf" aria-hidden="true" /> PDF</a>
             <a v-if="fx.xmlUrl" :href="fx.xmlUrl" target="_blank" rel="noopener"><i class="fa-solid fa-file-code" aria-hidden="true" /> XML</a>
-            <button v-if="fx.estadoSri !== 'autorizado' && fx.estadoSri !== 'simulado'" type="button" class="link" :disabled="f.sincronizandoId.value === fx._id" :data-test="`sri-${fx._id}`" @click="f.actualizarSriDe(fx._id)">
+            <button v-if="puedeConsultarSri(fx)" type="button" class="link" :disabled="f.sincronizandoId.value === fx._id" :data-test="`sri-${fx._id}`" @click="f.actualizarSriDe(fx._id)">
               <i class="fa-solid fa-rotate" :class="{ 'fa-spin': f.sincronizandoId.value === fx._id }" aria-hidden="true" /> Consultar SRI
             </button>
             <button v-if="puedeAnular && anulable(fx)" type="button" class="link link--peligro" :data-test="`anular-${fx._id}`" @click="$emit('anular', fx)">
@@ -87,7 +88,7 @@ function identificacionDe(fx: FacturaHistorial) {
       </div>
     </div>
     <div v-if="f.cargandoHistorial.value && !f.anuladas.value.length" aria-busy="true"><AppSkeleton variant="card" height="120px" :count="2" gap="0.75rem" /></div>
-    <p v-else-if="!f.anuladas.value.length" class="empty"><i class="fa-solid fa-ban" aria-hidden="true" /> No hay facturas anuladas.</p>
+    <p v-else-if="!f.errorHistorial.value && !f.anuladas.value.length" class="empty"><i class="fa-solid fa-ban" aria-hidden="true" /> No hay facturas anuladas.</p>
     <ul v-else class="tarjetas">
       <li v-for="fx in f.anuladas.value" :key="fx._id" class="tarjeta tono-neutro" :data-test="`anulada-${fx._id}`">
         <div class="tarjeta__top">
