@@ -37,7 +37,6 @@ export function useFacturacion() {
 
   const emitting = ref(false)
   const lastFactura = ref<FacturaEmitida | null>(null)
-  const sincronizando = ref(false)
 
   /** Lo que el servidor dice del cliente elegido: datos, totales y qué falta. */
   const validacion = ref<ValidacionFactura | null>(null)
@@ -222,27 +221,34 @@ export function useFacturacion() {
     selectedIds.value = new Set()
   }
 
+  // La respuesta de emisión ya es el comprobante, aun si falla la recarga.
+  function registrarEmitida(factura: FacturaEmitida) {
+    lastFactura.value = factura
+    const estado = SRI_UI[factura.estadoSri]
+    toast.showNotification(
+      `Factura ${factura.numeroFactura}. ${estado?.label ?? 'Registrada'}.`,
+      estado?.tono === 'error' ? 'error' : 'success',
+    )
+    limpiar()
+    validacion.value = null
+    perfilId.value = 'principal'
+    historial.filtroHistorial.value = ''
+    historial.filtroSri.value = 'todas'
+    vista.value = 'facturadas'
+    void cargarHistorial()
+    void buscar()
+  }
+
   /** Returns true once Contifico accepted the invoice. */
   async function emitir(): Promise<boolean> {
+    if (emitting.value) return false
     emitting.value = true
     try {
       const res = await facturacionApi.generar(
         seleccionados.value.map((p) => p._id),
         { consumidorFinal: consumidorFinal.value && sinIdentificacion.value, perfilId: perfilId.value === NUEVO_PERFIL ? 'principal' : perfilId.value },
       )
-      lastFactura.value = res.factura
-      const estado = SRI_UI[res.factura.estadoSri]
-      toast.showNotification(
-        res.factura.estadoSri === 'autorizado'
-          ? `Factura ${res.factura.numeroFactura} autorizada por el SRI.`
-          : `Factura ${res.factura.numeroFactura} emitida. ${estado.label}.`,
-        res.factura.estadoSri === 'rechazado' || res.factura.estadoSri === 'error' ? 'error' : 'success',
-      )
-      limpiar()
-      validacion.value = null
-      perfilId.value = 'principal'
-      // La lista de pendientes y el historial se refrescan solos: la caja ya no está, la factura sí.
-      await Promise.all([buscar(), cargarHistorial()])
+      registrarEmitida(res.factura)
       return true
     } catch (error) {
       const e = error as { status?: number; data?: { error?: string; faltantes?: DatoFaltante[] } }
@@ -254,19 +260,6 @@ export function useFacturacion() {
       return false
     } finally {
       emitting.value = false
-    }
-  }
-
-  /** Vuelve a preguntar al SRI por la última factura emitida. */
-  async function actualizarSri(): Promise<void> {
-    if (!lastFactura.value) return
-    sincronizando.value = true
-    try {
-      lastFactura.value = await facturacionApi.sincronizarSri(lastFactura.value.facturaId)
-    } catch (error) {
-      fail(error, 'No se pudo consultar el SRI')
-    } finally {
-      sincronizando.value = false
     }
   }
 
@@ -282,10 +275,10 @@ export function useFacturacion() {
     ...historial,
     paqueteAbierto, vista, query, cargarPendientes,
     tarifas, ivaPorcentaje, ivaOpciones, guardandoIva, cambiarIva,
-    errorPaquetes, searching, searched, paquetes, selectedIds, emitting, lastFactura, sincronizando,
+    errorPaquetes, searching, searched, paquetes, selectedIds, emitting, lastFactura, registrarEmitida,
     validacion, validando, consumidorFinal, consumidorFinalPosible, sinIdentificacion,
     faltantes, faltantesRequeridos, seleccionados, cliente, clientesDistintos, totales, puedeFacturar,
-    toggle, seleccionarTodos, limpiar, iniciarDesde, validar, emitir, actualizarSri,
+    toggle, seleccionarTodos, limpiar, iniciarDesde, validar, emitir,
   }
 }
 
