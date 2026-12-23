@@ -47,7 +47,7 @@ const ESTADO_PAGO: Record<string, { label: string; tono: string }> = {
         </div>
 
         <div class="fdm__body">
-          <p v-if="factura.estadoCorreo" class="correo" :class="{ fallo: factura.estadoCorreo === 'fallido' }" role="status" data-test="detalle-correo">
+          <p v-if="factura.estadoCorreo" class="correo" :class="{ fallo: (factura.estadoCorreo === 'fallido' || factura.estadoCorreo === 'sin_confirmar') }" role="status" data-test="detalle-correo">
             {{ ESTADO_CORREO[factura.estadoCorreo] }}
           </p>
           <FacturaContificoPendiente v-if="factura.contificoPendiente" :factura="factura" />
