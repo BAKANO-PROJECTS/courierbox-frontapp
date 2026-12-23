@@ -6,6 +6,33 @@
 @use '../Homologacion/homologacion-ui' as ui;
 
 @include ui.buttons;
+@include ui.fields;
+
+.recepcion {
+  display: flex;
+  flex: 1 1 22rem;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: $space-2;
+  min-width: 0;
+
+  .field {
+    width: min(100%, 22rem);
+    span { color: $ink-200; font-weight: 600; }
+    input {
+      min-height: 44px;
+      min-width: 0;
+      font-size: 1rem;
+      text-transform: uppercase;
+      &:focus-visible { outline: 2px solid $brand-orange; outline-offset: 2px; }
+      &[aria-invalid="true"] { border-color: $signal-red; }
+    }
+  }
+
+  strong { color: $signal-red-text; }
+}
+
+.banner, .acciones, .errores { overflow-wrap: anywhere; }
 
 .ingreso {
   display: flex;
@@ -106,4 +133,12 @@
 
 @media (prefers-reduced-motion: reduce) {
   .fade-up-enter-active, .fade-up-leave-active { transition: none; }
+}
+
+// Las cabeceras ocultas deben quedar dentro del área desplazable de la tabla.
+.resultado :deep(.tabla-wrap) { position: relative; }
+.panel :deep(.app-file-upload__empty) {
+  flex-wrap: wrap;
+  > div:not(.empty-icon) { flex: 1 1 12rem; min-width: 0; }
+  .browse-btn { flex: 0 0 auto; }
 }
