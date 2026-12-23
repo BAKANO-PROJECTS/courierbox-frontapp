@@ -26,7 +26,7 @@ const sri = computed(() => SRI_UI[props.factura.estadoSri] ?? { label: props.fac
         <template v-if="factura.autorizacionSri">Autorización {{ factura.autorizacionSri }}.</template>
         <template v-else-if="factura.mensajeSri && sri.tono !== 'ok'">{{ factura.mensajeSri }}</template>
       </span>
-      <span v-if="factura.estadoCorreo" class="correo" :class="{ fallo: factura.estadoCorreo === 'fallido' }" data-test="estado-correo">
+      <span v-if="factura.estadoCorreo" class="correo" :class="{ fallo: (factura.estadoCorreo === 'fallido' || factura.estadoCorreo === 'sin_confirmar') }" data-test="estado-correo">
         {{ ESTADO_CORREO[factura.estadoCorreo] }}
       </span>
       <span v-if="factura.estadoSri === 'autorizado' && puedeConsultarSri(factura)" class="muted">Faltan documentos. Consulta el SRI para actualizarlos.</span>
