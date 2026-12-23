@@ -60,7 +60,7 @@ const whatsapp = computed(() => {
         <label for="fc-para">Correo</label>
         <input id="fc-para" v-model="para" type="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="cliente@correo.com" data-test="fc-para" />
       </div>
-      <AppButton type="submit" variant="secondary" :loading="enviando" data-test="fc-enviar"><i class="fa-solid fa-envelope" aria-hidden="true" /> {{ factura.estadoCorreo === 'fallido' ? 'Reenviar por email' : 'Enviar por email' }}</AppButton>
+      <AppButton type="submit" variant="secondary" :loading="enviando" data-test="fc-enviar"><i class="fa-solid fa-envelope" aria-hidden="true" /> {{ (factura.estadoCorreo === 'fallido' || factura.estadoCorreo === 'sin_confirmar') ? 'Reenviar por email' : 'Enviar por email' }}</AppButton>
     </form>
     <AppButton v-if="factura.estado === 'pendiente'" variant="outline" @click="copiarEnlace">
       <i class="fa-solid fa-link" aria-hidden="true" /> Copiar enlace de transferencia
