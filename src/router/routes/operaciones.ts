@@ -33,6 +33,13 @@ export const operacionesRoutes: RouteRecordRaw[] = [
         meta: { title: "Bodega · Compras · Courier Box" },
       },
       {
+        path: "ingreso-carga",
+        name: "BodegaIngresoCarga",
+        component: () => import("@/views/admin/AdminIngresoCargaView.vue"),
+        props: { esBodega: true },
+        meta: { title: "Ingreso de carga · Courier Box" },
+      },
+      {
         path: "compras/:id",
         name: "BodegaCompraDetail",
         component: () => import("@/views/bodega/BodegaCompraDetailView.vue"),
