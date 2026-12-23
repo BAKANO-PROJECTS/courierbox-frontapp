@@ -72,7 +72,10 @@ export interface PerfilFacturacion {
 
 export type DatosPerfil = Omit<PerfilFacturacion, 'id' | 'principal'>
 
+export type EstadoCorreo = 'enviado' | 'fallido' | 'sin_correo' | 'omitido' | 'pendiente'
+
 export interface FacturaHistorial {
+  estadoCorreo?: EstadoCorreo
   _id: string
   numeroFactura: string
   estadoSri: EstadoSri
@@ -132,6 +135,7 @@ export interface ValidacionFactura {
 }
 
 export interface FacturaEmitida {
+  estadoCorreo?: EstadoCorreo
   facturaId: string
   numeroFactura: string
   estadoSri: EstadoSri
@@ -167,11 +171,6 @@ export interface TotalesFactura {
   totalGeneral: number
 }
 
-/**
- * Mirrors the server's tariff maths so the counter sees totals update as it
- * ticks packages. The server recomputes authoritatively on submit — this is
- * only for the live preview.
- */
 /**
  * Mismas cuentas que el servidor: cada caja a su tarifa (la del aliado o la
  * base), agrupadas por precio y redondeadas por grupo como las líneas de
@@ -271,7 +270,7 @@ class FacturacionAPI extends APIBase {
     return res.data
   }
 
-  /** Vuelve a preguntar al SRI (y reenvía si quedó sin enviar). */
+  /** Consulta manual del estado y documentos de una factura ya emitida. */
   async sincronizarSri(facturaId: string) {
     const res = await this.post<{ factura: FacturaEmitida }>(`v1/facturacion/${facturaId}/sri`, {}, undefined, { timeout: 60000 })
     return res.data.factura
