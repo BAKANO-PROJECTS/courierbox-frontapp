@@ -61,7 +61,8 @@ export default defineConfig({
             urlPattern: ({ url, request }) =>
               request.method === 'GET' &&
               /\/api\//.test(url.pathname) &&
-              !/\/api\/(auth|payments)\//.test(url.pathname),
+              // Una respuesta antigua puede mostrar una factura firmada que ya se autorizó.
+              !/\/api\/(?:v\d+\/)?(?:auth|payments|facturacion|etl\/recepciones)(?:\/|$)/.test(url.pathname),
             handler: 'NetworkFirst',
             options: {
               cacheName: 'cb-api',
