@@ -1,7 +1,7 @@
-import { computed, ref, watch, type Ref } from 'vue'
+import { computed, onScopeDispose, ref, watch, type Ref } from 'vue'
 import { facturacionApi, type FacturaDetalle, type FacturaEmitida, type FacturaHistorial } from '@/services/facturacion.api'
 import { useToastStore } from '@/stores/toast.store'
-import { errorMsg, SRI_UI } from './facturacion.ui'
+import { errorMsg, puedeConsultarSri, SRI_UI } from './facturacion.ui'
 import { estaVencida } from './facturaLibre.calculo'
 
 /**
@@ -29,7 +29,9 @@ export function useFacturacionHistorial(deps: { lastFactura: Ref<FacturaEmitida 
     cargandoDetalle.value = true
     facturaAbierta.value = null
     try {
-      facturaAbierta.value = await facturacionApi.detalle(facturaId)
+      const detalle = await facturacionApi.detalle(facturaId)
+      facturaAbierta.value = detalle
+      reflejar(facturaId, detalle)
     } catch (error) {
       fail(error, 'No se pudo abrir la factura')
     } finally {
@@ -59,18 +61,22 @@ export function useFacturacionHistorial(deps: { lastFactura: Ref<FacturaEmitida 
     vencidas: facturas.value.filter((x) => estaVencida(x)).length,
   }))
 
+  let consulta = 0
   async function cargarHistorial() {
+    window.clearTimeout(historialTimer)
+    const turno = ++consulta
     errorHistorial.value = false
     cargandoHistorial.value = true
     try {
       const q = filtroHistorial.value.trim()
       const [vigentes, nulas] = await Promise.all([facturacionApi.historial(q), facturacionApi.historial(q, 50, 'anuladas')])
+      if (turno !== consulta) return
       facturas.value = vigentes
       anuladas.value = nulas
     } catch {
-      errorHistorial.value = true
+      if (turno === consulta) errorHistorial.value = true
     } finally {
-      cargandoHistorial.value = false
+      if (turno === consulta) cargandoHistorial.value = false
     }
   }
 
@@ -80,6 +86,7 @@ export function useFacturacionHistorial(deps: { lastFactura: Ref<FacturaEmitida 
     try {
       const r = await facturacionApi.anular(facturaId, motivo)
       toast.showNotification(`Factura anulada. ${r.paquetesLiberados} caja(s) volvieron a «Por facturar».`, 'success')
+      if (deps.lastFactura.value?.facturaId === facturaId) deps.lastFactura.value = null
       await Promise.all([cargarHistorial(), deps.buscar()])
       return true
     } catch (error) {
@@ -90,15 +97,61 @@ export function useFacturacionHistorial(deps: { lastFactura: Ref<FacturaEmitida 
     }
   }
 
-  /** Vuelve a preguntar al SRI por una factura del historial. */
+  // El resumen debe sobrevivir a fallos de detalle y a consultas parciales.
+  function reflejar(id: string, datos: FacturaEmitida | FacturaDetalle) {
+    function combinar<T extends FacturaHistorial | FacturaDetalle | FacturaEmitida>(f: T): T {
+      const autorizado = f.estadoSri === 'autorizado' && datos.estadoSri !== 'autorizado'
+      return {
+        ...f,
+        numeroFactura: datos.numeroFactura || f.numeroFactura,
+        estadoSri: autorizado ? f.estadoSri : datos.estadoSri,
+        mensajeSri: autorizado ? f.mensajeSri : datos.mensajeSri,
+        estadoCorreo: datos.estadoCorreo ?? f.estadoCorreo,
+        autorizacionSri: datos.autorizacionSri || f.autorizacionSri,
+        pdfUrl: datos.pdfUrl || f.pdfUrl,
+        xmlUrl: datos.xmlUrl || f.xmlUrl,
+      }
+    }
+    if (deps.lastFactura.value?.facturaId === id) deps.lastFactura.value = combinar(deps.lastFactura.value)
+    if (facturaAbierta.value?._id === id) facturaAbierta.value = combinar(facturaAbierta.value)
+    facturas.value = facturas.value.map(f => f._id === id ? combinar(f) : f)
+  }
+
+  // Actualizar el detalle local sin volver a emitir ni pedir un reenvío al SRI.
+  const idVisible = computed(() => facturaAbierta.value?._id ?? deps.lastFactura.value?.facturaId)
+  let version = 0
+  watch(idVisible, (id, _, limpiar) => {
+    if (!id) return
+    const esperas = [5000, 10000, 20000, 30000, 60000]
+    let activo = true
+    let timer: number
+    limpiar(() => { activo = false; window.clearTimeout(timer) })
+    function programar(facturaId: string) {
+      const f = facturaAbierta.value ?? deps.lastFactura.value
+      const espera = esperas.shift()
+      if (!activo || !f || espera === undefined) return
+      if (f.estadoCorreo !== 'pendiente' && (!puedeConsultarSri(f) || f.estadoSri === 'rechazado')) return
+      timer = window.setTimeout(async () => {
+        const turno = version
+        try {
+          const detalle = await facturacionApi.detalle(facturaId)
+          if (activo && turno === version) reflejar(facturaId, detalle)
+        } catch {
+          // Conservar el comprobante y permitir la consulta manual.
+        }
+        programar(facturaId)
+      }, espera)
+    }
+    programar(id)
+  })
+
   async function actualizarSriDe(facturaId: string) {
+    if (sincronizandoId.value) return
     sincronizandoId.value = facturaId
     try {
       const f = await facturacionApi.sincronizarSri(facturaId)
-      const sri = { estadoSri: f.estadoSri, autorizacionSri: f.autorizacionSri, pdfUrl: f.pdfUrl, xmlUrl: f.xmlUrl, mensajeSri: f.mensajeSri, numeroFactura: f.numeroFactura }
-      facturas.value = facturas.value.map((x) => (x._id === facturaId ? { ...x, ...sri } : x))
-      if (deps.lastFactura.value?.facturaId === facturaId) deps.lastFactura.value = f
-      if (facturaAbierta.value?._id === facturaId) facturaAbierta.value = { ...facturaAbierta.value, ...sri }
+      version++
+      reflejar(facturaId, f)
     } catch (error) {
       fail(error, 'No se pudo consultar el SRI')
     } finally {
@@ -106,11 +159,18 @@ export function useFacturacionHistorial(deps: { lastFactura: Ref<FacturaEmitida 
     }
   }
 
+  function marcarCorreoAceptado(id: string) {
+    version++
+    if (facturaAbierta.value?._id === id) facturaAbierta.value.estadoCorreo = 'enviado'
+    if (deps.lastFactura.value?.facturaId === id) deps.lastFactura.value.estadoCorreo = 'enviado'
+  }
+
   let historialTimer: number | undefined
   watch(filtroHistorial, () => {
     window.clearTimeout(historialTimer)
     historialTimer = window.setTimeout(cargarHistorial, 350)
-  })
+  }, { flush: 'sync' })
+  onScopeDispose(() => window.clearTimeout(historialTimer))
 
   return {
     facturas,
@@ -128,5 +188,6 @@ export function useFacturacionHistorial(deps: { lastFactura: Ref<FacturaEmitida 
     anulando,
     anular,
     actualizarSriDe,
+    marcarCorreoAceptado,
   }
 }
