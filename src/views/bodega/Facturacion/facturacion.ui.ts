@@ -11,7 +11,7 @@ export function money(value: number) {
 export const SRI_UI: Record<EstadoSri, { label: string; tono: 'ok' | 'proceso' | 'error' | 'neutro' }> = {
   autorizado: { label: 'Autorizada por el SRI', tono: 'ok' },
   enviado: { label: 'Enviada al SRI, esperando autorización', tono: 'proceso' },
-  firmado: { label: 'Firmada, pendiente de envío', tono: 'proceso' },
+  firmado: { label: 'Firmada, a la espera de actualización', tono: 'proceso' },
   sin_enviar: { label: 'Registrada, sin enviar al SRI', tono: 'proceso' },
   rechazado: { label: 'Rechazada por el SRI', tono: 'error' },
   error: { label: 'No se pudo consultar el SRI', tono: 'error' },
@@ -44,7 +44,8 @@ export function puedeConsultarSri(f: Pick<FacturaEmitida, 'estadoSri' | 'pdfUrl'
 
 export const ESTADO_CORREO: Record<EstadoCorreo, string> = {
   enviado: 'El proveedor aceptó el correo. La entrega en el buzón aún no está confirmada.',
-  pendiente: 'Correo pendiente de envío.',
+  pendiente: 'Comprobando el envío del correo.',
+  sin_confirmar: 'No se pudo confirmar el envío del correo. Revisa el destinatario en el detalle y reenvía el correo si hace falta, sin emitir otra factura.',
   fallido: 'Falló el envío por correo. Puedes reenviarlo desde el detalle sin emitir otra factura.',
   sin_correo: 'Sin correo registrado. Puedes indicar un destinatario en el detalle.',
   omitido: 'El envío por correo quedó desactivado para esta factura.',
