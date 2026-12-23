@@ -141,6 +141,12 @@ export const adminRoutes: RouteRecordRaw[] = [
         meta: { title: "Aliados y tarifas · Courier Box" },
       },
       {
+        path: "recepciones",
+        name: "AdminControlRecepciones",
+        component: () => import("@/views/admin/Recepciones/ControlRecepciones.vue"),
+        meta: { title: "Control de recepciones · Courier Box" },
+      },
+      {
         path: "ingreso-carga",
         name: "AdminIngresoCarga",
         component: () => import("@/views/admin/AdminIngresoCargaView.vue"),
