@@ -7,7 +7,7 @@
 import HabitualesFactura from './HabitualesFactura.vue'
 import ConceptosFactura from './ConceptosFactura.vue'
 import TarifasInvoice from './TarifasInvoice.vue'
-import type { PaqueteFacturable } from '@/services/facturacion.api'
+import type { FacturaEmitida, PaqueteFacturable } from '@/services/facturacion.api'
 import { nextTick, ref, watch } from 'vue'
 import AppModal from '@/components/ui/AppModal.vue'
 import AppButton from '@/components/ui/AppButton.vue'
@@ -22,7 +22,7 @@ import { money } from './facturacion.ui'
 import { useFacturaLibre } from './useFacturaLibre'
 
 const props = defineProps<{ open: boolean; tarifas: Tarifas; seleccion?: PaqueteFacturable[] }>()
-const emit = defineEmits<{ close: []; emitida: [facturaId: string] }>()
+const emit = defineEmits<{ close: []; emitida: [factura: FacturaEmitida] }>()
 
 const n = useFacturaLibre(() => props.tarifas)
 watch(() => props.open, abierto => {
@@ -54,7 +54,7 @@ async function onEmitir() {
   confirmando.value = false
   if (!r) return
   n.reiniciar()
-  emit('emitida', r.facturaId)
+  emit('emitida', r.factura)
 }
 
 const nombreCaja = (p: { wr: string; sh: string; trackingOriginal: string }) => p.wr || p.sh || p.trackingOriginal
@@ -64,7 +64,7 @@ const nombreCaja = (p: { wr: string; sh: string; trackingOriginal: string }) => 
   <AppModal :show="open" :title="seleccion?.length ? 'Elegir qué facturar' : 'Nueva factura'" icon="fa-solid fa-file-invoice-dollar" max-width="760px" :prevent-close-on-overlay="n.emitiendo.value || datosAbiertos || confirmando" @close="cerrar">
     <form id="nueva-factura" class="nf" novalidate data-test="nueva-factura" @submit.prevent="onSubmit">
       <ConceptosFactura :n="n" />
-      <ClienteCard v-model:cliente="n.cliente.value" v-model:notificar="n.notificar.value" titulo="Cliente" />
+      <ClienteCard v-model:cliente="n.cliente.value" ocultar-aviso titulo="Cliente" />
 
       <fieldset v-if="n.cliente.value" class="bloque" data-test="nf-cajas">
         <legend>Cajas del cliente · {{ n.seleccion.value.size }} seleccionadas</legend>
@@ -88,6 +88,12 @@ const nombreCaja = (p: { wr: string; sh: string; trackingOriginal: string }) => 
       <HabitualesFactura :n="n" />
       <NuevaFacturaLineas :n="n" />
       <NuevaFacturaResumen :n="n" @datos="datosAbiertos = true" />
+
+      <label v-if="n.preview.value" class="aviso">
+        <input :checked="n.notificar.value && !!n.preview.value.cliente.email" @change="n.notificar.value = ($event.target as HTMLInputElement).checked" type="checkbox" data-test="nf-notificar" :disabled="!n.preview.value.cliente.email" />
+        <span v-if="n.preview.value.cliente.email">Enviar la factura a {{ n.preview.value.cliente.email }}</span>
+        <span v-else>Sin correo en los datos de facturación. Puedes agregarlo antes de emitir.</span>
+      </label>
 
       <p v-if="n.error.value" class="error" role="alert">{{ n.error.value }}</p>
       <p v-else-if="n.bloqueo.value && n.cliente.value" class="pista" role="status">{{ n.bloqueo.value }}</p>
@@ -141,6 +147,9 @@ const nombreCaja = (p: { wr: string; sh: string; trackingOriginal: string }) => 
 @use '@/components/ui/tones' as *;
 @use './factura-libre';
 
+.aviso { display: flex; align-items: center; gap: $space-2; min-height: 44px; overflow-wrap: anywhere;
+  input { width: 18px; height: 18px; flex-shrink: 0; accent-color: $brand-orange; }
+}
 .nf { display: flex; flex-direction: column; gap: $space-5; min-width: 0; text-align: start; }
 .cajas { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: $space-2; max-height: 260px; overflow-y: auto; overscroll-behavior: contain; }
 .caja {
