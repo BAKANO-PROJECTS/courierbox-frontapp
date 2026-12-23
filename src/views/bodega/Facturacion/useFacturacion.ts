@@ -52,7 +52,7 @@ export function useFacturacion() {
 
   const perfilesApi = useFacturacionPerfiles({ validacion, seleccionados, paquetes, consumidorFinal, validar })
   const { perfilId, perfiles } = perfilesApi
-  const historial = useFacturacionHistorial({ lastFactura, buscar })
+  const historial = useFacturacionHistorial({ lastFactura, buscar, vista })
   const { cargarHistorial } = historial
 
   const cliente = computed(() => {
