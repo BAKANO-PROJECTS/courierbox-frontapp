@@ -14,7 +14,7 @@ import FacturaDetalleModal from './Facturacion/FacturaDetalleModal.vue'
 import PaqueteDetalleModal from './Facturacion/PaqueteDetalleModal.vue'
 import AnularFacturaModal from './Facturacion/AnularFacturaModal.vue'
 import NuevaFacturaModal from './Facturacion/NuevaFacturaModal.vue'
-import type { FacturaHistorial, PaqueteFacturable } from '@/services/facturacion.api'
+import type { FacturaEmitida, FacturaHistorial, PaqueteFacturable } from '@/services/facturacion.api'
 import FacturacionTotales from './Facturacion/FacturacionTotales.vue'
 import FacturacionTabs from './Facturacion/FacturacionTabs.vue'
 import FacturacionPendientes from './Facturacion/FacturacionPendientes.vue'
@@ -107,12 +107,10 @@ function elegir(cajas: PaqueteFacturable[]) {
   iniciales.value = cajas
   nuevaAbierta.value = true
 }
-function onLibreEmitida(facturaId: string) {
+function onLibreEmitida(factura: FacturaEmitida) {
   nuevaAbierta.value = false
-  f.limpiar()
-  f.vista.value = 'facturadas'
-  Promise.all([f.cargarHistorial(), f.cargarPendientes()])
-  f.abrirFactura(facturaId)
+  f.registrarEmitida(factura)
+  f.abrirFactura(factura.facturaId)
 }
 
 /** Desde el detalle de una caja: la deja como única selección y va a emitir. */
@@ -194,8 +192,9 @@ async function onEmitir() {
       <FacturacionRecibo
         v-if="f.lastFactura.value"
         :factura="f.lastFactura.value"
-        :sincronizando="f.sincronizando.value"
-        @sri="f.actualizarSri"
+        :sincronizando="!!f.sincronizandoId.value"
+        @detalle="f.abrirFactura(f.lastFactura.value.facturaId)"
+        @sri="f.actualizarSriDe(f.lastFactura.value.facturaId)"
       />
     </Transition>
 
@@ -227,6 +226,7 @@ async function onEmitir() {
       :factura="f.facturaAbierta.value"
       :cargando="f.cargandoDetalle.value"
       :sincronizando="!!f.facturaAbierta.value && f.sincronizandoId.value === f.facturaAbierta.value._id"
+      @correo-aceptado="f.marcarCorreoAceptado"
       @close="f.facturaAbierta.value = null"
       @sri="f.facturaAbierta.value && f.actualizarSriDe(f.facturaAbierta.value._id)"
     />
