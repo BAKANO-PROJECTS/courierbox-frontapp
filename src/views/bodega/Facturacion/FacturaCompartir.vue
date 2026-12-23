@@ -12,6 +12,7 @@ import { vencimientoDe } from './facturaLibre.calculo'
 
 const props = defineProps<{ factura: FacturaDetalle }>()
 const toast = useToastStore()
+const emit = defineEmits<{ correoAceptado: [id: string] }>()
 
 const para = ref('')
 const enviando = ref(false)
@@ -30,7 +31,9 @@ async function copiarEnlace() {
 async function enviar() {
   enviando.value = true
   try {
-    const r = await facturaLibreApi.enviarEmail(props.factura._id, para.value.trim() || undefined)
+    const id = props.factura._id
+    const r = await facturaLibreApi.enviarEmail(id, para.value.trim() || undefined)
+    emit('correoAceptado', id)
     toast.showNotification(r.message, 'success')
   } catch (e) {
     toast.showNotification(errorMsg(e, 'No se pudo enviar la factura'), 'error')
@@ -57,7 +60,7 @@ const whatsapp = computed(() => {
         <label for="fc-para">Correo</label>
         <input id="fc-para" v-model="para" type="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="cliente@correo.com" data-test="fc-para" />
       </div>
-      <AppButton type="submit" variant="secondary" :loading="enviando" data-test="fc-enviar"><i class="fa-solid fa-envelope" aria-hidden="true" /> Enviar por email</AppButton>
+      <AppButton type="submit" variant="secondary" :loading="enviando" data-test="fc-enviar"><i class="fa-solid fa-envelope" aria-hidden="true" /> {{ factura.estadoCorreo === 'fallido' ? 'Reenviar por email' : 'Enviar por email' }}</AppButton>
     </form>
     <AppButton v-if="factura.estado === 'pendiente'" variant="outline" @click="copiarEnlace">
       <i class="fa-solid fa-link" aria-hidden="true" /> Copiar enlace de transferencia
