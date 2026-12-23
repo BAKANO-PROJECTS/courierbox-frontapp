@@ -1,4 +1,4 @@
-import type { ClienteFacturable, EstadoSri } from '@/services/facturacion.api'
+import type { ClienteFacturable, EstadoCorreo, EstadoSri, FacturaEmitida } from '@/services/facturacion.api'
 
 /** Valor centinela de `perfilId` mientras el counter escribe un perfil nuevo. */
 export const NUEVO_PERFIL = '__nuevo__'
@@ -36,4 +36,16 @@ export function telefonoWhatsapp(raw: unknown) {
   if (/^0\d{9}$/.test(d)) return `593${d.slice(1)}`
   if (/^9\d{8}$/.test(d)) return `593${d}`
   return d.length >= 8 ? d : ''
+}
+
+export function puedeConsultarSri(f: Pick<FacturaEmitida, 'estadoSri' | 'pdfUrl' | 'xmlUrl'>) {
+  return f.estadoSri !== 'simulado' && (f.estadoSri !== 'autorizado' || !f.pdfUrl || !f.xmlUrl)
+}
+
+export const ESTADO_CORREO: Record<EstadoCorreo, string> = {
+  enviado: 'El proveedor aceptó el correo. La entrega en el buzón aún no está confirmada.',
+  pendiente: 'Correo pendiente de envío.',
+  fallido: 'Falló el envío por correo. Puedes reenviarlo desde el detalle sin emitir otra factura.',
+  sin_correo: 'Sin correo registrado. Puedes indicar un destinatario en el detalle.',
+  omitido: 'El envío por correo quedó desactivado para esta factura.',
 }
