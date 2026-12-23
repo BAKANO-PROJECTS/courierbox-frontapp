@@ -27,6 +27,14 @@ export function useIngresoCarga() {
   const aplicando = ref(false)
   const errorArchivo = ref('')
 
+  const recepcion = ref('')
+  const numero = computed(() => recepcion.value.trim().toUpperCase())
+  const errorRecepcion = computed(() => {
+    if (numero.value.length > 60) return 'Usa hasta 60 caracteres.'
+    if (/\p{Cc}/u.test(recepcion.value)) return 'Quita los caracteres de control del número.'
+    return ''
+  })
+  const numeroRevisado = ref('')
   const decisiones = ref<Decisiones>({})
   /** De dónde vienen las cajas: del Excel o escritas una a una. */
   const modo = ref<'archivo' | 'manual'>('archivo')
@@ -40,9 +48,12 @@ export function useIngresoCarga() {
 
   const vista = computed(() => resultado.value ?? previsualizacion.value)
   const aplicado = computed(() => !!resultado.value)
-  const puedeAplicar = computed(
-    () => (modo.value === 'manual' ? cajasManuales.value.length > 0 : !!archivo.value) && !!previsualizacion.value && !resultado.value && !cargando.value && !aplicando.value,
-  )
+  const revisarNumero = computed(() => !!previsualizacion.value && !aplicado.value && numero.value !== numeroRevisado.value)
+  const puedeAplicar = computed(() => {
+    const hayCarga = modo.value === 'manual' ? cajasManuales.value.length > 0 : !!archivo.value
+    return hayCarga && !!previsualizacion.value && !aplicado.value && !cargando.value && !aplicando.value
+      && !errorRecepcion.value && !revisarNumero.value && resumen.value.cajas > 0
+  })
 
   /**
    * Los contadores salen de las filas y no del servidor, para que una decisión
@@ -60,6 +71,7 @@ export function useIngresoCarga() {
     let nuevos = 0
     let actualizados = 0
     for (const f of filas) {
+      if (f.accion === 'error' || f.accion === 'omitido') continue
       if (f.accion === 'existente' || f.accion === 'alias') existentes++
       else if (f.accion === 'aproximado') aproximados++
       else if (f.accion === 'vinculado') vinculados++
@@ -89,17 +101,27 @@ export function useIngresoCarga() {
     return mensaje
   }
 
-  async function previsualizar() {
-    if (!archivo.value) return
+  // Cambiar el número puede dejar fuera cajas que pertenecen a otra recepción.
+  // Al volver a revisar el mismo lote conservamos las vinculaciones manuales.
+  async function previsualizar(revisar = false) {
+    const manual = modo.value === 'manual'
+    if (manual ? !cajasManuales.value.length : !archivo.value) {
+      previsualizacion.value = null
+      return
+    }
     cargando.value = true
     errorArchivo.value = ''
     resultado.value = null
-    decisiones.value = {}
+    if (!revisar) decisiones.value = {}
+    const numeroEnviado = errorRecepcion.value ? '' : numero.value
     try {
-      previsualizacion.value = await ingresoCargaApi.previsualizar(archivo.value)
+      previsualizacion.value = manual
+        ? await ingresoCargaApi.previsualizarManual(cajasManuales.value, decisiones.value, numeroEnviado || undefined)
+        : await ingresoCargaApi.previsualizar(archivo.value!, decisiones.value, numeroEnviado || undefined)
+      numeroRevisado.value = numeroEnviado
     } catch (error) {
-      previsualizacion.value = null
-      errorArchivo.value = fail(error, 'No se pudo leer el archivo')
+      if (!revisar) previsualizacion.value = null
+      errorArchivo.value = fail(error, manual ? 'No se pudieron revisar las cajas' : 'No se pudo leer el archivo')
     } finally {
       cargando.value = false
     }
@@ -153,32 +175,24 @@ export function useIngresoCarga() {
   }
 
   /** Las cajas escritas a mano pasan por la misma previsualización que el Excel. */
-  async function previsualizarManual() {
-    if (!cajasManuales.value.length) {
-      previsualizacion.value = null
-      return
-    }
+  function previsualizarManual() {
     modo.value = 'manual'
-    cargando.value = true
-    errorArchivo.value = ''
-    resultado.value = null
-    decisiones.value = {}
-    try {
-      previsualizacion.value = await ingresoCargaApi.previsualizarManual(cajasManuales.value)
-    } catch (error) {
-      previsualizacion.value = null
-      fail(error, 'No se pudieron revisar las cajas')
-    } finally {
-      cargando.value = false
-    }
+    return previsualizar()
   }
 
   function agregarCajaManual(caja: CajaManual) {
+    if (modo.value === 'manual') previsualizacion.value = null
     cajasManuales.value = [...cajasManuales.value, { ...caja, wr: caja.wr.trim().replace(/\s+/g, '').toUpperCase(), mg: caja.mg.trim().replace(/\s+/g, '').toUpperCase() }]
   }
 
   function quitarCajaManual(indice: number) {
     cajasManuales.value = cajasManuales.value.filter((_, i) => i !== indice)
+    if (modo.value !== 'manual') return
+    previsualizacion.value = null
+    if (!cajasManuales.value.length) {
+      modo.value = 'archivo'
+      archivo.value = null
+    }
   }
 
   async function aplicar(): Promise<boolean> {
@@ -187,13 +201,14 @@ export function useIngresoCarga() {
     aplicando.value = true
     try {
       resultado.value = modo.value === 'manual'
-        ? await ingresoCargaApi.aplicarManual(cajasManuales.value, decisiones.value)
-        : await ingresoCargaApi.aplicar(archivo.value!, decisiones.value)
-      const r = resultado.value
-      toast.showNotification(
-        `Carga ingresada: ${r.paquetesNuevos + r.paquetesActualizados} cajas, ${r.clientesCreados} clientes nuevos`,
-        'success',
-      )
+        ? await ingresoCargaApi.aplicarManual(cajasManuales.value, decisiones.value, numero.value || undefined)
+        : await ingresoCargaApi.aplicar(archivo.value!, decisiones.value, numero.value || undefined)
+      const { cajas, errores, clientesCreados } = resumen.value
+      if (errores.length || !cajas) {
+        toast.showNotification(`${cajas} cajas guardadas. Revisa el detalle de las filas omitidas.`, 'warning')
+      } else {
+        toast.showNotification(`Carga ingresada: ${cajas} cajas, ${clientesCreados} clientes nuevos`, 'success')
+      }
       return true
     } catch (error) {
       fail(error, 'No se pudo ingresar la carga')
@@ -205,6 +220,8 @@ export function useIngresoCarga() {
   }
 
   function reiniciar() {
+    recepcion.value = ''
+    numeroRevisado.value = ''
     modo.value = 'archivo'
     cajasManuales.value = []
     cajaModalAbierta.value = false
@@ -231,6 +248,10 @@ export function useIngresoCarga() {
 
   return {
     modo,
+    recepcion,
+    numero,
+    errorRecepcion,
+    revisarNumero,
     cajasManuales,
     cajaModalAbierta,
     agregarCajaManual,
