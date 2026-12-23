@@ -5,7 +5,7 @@ import { watchDebounced } from '@vueuse/core'
 import { warehouseApi, type ClienteWarehouse } from '@/services/warehouse.api'
 import ClienteNuevoModal from './ClienteNuevoModal.vue'
 
-const props = defineProps<{ titulo: string; error?: string }>()
+const props = defineProps<{ titulo: string; error?: string; ocultarAviso?: boolean }>()
 const cliente = defineModel<ClienteWarehouse | null>('cliente', { required: true })
 const notificar = defineModel<boolean>('notificar', { default: false })
 
@@ -46,7 +46,7 @@ function elegir(c: ClienteWarehouse) {
 
 // Sin email no hay a quién avisar.
 watch(cliente, (c) => {
-  if (!c?.email) notificar.value = false
+  if (!props.ocultarAviso && !c?.email) notificar.value = false
 })
 
 function cambiar() {
@@ -104,7 +104,7 @@ defineExpose({ focus: () => input.value?.focus() })
       </ul>
     </div>
 
-    <label class="cc__check">
+    <label v-if="!ocultarAviso" class="cc__check">
       <input v-model="notificar" type="checkbox" :disabled="!cliente?.email" />
       <span>Notificar por email<template v-if="cliente && !cliente.email"> (sin email)</template></span>
     </label>
