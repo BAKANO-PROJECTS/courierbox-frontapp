@@ -79,22 +79,28 @@ export interface CajaManual {
 }
 
 class IngresoCargaAPI extends APIBase {
-  private async enviarManual(filas: CajaManual[], aplicar: boolean, decisiones: Decisiones = {}): Promise<ResultadoIngreso> {
-    const res = await this.post<ResultadoIngreso>(`v1/etl/ingreso-carga/manual${aplicar ? '?aplicar=1' : ''}`, { filas, decisiones }, undefined, { timeout: 120000 })
+  private async enviarManual(filas: CajaManual[], aplicar: boolean, decisiones: Decisiones = {}, recepcionNumero?: string): Promise<ResultadoIngreso> {
+    const res = await this.post<ResultadoIngreso>(
+      `v1/etl/ingreso-carga/manual${aplicar ? '?aplicar=1' : ''}`,
+      { filas, decisiones, recepcionNumero },
+      undefined,
+      { timeout: 120000 },
+    )
     return res.data
   }
 
-  previsualizarManual(filas: CajaManual[]) {
-    return this.enviarManual(filas, false)
+  previsualizarManual(filas: CajaManual[], decisiones: Decisiones = {}, recepcionNumero?: string) {
+    return this.enviarManual(filas, false, decisiones, recepcionNumero)
   }
 
-  aplicarManual(filas: CajaManual[], decisiones: Decisiones = {}) {
-    return this.enviarManual(filas, true, decisiones)
+  aplicarManual(filas: CajaManual[], decisiones: Decisiones = {}, recepcionNumero?: string) {
+    return this.enviarManual(filas, true, decisiones, recepcionNumero)
   }
 
-  private async enviar(file: File, aplicar: boolean, decisiones: Decisiones = {}): Promise<ResultadoIngreso> {
+  private async enviar(file: File, aplicar: boolean, decisiones: Decisiones = {}, recepcionNumero?: string): Promise<ResultadoIngreso> {
     const form = new FormData()
     form.append('file', file)
+    if (recepcionNumero) form.append('recepcionNumero', recepcionNumero)
     if (Object.keys(decisiones).length) form.append('decisiones', JSON.stringify(decisiones))
     // Un manifiesto grande resuelve cientos de nombres contra toda la base.
     const res = await this.post<ResultadoIngreso>(
@@ -106,12 +112,12 @@ class IngresoCargaAPI extends APIBase {
     return res.data
   }
 
-  previsualizar(file: File) {
-    return this.enviar(file, false)
+  previsualizar(file: File, decisiones: Decisiones = {}, recepcionNumero?: string) {
+    return this.enviar(file, false, decisiones, recepcionNumero)
   }
 
-  aplicar(file: File, decisiones: Decisiones = {}) {
-    return this.enviar(file, true, decisiones)
+  aplicar(file: File, decisiones: Decisiones = {}, recepcionNumero?: string) {
+    return this.enviar(file, true, decisiones, recepcionNumero)
   }
 }
 
