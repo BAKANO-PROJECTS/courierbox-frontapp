@@ -72,7 +72,7 @@ export interface PerfilFacturacion {
 
 export type DatosPerfil = Omit<PerfilFacturacion, 'id' | 'principal'>
 
-export type EstadoCorreo = 'enviado' | 'fallido' | 'sin_correo' | 'omitido' | 'pendiente'
+export type EstadoCorreo = 'enviado' | 'fallido' | 'sin_correo' | 'omitido' | 'pendiente' | 'sin_confirmar'
 
 export interface FacturaHistorial {
   estadoCorreo?: EstadoCorreo
