@@ -1,0 +1,48 @@
+@use '@/styles/tokens/colors' as *;
+
+.control, .resumen { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
+.control { color: $ink-100; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.panel { background: $ink-900; border: 1px solid $ink-600; border-radius: 1rem; padding: 1rem; }
+p, h2 { margin: 0; }
+p, small { color: $ink-300; line-height: 1.5; }
+small { display: block; font-size: .85rem; }
+h2 { font-size: 1.35rem; letter-spacing: -.025em; }
+.fila, .libras, .metricas, .registro, .caja {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .6rem;
+}
+header.fila, .control > .fila { justify-content: space-between; }
+.fila > *, .registro > * { min-width: 0; }
+.fila > :not(input), .registro > * { max-width: 100%; }
+form .fila { align-items: flex-end; }
+label { display: flex; flex-direction: column; gap: .4rem; font-size: .9rem; }
+input, button { background: $ink-850; border: 1px solid $ink-600; border-radius: .65rem; color: $ink-100; font: inherit; padding: .6rem .85rem; min-height: 44px; }
+input { width: 100%; max-width: 21rem; font-size: 1rem; min-width: 0; }
+button, .pendiente, .peligro, .bien { font-weight: 600; }
+button { cursor: pointer; font-size: .9rem; }
+button:disabled { opacity: .6; cursor: default; }
+button:hover:not(:disabled), .registro:hover { background: $ink-700; }
+button.principal, button[aria-pressed='true'] { background: $brand-orange; border-color: $brand-orange; color: #16100a; }
+button.principal:hover:not(:disabled), button[aria-pressed='true']:hover { background: $brand-orange-soft; }
+:is(input, button, a):focus-visible { outline: 2px solid $brand-orange-text; outline-offset: 2px; }
+a { color: $brand-orange-text; }
+.volver { display: inline-flex; align-items: center; min-height: 44px; gap: .5rem; }
+.listado { padding: .25rem; }
+.registro { padding: 1rem; text-decoration: none; color: $ink-100; }
+.registro div { flex: 1 1 12rem; }
+.registro i { margin-left: auto; color: $brand-orange-text; }
+.registro + .registro, .caja { border-top: 1px solid $ink-700; }
+.metricas { align-items: stretch; }
+.metricas > div { background: $ink-800; padding: .85rem; border-radius: .8rem; flex: 1 1 110px; }
+.metricas strong { display: block; font-size: clamp(1.15rem, 2vw, 1.8rem); letter-spacing: -.03em; margin-top: .35rem; }
+.libras { font-size: .94rem; column-gap: 1.4rem; padding-block: .8rem; border-block: 1px solid $ink-700; }
+.caja { justify-content: space-between; padding-top: 1rem; }
+.caja > * { flex: 1 1 45%; min-width: 0; }
+.caja strong { text-align: right; }
+.pendiente { color: $signal-amber-text; }
+.peligro, .peligro small { color: $signal-red-text; }
+.bien { color: $signal-green-text; }
+@media (min-width: 768px) {
+  .panel { padding: 1.5rem; }
+  .caja > * { flex-basis: 20%; }
+  .metricas > div { padding: 1rem; }
+}
