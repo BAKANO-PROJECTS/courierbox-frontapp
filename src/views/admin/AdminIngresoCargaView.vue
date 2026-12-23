@@ -20,16 +20,19 @@ import IngresoCargaTabla from './IngresoCarga/IngresoCargaTabla.vue'
 import VincularClienteModal from './IngresoCarga/VincularClienteModal.vue'
 import { useIngresoCarga } from './IngresoCarga/useIngresoCarga'
 
+const props = defineProps<{ esBodega?: boolean }>()
+const facturacion = computed(() => props.esBodega ? '/bodega/facturacion' : '/admin/facturacion')
 const ic = useIngresoCarga()
 const router = useRouter()
+const hayPendientes = computed(() => ic.resumen.value.sinCliente > 0 || ic.resumen.value.errores.length > 0 || !ic.resumen.value.cajas)
 
 /** A Facturación con el cliente ya buscado y esa caja marcada. */
 function facturar(fila: FilaIngreso) {
-  router.push({ path: '/admin/facturacion', query: { q: fila.casillero, sel: fila.wr } })
+  router.push({ path: facturacion.value, query: { q: fila.casillero, sel: fila.wr } })
 }
 
 function irAFacturacion() {
-  router.push({ path: '/admin/facturacion' })
+  router.push({ path: facturacion.value })
 }
 
 /** Las cajas que quedaron guardadas en este ingreso, para sacar sus etiquetas de una. */
@@ -58,26 +61,46 @@ function mensajeConfirmacion() {
     r.vinculados ? `${r.vinculados} quedan vinculadas a mano` : '',
     r.sinCliente ? `${r.sinCliente} van a Homologación` : '',
   ].filter(Boolean)
-  return `${partes.join(', ')}. Esta acción escribe en la base de clientes y paquetes.`
+  const destino = ic.numero.value ? `Recepción ${ic.numero.value}.` : 'Las cajas nuevas quedarán sin recepción.'
+  return `${destino} ${partes.join(', ')}. Esta acción escribe en la base de clientes y paquetes.`
 }
 </script>
 
 <template>
   <div class="ingreso">
     <header class="head">
-      <div>
-        <p>
-          Sube el manifiesto del vuelo (.xlsx). Cada caja queda con su cliente: el que ya existe se
-          reutiliza y el que no, se crea con casillero. Primero ves qué va a pasar y puedes vincular a
-          mano lo que no cuadre; nada se guarda hasta que confirmes.
+      <div v-if="!ic.aplicado.value" class="recepcion">
+        <label class="field">
+          <span>Número de recepción (opcional)</span>
+          <input
+            v-model="ic.recepcion.value"
+            type="text"
+            autocomplete="off"
+            placeholder="Ej. 0001"
+            data-test="recepcion-numero"
+            :disabled="ic.cargando.value || ic.aplicando.value || ic.confirmando.value"
+            :aria-invalid="!!ic.errorRecepcion.value"
+            aria-describedby="ayuda-recepcion"
+            @blur="ic.recepcion.value = ic.numero.value"
+          />
+        </label>
+        <p id="ayuda-recepcion" aria-live="polite">
+          <strong v-if="ic.errorRecepcion.value">{{ ic.errorRecepcion.value }}</strong>
+          <template v-else>Usa el mismo número para todas las cajas de esta entrega. Administración registra el costo en Recepciones.</template>
         </p>
+        <button
+          v-if="ic.revisarNumero.value" type="button" class="btn ghost" data-test="revisar-recepcion"
+          :disabled="!!ic.errorRecepcion.value || ic.cargando.value" @click="ic.previsualizar(true)"
+        >
+          Revisar cajas con el nuevo número
+        </button>
       </div>
       <div class="head__acciones">
-        <button v-if="!ic.aplicado.value" type="button" class="btn primary" data-test="abrir-manual" @click="ic.cajaModalAbierta.value = true">
+        <button v-if="!ic.aplicado.value" type="button" class="btn primary" data-test="abrir-manual" :disabled="ic.cargando.value || ic.aplicando.value" @click="ic.cajaModalAbierta.value = true">
           <i class="fa-solid fa-plus" aria-hidden="true" /> Ingresar caja una a una
         </button>
         <Transition name="fade-up">
-          <button v-if="ic.archivo.value || ic.cajasManuales.value.length || ic.aplicado.value" type="button" class="btn ghost" :disabled="ic.aplicando.value" @click="empezarDeNuevo">
+          <button v-if="ic.archivo.value || ic.cajasManuales.value.length || ic.aplicado.value" type="button" class="btn ghost" data-test="nuevo-ingreso" :disabled="ic.cargando.value || ic.aplicando.value" @click="empezarDeNuevo">
             <i class="fa-solid fa-rotate-left" aria-hidden="true" /> {{ ic.aplicado.value ? 'Nuevo ingreso' : 'Empezar de nuevo' }}
           </button>
         </Transition>
@@ -102,8 +125,16 @@ function mensajeConfirmacion() {
         <i class="fa-solid fa-pen-to-square" aria-hidden="true" />
         <div>
           <strong>{{ ic.cajasManuales.value.length }} caja(s) ingresadas a mano.</strong>
-          Revísalas abajo igual que un Excel; puedes agregar más o vincular clientes antes de confirmar.
-          <span class="banner__acciones"><button type="button" class="btn ghost sm" @click="ic.cajaModalAbierta.value = true"><i class="fa-solid fa-plus" aria-hidden="true" /> Agregar otra caja</button></span>
+          <span v-if="ic.vista.value">Revisa las cajas y sus clientes antes de confirmar.</span>
+          <span class="banner__acciones">
+            <button v-if="!ic.vista.value" type="button" class="btn ghost sm" data-test="revisar-lote"
+              :disabled="ic.cargando.value" @click="ic.previsualizarManual()">
+              Revisar cajas
+            </button>
+            <button type="button" class="btn ghost sm" :disabled="ic.cargando.value || ic.aplicando.value" @click="ic.cajaModalAbierta.value = true">
+              <i class="fa-solid fa-plus" aria-hidden="true" /> Agregar otra caja
+            </button>
+          </span>
         </div>
       </section>
     </Transition>
@@ -118,16 +149,23 @@ function mensajeConfirmacion() {
           <section
             v-if="ic.aplicado.value"
             class="banner"
-            :class="{ 'con-pendientes': ic.resumen.value.sinCliente > 0 }"
+            :class="{ 'con-pendientes': hayPendientes }"
             data-test="banner-aplicado"
           >
-            <i class="fa-solid" :class="ic.resumen.value.sinCliente > 0 ? 'fa-triangle-exclamation' : 'fa-circle-check'" aria-hidden="true" />
+            <i class="fa-solid" :class="hayPendientes ? 'fa-triangle-exclamation' : 'fa-circle-check'" aria-hidden="true" />
             <div>
-              <strong>Carga ingresada.</strong>
+              <strong>{{ ic.resumen.value.cajas ? 'Carga ingresada.' : 'No se registraron cajas.' }}</strong>
+              <template v-if="ic.numero.value && idsGuardados.length">
+                <span v-if="esBodega">Recepción {{ ic.numero.value }}</span>
+                <RouterLink v-else :to="{ path: '/admin/recepciones', query: { numero: ic.numero.value } }" data-test="ver-recepcion">
+                  Ver recepción {{ ic.numero.value }}
+                </RouterLink>
+              </template>
               {{ ic.resumen.value.cajas }} cajas registradas y {{ ic.resumen.value.clientesCreados }} clientes nuevos<template v-if="ic.resumen.value.vinculados">, {{ ic.resumen.value.vinculados }} vinculadas a mano</template>.
               <template v-if="ic.resumen.value.sinCliente > 0">
                 {{ ic.resumen.value.sinCliente }} cajas venían sin nombre de cliente y esperan en
-                <RouterLink to="/admin/homologacion">Homologación</RouterLink>.
+                <span v-if="esBodega">Homologación</span>
+                <RouterLink v-else to="/admin/homologacion">Homologación</RouterLink>.
               </template>
               <span class="banner__acciones">
                 <button v-if="idsGuardados.length" type="button" class="btn primary sm" data-test="imprimir-etiquetas" @click="imprimirEtiquetas">
@@ -170,9 +208,11 @@ function mensajeConfirmacion() {
 
         <Transition name="fade-up">
           <footer v-if="!ic.aplicado.value" class="acciones">
-            <p>
+            <p v-if="ic.revisarNumero.value || ic.errorRecepcion.value">Revisa el número de recepción antes de confirmar el ingreso.</p>
+            <p v-else-if="!ic.resumen.value.cajas">No hay cajas disponibles para ingresar.</p>
+            <p v-else>
               Al confirmar se crean <strong>{{ ic.resumen.value.clientesCreados }}</strong> clientes y se registran
-              <strong>{{ ic.resumen.value.cajas }}</strong> cajas<template v-if="ic.resumen.value.vinculados">, {{ ic.resumen.value.vinculados }} vinculadas a mano</template>.
+              <strong>{{ ic.resumen.value.cajas }}</strong> cajas<template v-if="ic.numero.value"> en la recepción <strong>{{ ic.numero.value }}</strong></template><template v-if="ic.resumen.value.vinculados">, {{ ic.resumen.value.vinculados }} vinculadas a mano</template>.
             </p>
             <button
               type="button"
@@ -195,7 +235,7 @@ function mensajeConfirmacion() {
       :cajas="ic.cajasManuales.value"
       @close="ic.cajaModalAbierta.value = false"
       @agregar="ic.agregarCajaManual"
-      @quitar="(i) => { ic.quitarCajaManual(i); if (ic.modo.value === 'manual') ic.previsualizarManual() }"
+      @quitar="ic.quitarCajaManual"
       @ver="() => { ic.cajaModalAbierta.value = false; ic.previsualizarManual() }"
     />
 
@@ -221,7 +261,7 @@ function mensajeConfirmacion() {
     <AppConfirmModal
       :open="descartando"
       title="¿Empezar de nuevo?"
-      message="Se descarta la vista previa, las cajas ingresadas a mano y los clientes que vinculaste en esta pantalla. Nada de esto se guardó todavía."
+      message="Se descartan el número de recepción, la vista previa, las cajas ingresadas a mano y los clientes que vinculaste en esta pantalla. Nada de esto se guardó todavía."
       confirm-label="Sí, descartar"
       variant="warning"
       @cancel="descartando = false"
