@@ -4,7 +4,7 @@ import AppOverlay from '@/components/ui/AppOverlay.vue'
 import AppSkeleton from '@/components/ui/AppSkeleton.vue'
 import type { FacturaDetalle } from '@/services/facturacion.api'
 import { formatDate, formatDateTime } from '@/utils/format'
-import { money, SRI_UI } from './useFacturacion'
+import { ESTADO_CORREO, money, puedeConsultarSri, SRI_UI } from './facturacion.ui'
 import FacturaPagos from './FacturaPagos.vue'
 import FacturaCompartir from './FacturaCompartir.vue'
 import FacturaContificoPendiente from './FacturaContificoPendiente.vue'
@@ -17,7 +17,7 @@ defineProps<{
   sincronizando: boolean
 }>()
 
-const emit = defineEmits<{ close: []; sri: [] }>()
+const emit = defineEmits<{ close: []; sri: []; correoAceptado: [id: string] }>()
 
 const ESTADO_PAGO: Record<string, { label: string; tono: string }> = {
   pendiente: { label: 'Pendiente de pago', tono: 'proceso' },
@@ -47,6 +47,9 @@ const ESTADO_PAGO: Record<string, { label: string; tono: string }> = {
         </div>
 
         <div class="fdm__body">
+          <p v-if="factura.estadoCorreo" class="correo" :class="{ fallo: factura.estadoCorreo === 'fallido' }" role="status" data-test="detalle-correo">
+            {{ ESTADO_CORREO[factura.estadoCorreo] }}
+          </p>
           <FacturaContificoPendiente v-if="factura.contificoPendiente" :factura="factura" />
           <section class="bloque">
             <h4>A nombre de</h4>
@@ -123,13 +126,13 @@ const ESTADO_PAGO: Record<string, { label: string; tono: string }> = {
           </section>
 
           <FacturaPagos :factura="factura" />
-          <FacturaCompartir :factura="factura" />
+          <FacturaCompartir :factura="factura" @correo-aceptado="emit('correoAceptado', $event)" />
         </div>
 
         <div class="fdm__foot">
           <a v-if="factura.pdfUrl" class="btn ghost" :href="factura.pdfUrl" target="_blank" rel="noopener" data-test="detalle-pdf"><i class="fa-solid fa-file-pdf" aria-hidden="true" /> RIDE (PDF)</a>
           <a v-if="factura.xmlUrl" class="btn ghost" :href="factura.xmlUrl" target="_blank" rel="noopener"><i class="fa-solid fa-file-code" aria-hidden="true" /> XML</a>
-          <button v-if="factura.estadoSri !== 'autorizado' && factura.estadoSri !== 'simulado'" type="button" class="btn ghost" :disabled="sincronizando" @click="emit('sri')"><i class="fa-solid fa-rotate" :class="{ 'fa-spin': sincronizando }" aria-hidden="true" /> Consultar SRI</button>
+          <button v-if="puedeConsultarSri(factura)" type="button" class="btn ghost" :disabled="sincronizando" @click="emit('sri')"><i class="fa-solid fa-rotate" :class="{ 'fa-spin': sincronizando }" aria-hidden="true" /> Consultar SRI</button>
         </div>
       </template>
     </div>
@@ -142,6 +145,8 @@ const ESTADO_PAGO: Record<string, { label: string; tono: string }> = {
 @use '@/views/admin/Homologacion/homologacion-ui' as ui;
 @include ui.buttons;
 
+.correo { margin: 0; color: $ink-200; font-size: 0.9rem; }
+.correo.fallo { color: $signal-amber-text; }
 .fdm { background: $ink-900; border: 1px solid rgba($ink-500, 0.15); border-radius: $radius-lg; width: min(100%, 760px); max-height: calc(100svh - 2rem); display: flex; flex-direction: column; overflow: hidden; }
 .fdm__head { display: flex; justify-content: space-between; align-items: flex-start; gap: $space-4; padding: $space-5; border-bottom: 1px solid rgba($ink-500, 0.15); border-top: 4px solid $ink-600;
   &.tono-ok { border-top-color: $signal-green; } &.tono-proceso { border-top-color: $signal-amber; } &.tono-error { border-top-color: $signal-red; }
