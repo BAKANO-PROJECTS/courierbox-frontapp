@@ -118,3 +118,91 @@ describe('El comprobante y su seguimiento', () => {
     vista.unmount()
   })
 })
+
+describe('Seguimiento automático de facturas firmadas', () => {
+  const firmada = { ...emitida, estadoSri: 'firmado' as const, autorizacionSri: '' }
+  const autorizada = { ...emitida, pdfUrl: '/ride', xmlUrl: '/xml' }
+
+  it('el comprobante, la lista y el detalle comparten una única consulta por factura', async () => {
+    const scope = effectScope()
+    const f = scope.run(() => useFacturacion())!
+    mocks.historial.mockResolvedValue([{ ...firmada, _id: 'f1' }])
+    mocks.detalle.mockResolvedValue({ ...firmada, _id: 'f1' })
+    mocks.sincronizarSri.mockResolvedValue(autorizada)
+    f.registrarEmitida(firmada)
+    await f.abrirFactura('f1')
+    await vi.advanceTimersByTimeAsync(125000)
+    expect(f.lastFactura.value?.estadoSri).toBe('autorizado')
+    expect(f.facturaAbierta.value?.pdfUrl).toBe('/ride')
+    expect(f.facturas.value[0]?.xmlUrl).toBe('/xml')
+    expect(mocks.sincronizarSri).toHaveBeenCalledTimes(1)
+    expect(mocks.historial).toHaveBeenCalledTimes(2)
+    expect(mocks.emitir).not.toHaveBeenCalled()
+    expect(mocks.generar).not.toHaveBeenCalled()
+    scope.stop()
+  })
+
+  it('actualiza facturas anteriores al mostrar el historial y respeta los filtros', async () => {
+    const scope = effectScope()
+    const f = scope.run(() => useFacturacion())!
+    f.filtroHistorial.value = 'WR123'
+    f.filtroSri.value = 'proceso'
+    mocks.historial.mockResolvedValue([{ ...firmada, _id: 'vieja' }])
+    await f.cargarHistorial()
+    await vi.advanceTimersByTimeAsync(20000)
+    expect(mocks.historial).toHaveBeenCalledTimes(2)
+    f.vista.value = 'facturadas'
+    mocks.historial.mockResolvedValue([{ ...autorizada, _id: 'vieja' }])
+    await vi.advanceTimersByTimeAsync(65000)
+    expect(mocks.historial).toHaveBeenCalledTimes(3)
+    expect(mocks.historial).toHaveBeenLastCalledWith('WR123')
+    expect(mocks.sincronizarSri).not.toHaveBeenCalled()
+    expect(f.facturas.value[0]?.estadoSri).toBe('autorizado')
+    expect(f.facturasFiltradas.value).toHaveLength(0)
+    expect(f.filtroSri.value).toBe('proceso')
+    scope.stop()
+  })
+
+  it('pausa en segundo plano, limita las consultas de Contífico y no deja un correo pendiente indefinidamente', async () => {
+    const scope = effectScope()
+    const f = scope.run(() => useFacturacion())!
+    const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(true)
+    try {
+      const enviada = { ...firmada, estadoCorreo: 'pendiente' as const, estadoSri: 'enviado' as const }
+      mocks.sincronizarSri.mockResolvedValue(enviada)
+      mocks.historial.mockResolvedValue([{ ...enviada, _id: 'f1' }])
+      f.registrarEmitida(enviada)
+      await vi.advanceTimersByTimeAsync(150000)
+      expect(mocks.sincronizarSri).not.toHaveBeenCalled()
+      expect(mocks.historial).toHaveBeenCalledTimes(2)
+      hidden.mockReturnValue(false)
+      document.dispatchEvent(new Event('visibilitychange'))
+      await vi.advanceTimersByTimeAsync(125000)
+      expect(mocks.sincronizarSri).toHaveBeenCalledTimes(5)
+      expect(f.lastFactura.value?.estadoCorreo).toBe('sin_confirmar')
+      scope.stop()
+      await vi.advanceTimersByTimeAsync(65000)
+      expect(mocks.historial).toHaveBeenCalledTimes(2)
+      expect(mocks.sincronizarSri).toHaveBeenCalledTimes(5)
+    } finally {
+      hidden.mockRestore()
+      scope.stop()
+    }
+  })
+
+  it('no duplica la consulta durante una revisión manual lenta', async () => {
+    const scope = effectScope()
+    const f = scope.run(() => useFacturacion())!
+    f.registrarEmitida(firmada)
+    let completar!: (valor: FacturaEmitida) => void
+    mocks.sincronizarSri.mockImplementation(() => new Promise<FacturaEmitida>((resolve) => { completar = resolve }))
+    const manual = f.actualizarSriDe('f1')
+    await vi.advanceTimersByTimeAsync(10000)
+    expect(mocks.sincronizarSri).toHaveBeenCalledTimes(1)
+    completar(autorizada)
+    await manual
+    await vi.advanceTimersByTimeAsync(190000)
+    expect(mocks.sincronizarSri).toHaveBeenCalledTimes(1)
+    scope.stop()
+  })
+})
