@@ -8,6 +8,9 @@
         <router-link to="/bodega" exact-active-class="active" @click="mobileOpen = false">
           <i class="fa-solid fa-box" aria-hidden="true" /> <span>Compras</span>
         </router-link>
+        <router-link to="/bodega/ingreso-carga" active-class="active" @click="mobileOpen = false">
+          <i class="fa-solid fa-file-arrow-up" aria-hidden="true" /> <span>Ingreso de carga</span>
+        </router-link>
         <router-link to="/bodega/warehouses/nuevo" active-class="active" @click="mobileOpen = false">
           <i class="fa-solid fa-square-plus" aria-hidden="true" /> <span>Nuevo warehouse</span>
         </router-link>
