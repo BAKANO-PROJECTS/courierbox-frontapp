@@ -35,6 +35,7 @@ const PAGE_META: Record<string, { title: string; sub: string }> = {
   '/admin/warehouses/nuevo': { title: 'Nuevo warehouse', sub: 'Ingreso de carga caja por caja, sin Tracking Premium' },
   '/admin/warehouses': { title: 'Warehouses', sub: 'Todas las cajas que entraron: busca, revisa e imprime sus etiquetas' },
   '/admin/aliados': { title: 'Aliados y tarifas', sub: 'Tarifa por libra, couriers aliados y sus etiquetas' },
+  '/admin/recepciones': { title: 'Control de recepciones', sub: 'Costo, libras y facturación por recepción' },
   '/admin/ingreso-carga': { title: 'Ingreso de carga', sub: 'Sube el manifiesto del vuelo y cada caja queda con su cliente' },
   '/admin/facturacion': { title: 'Facturación', sub: 'Cajas pendientes de facturar y emisión de la factura electrónica' },
   '/admin/homologacion': { title: 'Homologación de clientes', sub: 'Vincula los paquetes del manifiesto con su dueño' },
@@ -85,6 +86,7 @@ export function useAdminMenu() {
         {
           label: 'Operaciones',
           items: [
+            { path: '/admin/recepciones', label: 'Recepciones', icon: 'fa-solid fa-scale-balanced', match: under('/admin/recepciones') },
             { path: '/admin/ingreso-carga', label: 'Ingreso de carga', icon: 'fa-solid fa-file-arrow-up', match: under('/admin/ingreso-carga') },
             { path: '/admin/warehouses/nuevo', label: 'Nuevo warehouse', icon: 'fa-solid fa-square-plus', match: under('/admin/warehouses/nuevo') },
             { path: '/admin/warehouses', label: 'Warehouses', icon: 'fa-solid fa-boxes-stacked', match: listaWarehouses },
@@ -114,6 +116,7 @@ export function useAdminMenu() {
         items: [
           { path: p('/purchase-orders'), label: 'Histórico de Órdenes', icon: 'fa-solid fa-box-archive', match: under(`${base}/purchase-orders`) },
           { path: p('/envios'), label: 'Envíos', icon: 'fa-solid fa-truck', match: under(`${base}/envios`) },
+          { path: '/admin/recepciones', label: 'Recepciones', icon: 'fa-solid fa-scale-balanced', match: under('/admin/recepciones') },
           { path: p('/ingreso-carga'), label: 'Ingreso de carga', icon: 'fa-solid fa-file-arrow-up', match: under(`${base}/ingreso-carga`) },
           { path: '/admin/warehouses/nuevo', label: 'Nuevo warehouse', icon: 'fa-solid fa-square-plus', match: under('/admin/warehouses/nuevo') },
           { path: '/admin/warehouses', label: 'Warehouses', icon: 'fa-solid fa-boxes-stacked', match: listaWarehouses },
