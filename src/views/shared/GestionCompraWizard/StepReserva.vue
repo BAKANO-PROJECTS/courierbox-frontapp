@@ -23,11 +23,13 @@
           v-model.number="store.formData.valorReserva"
           type="number"
           min="0"
+          :max="store.formData.valorTotal ?? undefined"
           step="0.01"
           class="money-input"
           placeholder="0.00"
         />
       </div>
+      <p v-if="store.errorReserva" class="field-error" role="alert">{{ store.errorReserva }}</p>
     </div>
 
     <!-- Cuenta de pago -->
@@ -174,6 +176,7 @@ async function saveCuenta() {
 
 defineExpose({
   isValid() {
+    if (store.errorReserva) return false
     if (!store.formData.cuentaBancariaId) {
       error.value = 'Selecciona una cuenta de pago'
       return false

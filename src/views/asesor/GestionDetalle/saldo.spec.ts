@@ -18,6 +18,7 @@ describe('saldoPendiente', () => {
 it('calcula sobre el costo de venta y conserva la base de solo courier', () => {
   const g = { valorTotal: 200, costoVenta: 130, valorReserva: 30, valorPagado: 20 }
   expect(saldoPendiente(g)).toBe(80)
+  expect(saldoPendiente({ ...g, cobrarValorTotal: true })).toBe(150)
   expect(saldoPendiente({ ...g, tipoServicio: 'logistica' })).toBe(150)
   expect(saldoPendiente({ ...g, costoVenta: 0 })).toBe(150)
 })

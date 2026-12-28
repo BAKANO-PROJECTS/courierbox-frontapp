@@ -23,7 +23,7 @@
         ${{ margin.toFixed(2) }} ({{ marginPct.toFixed(1) }}%)
       </strong>
     </p>
-    <p v-if="error" class="field-error">{{ error }}</p>
+    <p v-if="error || store.errorReserva" class="field-error" role="alert">{{ error || store.errorReserva }}</p>
   </div>
 </template>
 
@@ -42,17 +42,12 @@ const marginPct = computed(() =>
 
 defineExpose({
   isValid() {
-    if (store.formData.costoVenta === null || store.formData.costoVenta < 0) {
+    if (!Number.isFinite(store.formData.costoVenta) || Number(store.formData.costoVenta) < 0) {
       error.value = 'Ingresa el costo de venta (puede ser 0)'
       return false
     }
-    const base = (!esCourier.value && store.formData.costoVenta) || store.formData.valorTotal || 0
-    if (Number(store.formData.valorReserva) > base) {
-      error.value = 'La reserva supera el importe a cobrar. Revisa los valores.'
-      return false
-    }
     error.value = ''
-    return true
+    return !store.errorReserva
   }
 })
 </script>
