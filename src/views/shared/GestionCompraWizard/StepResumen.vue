@@ -22,7 +22,7 @@
       </div>
       <div class="summary-row">
         <span class="label">Saldo pendiente</span>
-        <strong>${{ money(calcularSaldo(store.formData)) }}</strong>
+        <strong>${{ money(saldo) }}</strong>
       </div>
       <div class="summary-row">
         <span class="label">Cuenta de pago</span>
@@ -96,6 +96,10 @@ import { computed } from 'vue'
 import { useGestionCompraFormStore } from '@/stores/gestion_compra_form.store'
 
 const store = useGestionCompraFormStore()
+const saldo = computed(() => calcularSaldo({
+  valorTotal: store.formData.valorTotal,
+  valorReserva: store.formData.valorReserva,
+}))
 
 const cuentaText = computed(() => {
   const c = store.formData.cuentaBancaria

@@ -50,6 +50,7 @@ export interface GestionCompra {
   asesorId: { _id: string; name: string; email: string } | string
   contactoId: Contacto | string
   tipoServicio?: string
+  cobrarValorTotal?: boolean
   valorTotal: number
   valorReserva: number
   cuentaBancariaId: CuentaBancaria | string

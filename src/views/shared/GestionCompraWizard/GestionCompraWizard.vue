@@ -45,6 +45,10 @@ function handleNext() {
 
 async function handleSubmit() {
   if (!(stepRef.value?.isValid() ?? true)) return
+  if (store.errorReserva) {
+    store.goToStep(store.steps.indexOf('reserva') + 1)
+    return
+  }
 
   isSubmitting.value = true
   store.isSubmitting = true

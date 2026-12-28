@@ -110,6 +110,14 @@ export const useGestionCompraFormStore = defineStore('gestionCompraForm', () => 
   const isSubmitting = ref(false)
   const errors = ref<Record<string, string>>({})
 
+  const errorReserva = computed(() => {
+    const reserva = Number(formData.value.valorReserva)
+    const total = Number(formData.value.valorTotal)
+    if (!Number.isFinite(reserva) || reserva < 0) return 'Ingresa una reserva de cero o más.'
+    if (reserva > total) return `La reserva supera el total de $${total.toFixed(2)}. Corrige el abono.`
+    return ''
+  })
+
   // Declarative step list — the single source of truth. This removes the old
   // fragile index-shifting (realStepIndex) that could render an empty step body.
   const steps = computed<StepKey[]>(() =>
@@ -256,6 +264,7 @@ export const useGestionCompraFormStore = defineStore('gestionCompraForm', () => 
     progressPercent,
     isSubmitting,
     errors,
+    errorReserva,
     hasProgress,
     init,
     loadDraft,
