@@ -98,6 +98,7 @@ export interface FacturaHistorial {
 }
 
 export interface FacturaDetalle extends Omit<FacturaHistorial, 'paquetes' | 'masterClienteId'> {
+  asesorNombre?: string
   totalFlete: number
   totalArancel: number
   iva: number
