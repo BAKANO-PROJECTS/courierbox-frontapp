@@ -1,5 +1,7 @@
 <script setup lang="ts">
 /** «Incluir servicio» / «Incluir ítem», más descuento, seguro y vencimiento. */
+import ServicioEnvio from './ServicioEnvio.vue'
+import { porUnidad } from './envio'
 import AppButton from '@/components/ui/AppButton.vue'
 import AppDatePicker from '@/components/ui/AppDatePicker.vue'
 import { hoyEcuador } from './facturaLibre.calculo'
@@ -7,7 +9,7 @@ import type { FacturaLibre } from './useFacturaLibre'
 
 defineProps<{ n: FacturaLibre }>()
 
-const ETIQUETA = { servicio: 'Servicio', item: 'Ítem', delivery: 'Delivery' } as const
+const ETIQUETA = { courier: 'Envío', servicio: 'Servicio', item: 'Ítem', delivery: 'Delivery' } as const
 </script>
 
 <template>
@@ -16,7 +18,8 @@ const ETIQUETA = { servicio: 'Servicio', item: 'Ítem', delivery: 'Delivery' } a
     <p v-if="!n.lineas.value.length" class="vacio">Agrega aquí otros servicios o ítems.</p>
     <ul class="lineas">
       <li v-for="(l, i) in n.lineas.value" :key="l.key" class="linea" :data-test="`nf-linea-${i}`">
-        <div class="campo linea__desc">
+        <ServicioEnvio v-if="l.tipo === 'courier'" :envio="l.envio" declarado @cambio="n.cambiarEnvio(l, $event)" />
+        <div v-else class="campo linea__desc">
           <label :for="`nf-desc-${l.key}`">{{ ETIQUETA[l.tipo] }} {{ i + 1 }} · descripción</label>
           <select v-if="l.tipo === 'delivery'" :id="`nf-desc-${l.key}`" v-model="l.descripcion" required @change="l.gravaIva = l.descripcion !== 'Delivery'">
             <option value="Delivery">DLV001 · Delivery · IVA 0 %</option>
@@ -26,11 +29,11 @@ const ETIQUETA = { servicio: 'Servicio', item: 'Ítem', delivery: 'Delivery' } a
           <input v-else :id="`nf-desc-${l.key}`" v-model="l.descripcion" type="text" maxlength="200" required enterkeyhint="next" />
         </div>
         <div class="campo linea__num">
-          <label :for="`nf-cant-${l.key}`">Cantidad</label>
+          <label :for="`nf-cant-${l.key}`">{{ l.tipo === 'courier' ? porUnidad(l.envio.mercaderia) ? 'Unidades' : 'Libras' : 'Cantidad' }}</label>
           <input :id="`nf-cant-${l.key}`" v-model="l.cantidad" type="text" inputmode="decimal" autocomplete="off" required />
         </div>
         <div class="campo linea__num">
-          <label :for="`nf-precio-${l.key}`">Precio unit. ($)</label>
+          <label :for="`nf-precio-${l.key}`">{{ l.tipo === 'courier' ? porUnidad(l.envio.mercaderia) ? 'Tarifa ($/unidad)' : 'Tarifa ($/lb)' : 'Precio unit. ($)' }}</label>
           <input :id="`nf-precio-${l.key}`" v-model="l.precioUnitario" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00" required />
         </div>
         <strong v-if="l.tipo === 'delivery' && l.descripcion === 'Delivery'" class="check">IVA 0 %</strong>
@@ -41,6 +44,7 @@ const ETIQUETA = { servicio: 'Servicio', item: 'Ítem', delivery: 'Delivery' } a
       </li>
     </ul>
     <div class="acciones">
+      <AppButton variant="outline" size="sm" @click="n.agregarLinea('courier')">Otro envío</AppButton>
       <AppButton variant="outline" size="sm" @click="n.agregarLinea('delivery')">Otro delivery</AppButton>
       <AppButton variant="outline" size="sm" data-test="nf-incluir-servicio" @click="n.agregarLinea('servicio')"><i class="fa-solid fa-plus" aria-hidden="true" /> Incluir servicio</AppButton>
       <AppButton variant="outline" size="sm" data-test="nf-incluir-item" @click="n.agregarLinea('item')"><i class="fa-solid fa-plus" aria-hidden="true" /> Incluir ítem</AppButton>
