@@ -4,6 +4,8 @@
  * pendientes y/o servicios e ítems → descuento, seguro, vencimiento → revisar
  * con el servidor → emitir a Contifico.
  */
+import AutorizacionEnvio from './AutorizacionEnvio.vue'
+import AsesorFactura from './AsesorFactura.vue'
 import HabitualesFactura from './HabitualesFactura.vue'
 import ConceptosFactura from './ConceptosFactura.vue'
 import TarifasInvoice from './TarifasInvoice.vue'
@@ -66,6 +68,7 @@ const nombreCaja = (p: { wr: string; sh: string; trackingOriginal: string }) => 
       <ConceptosFactura :n="n" />
       <ClienteCard v-model:cliente="n.cliente.value" ocultar-aviso titulo="Cliente" />
 
+      <AsesorFactura v-if="n.cliente.value" :asesor="n.asesor" />
       <fieldset v-if="n.cliente.value" class="bloque" data-test="nf-cajas">
         <legend>Cajas del cliente · {{ n.seleccion.value.size }} seleccionadas</legend>
         <AppSkeleton v-if="n.cargandoCajas.value && !n.cajas.value.length" variant="card" height="56px" :count="2" gap="0.5rem" />
@@ -97,6 +100,7 @@ const nombreCaja = (p: { wr: string; sh: string; trackingOriginal: string }) => 
 
       <p v-if="n.error.value" class="error" role="alert">{{ n.error.value }}</p>
       <p v-else-if="n.bloqueo.value && n.cliente.value" class="pista" role="status">{{ n.bloqueo.value }}</p>
+      <AutorizacionEnvio v-if="n.requiereAutorizacion.value" :n="n" />
     </form>
 
     <template #footer>

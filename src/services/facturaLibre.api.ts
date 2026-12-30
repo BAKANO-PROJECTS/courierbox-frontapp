@@ -5,7 +5,14 @@ import type { ClienteFacturable, DatoFaltante, FacturaEmitida, PerfilFacturacion
 
 export type TipoLineaLibre = 'servicio' | 'item' | 'seguro' | 'delivery' | 'courier' | 'reembolso' | 'aduana' | 'gestion'
 
-export interface LineaLibre {
+export interface DatosEnvio {
+  servicio?: string
+  mercaderia?: string
+  detalleMercaderia?: string
+  valorDeclarado?: number
+}
+
+export interface LineaLibre extends DatosEnvio {
   tipo: TipoLineaLibre
   descripcion: string
   cantidad: number
@@ -23,11 +30,14 @@ export interface TotalesLibre {
 }
 
 export type TarifaInvoice = { nombre: string; fleteLb: number; arancelLb: number | null }
-export type Cargo = TarifaInvoice & { paqueteId: string; pesoLb: number; arancelLb: number }
+export type Cargo = TarifaInvoice & DatosEnvio & { cantidad?: number; paqueteId: string; pesoLb: number; arancelLb: number }
 type Catalogo = { tarifas: TarifaInvoice[]; version: string }
 const ruta = 'v1/facturacion/tarifas-invoice'
 
 export interface EntradaLibre {
+  asesorId?: string
+  solicitudId?: string
+  motivoAutorizacion?: string
   cargos?: Cargo[]
   totalRevisado?: number
   clienteId: string
@@ -54,7 +64,45 @@ export interface PreviewLibre {
   listo: boolean
 }
 
+export interface SolicitudEnvio {
+  _id: string
+  estado: 'pendiente' | 'aprobada' | 'rechazada' | 'usada'
+  cliente: string
+  asesor: string
+  motivo: string
+  riesgos: string[]
+  createdAt: string
+  clienteId?: string
+  asesorId?: string
+}
+
+const comisiones = 'v1/facturacion/comisiones'
+
 class FacturaLibreAPI extends APIBase {
+  async solicitudes() {
+    return (await this.get<{ solicitudes: SolicitudEnvio[] }>(comisiones + '/solicitudes')).data.solicitudes
+  }
+
+  async solicitar(entrada: EntradaLibre, motivo: string) {
+    return (await this.post<{ solicitudId: string }>(comisiones + '/solicitudes', { ...entrada, motivo })).data.solicitudId
+  }
+
+  async registrarNota(facturaId: string, numero: string, fecha: string, proporcion: number) {
+    await this.post(comisiones + '/notas', { facturaId, numero, fecha, proporcion })
+  }
+
+  async asesores() {
+    return (await this.get<{ asesores: { _id: string; name: string }[] }>('v1/facturacion/asesores')).data.asesores
+  }
+
+  async asesorCliente(clienteId: string) {
+    return (await this.get<{ asesorId: string | null }>(`v1/facturacion/cliente/${clienteId}/asesor`)).data.asesorId
+  }
+
+  async asignarAsesor(clienteId: string, asesorId: string) {
+    await this.patch(`v1/facturacion/cliente/${clienteId}/asesor`, { asesorId })
+  }
+
   async catalogo() { return (await this.get<Catalogo>(ruta)).data }
   async guardarTarifa(tarifa: TarifaInvoice, anterior: string, version: string) {
     return (await this.put<Catalogo>(ruta, { tarifa, anterior, version })).data

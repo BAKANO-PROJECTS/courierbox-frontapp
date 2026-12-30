@@ -18,7 +18,7 @@ export interface LineaCalculo {
 
 export interface CajaTarifada {
   pesoLb: number
-  tarifa?: Pick<TarifaPaquete, 'fleteLb' | 'arancelLb'> & { nombre?: string }
+  tarifa?: Pick<TarifaPaquete, 'fleteLb' | 'arancelLb'> & { nombre?: string; cantidad?: number; servicio?: string }
 }
 
 /** Texto del counter a número: acepta coma decimal. */
@@ -35,15 +35,21 @@ export function lineasDeFactura(
   ivaPorcentaje: number,
 ): LineaCalculo[] {
   const categoriaB = (c: CajaTarifada) => c.tarifa?.nombre === 'Courier Categoría B'
-  const agrupar = (filas: CajaTarifada[], precioDe: (c: CajaTarifada) => number, porcentajeIva: number) => {
+  const agrupar = (filas: CajaTarifada[], precioDe: (c: CajaTarifada) => number, porcentajeIva: number, flete = true) => {
+    if (flete && filas.some(c => c.tarifa?.servicio)) {
+      return filas.map(c => ({ cantidad: money(c.tarifa?.cantidad ?? c.pesoLb), precio: precioDe(c), porcentajeIva }))
+    }
     const grupos = new Map<number, number>()
-    for (const c of filas) grupos.set(precioDe(c), (grupos.get(precioDe(c)) ?? 0) + (Number(c.pesoLb) || 0))
+    for (const c of filas) {
+      const cantidad = flete ? c.tarifa?.cantidad ?? c.pesoLb : c.pesoLb
+      grupos.set(precioDe(c), (grupos.get(precioDe(c)) ?? 0) + (Number(cantidad) || 0))
+    }
     return [...grupos].map(([precio, libras]) => ({ cantidad: money(libras), precio, porcentajeIva }))
   }
   return [
     ...agrupar(cajas.filter(c => !categoriaB(c)), (c) => c.tarifa?.fleteLb ?? base.fleteLb, ivaPorcentaje),
     ...agrupar(cajas.filter(categoriaB), (c) => c.tarifa?.fleteLb ?? base.fleteLb, 0),
-    ...agrupar(cajas, (c) => c.tarifa?.arancelLb ?? base.arancelLb, 0),
+    ...agrupar(cajas, (c) => c.tarifa?.arancelLb ?? base.arancelLb, 0, false),
     ...libres.map((l) => ({ cantidad: money(l.cantidad), precio: money(l.precioUnitario), porcentajeIva: l.gravaIva ? ivaPorcentaje : 0 })),
   ]
 }

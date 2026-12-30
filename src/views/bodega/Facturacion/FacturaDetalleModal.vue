@@ -2,9 +2,11 @@
 /** Una factura abierta: a quién salió, sus cajas, el desglose, el SRI y el pago. */
 import AppOverlay from '@/components/ui/AppOverlay.vue'
 import AppSkeleton from '@/components/ui/AppSkeleton.vue'
+import { descripcionEnvio } from './envio'
 import type { FacturaDetalle } from '@/services/facturacion.api'
 import { formatDate, formatDateTime } from '@/utils/format'
 import { ESTADO_CORREO, money, puedeConsultarSri, SRI_UI } from './facturacion.ui'
+import NotaComision from './NotaComision.vue'
 import FacturaPagos from './FacturaPagos.vue'
 import FacturaCompartir from './FacturaCompartir.vue'
 import FacturaContificoPendiente from './FacturaContificoPendiente.vue'
@@ -57,15 +59,17 @@ const ESTADO_PAGO: Record<string, { label: string; tono: string }> = {
               <div><span>Nombre</span><strong>{{ factura.facturadoA?.razonSocial || factura.masterClienteId?.nombreOficial || '—' }}</strong></div>
               <div><span>Identificación</span><strong>{{ factura.facturadoA?.identificacion || factura.masterClienteId?.cedulaRuc || (factura.totalGeneral <= 50 ? 'Consumidor final' : '—') }}</strong></div>
               <div><span>Correo</span><strong>{{ factura.facturadoA?.email || factura.masterClienteId?.email || '—' }}</strong></div>
+              <div v-if="factura.asesorNombre"><span>Asesor de la venta</span><strong>{{ factura.asesorNombre }}</strong></div>
               <div><span>Cliente / casillero</span><strong>{{ factura.masterClienteId?.nombreOficial || '—' }} · {{ factura.masterClienteId?.codigoCasillero || '—' }}</strong></div>
             </div>
           </section>
 
+          <NotaComision v-if="factura.estado === 'pagada'" :key="factura._id" :factura-id="factura._id" />
           <section v-if="factura.cargos?.length" class="bloque">
             <h3>Tarifas aplicadas</h3>
             <p v-for="c in factura.cargos" :key="c.paqueteId">
-              {{ factura.paquetes?.find(p => p._id === c.paqueteId)?.wr || c.paqueteId }} · {{ c.nombre }}
-              · {{ c.pesoLb }} lb × {{ money(c.fleteLb) }} · Arancel {{ money(c.arancelLb) }}/lb
+              {{ factura.paquetes?.find(p => p._id === c.paqueteId)?.wr || c.paqueteId }} · {{ descripcionEnvio(c) || c.nombre }}
+              · {{ c.cantidad ? c.cantidad + ' ud.' : c.pesoLb + ' lb' }} × {{ money(c.fleteLb) }} · Arancel {{ money(c.arancelLb) }}/lb
             </p>
           </section>
           <section v-if="factura.lineas?.length" class="bloque" data-test="detalle-lineas">
@@ -74,7 +78,7 @@ const ESTADO_PAGO: Record<string, { label: string; tono: string }> = {
               <thead><tr><th>Descripción</th><th class="num">Cant.</th><th class="num">Precio</th><th class="num">Total</th></tr></thead>
               <tbody>
                 <tr v-for="(l, i) in factura.lineas" :key="i">
-                  <td><strong>{{ l.descripcion }}</strong><small>{{ l.tipo }}{{ l.gravaIva ? '' : ' · sin IVA' }}</small></td>
+                  <td><strong>{{ l.descripcion }}</strong><small>{{ descripcionEnvio(l) || l.tipo }}{{ l.gravaIva ? '' : ' · sin IVA' }}</small></td>
                   <td class="num">{{ l.cantidad }}</td>
                   <td class="num">{{ money(l.precioUnitario) }}</td>
                   <td class="num">{{ money(l.cantidad * l.precioUnitario) }}</td>

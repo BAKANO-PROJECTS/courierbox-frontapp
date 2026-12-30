@@ -11,6 +11,7 @@ const MENU_GROUPS: ShellMenuGroup[] = [
     label: 'Mi panel',
     items: [
       { path: '/asesor', label: 'Dashboard', icon: 'fa-solid fa-chart-pie', match: (p) => p === '/asesor' },
+      { path: '/asesor/comisiones', label: 'Comisiones de envíos', icon: 'fa-solid fa-percent', match: under('/asesor/comisiones') },
       { path: '/asesor/solicitudes', label: 'Solicitudes web', icon: 'fa-solid fa-inbox', match: under('/asesor/solicitudes') },
       { path: '/asesor/calculadora', label: 'Calculadora', icon: 'fa-solid fa-calculator', match: under('/asesor/calculadora') },
       {
@@ -34,6 +35,7 @@ const MENU_GROUPS: ShellMenuGroup[] = [
 
 const PAGE_META: Record<string, { title: string; sub: string }> = {
   '/asesor': { title: 'Dashboard', sub: 'Resumen de tus gestiones y pagos' },
+  '/asesor/comisiones': { title: 'Comisiones de envíos', sub: 'Consulta tus cobros y comisiones' },
   '/asesor/calculadora': { title: 'Calculadora de gestión', sub: 'Cotiza el fee de gestión de compra' },
   '/asesor/ventas': { title: 'Ventas', sub: 'Registra ventas, historial y comprobantes' },
   '/asesor/ordenes': { title: 'Histórico', sub: 'Órdenes anteriores en modo de solo lectura' },

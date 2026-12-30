@@ -1,3 +1,7 @@
+import { useAutorizacion } from './useAutorizacion'
+import { useAsesorFactura } from './useAsesorFactura'
+import { porUnidad, requiereServicio, validarEnvio } from './envio'
+import type { DatosEnvio } from '@/services/facturaLibre.api'
 import { useTarifasInvoice } from './useTarifasInvoice'
 import { computed, reactive, ref, watch } from 'vue'
 import { facturacionApi, type DatosPerfil, type PaqueteFacturable, type Tarifas } from '@/services/facturacion.api'
@@ -9,19 +13,17 @@ import { errorMsg, NUEVO_PERFIL } from './facturacion.ui'
 /** Una línea mientras el counter la escribe: cantidad y precio como texto. */
 export interface LineaForm {
   key: number
-  tipo: Extract<TipoLineaLibre, 'servicio' | 'item' | 'delivery'>
+  tipo: Extract<TipoLineaLibre, 'servicio' | 'item' | 'delivery' | 'courier'>
+  envio: DatosEnvio
   descripcion: string
   cantidad: string
   precioUnitario: string
   gravaIva: boolean
 }
 
-/**
- * «Nueva factura»: cliente → sus warehouses pendientes y/o líneas de servicio
- * e ítem → descuento, seguro y vencimiento → vista previa del servidor → emitir.
- */
 export function useFacturaLibre(tarifas: () => Tarifas) {
   const cliente = ref<ClienteWarehouse | null>(null)
+  const asesor = useAsesorFactura(cliente)
   const notificar = ref(true)
   const cajas = ref<PaqueteFacturable[]>([])
   const cargandoCajas = ref(false)
@@ -31,6 +33,7 @@ export function useFacturaLibre(tarifas: () => Tarifas) {
   const seguro = reactive({ monto: '', gravaIva: true })
   const vencimiento = ref(hoyEcuador())
   const preview = ref<PreviewLibre | null>(null)
+  const autorizacion = useAutorizacion()
   const perfilId = ref('principal')
   const consumidorFinal = ref(false)
   const revisando = ref(false)
@@ -39,7 +42,7 @@ export function useFacturaLibre(tarifas: () => Tarifas) {
   const error = ref('')
   let siguiente = 1
 
-  // Las cajas del cliente: se buscan por casillero y se filtran por id (la búsqueda también trae parecidos).
+  // La búsqueda por casillero también devuelve coincidencias parciales.
   let precarga: PaqueteFacturable[] = []
   function iniciar(paquetes: PaqueteFacturable[]) {
     const c = paquetes[0]?.masterClienteId
@@ -86,7 +89,8 @@ export function useFacturaLibre(tarifas: () => Tarifas) {
   }
 
   function agregarLinea(tipo: LineaForm['tipo']) {
-    lineas.value.push({ key: siguiente++, tipo, descripcion: tipo === 'delivery' ? 'Delivery' : '', cantidad: '1', precioUnitario: '', gravaIva: tipo !== 'delivery' })
+    const descripcion = tipo === 'delivery' ? 'Delivery' : tipo === 'courier' ? 'Courier Services' : ''
+    lineas.value.push({ key: siguiente++, tipo, envio: {}, descripcion, cantidad: '1', precioUnitario: '', gravaIva: tipo !== 'delivery' })
   }
   const quitarLinea = (key: number) => (lineas.value = lineas.value.filter((l) => l.key !== key))
 
@@ -99,7 +103,7 @@ export function useFacturaLibre(tarifas: () => Tarifas) {
       { codigo: 'GCOMP01', tipo: 'gestion', descripcion: 'Gestión de compra', gravaIva: false },
       { codigo: 'DLV001', tipo: 'delivery', descripcion: 'Delivery', gravaIva: false },
     ] as const).map(l => ({
-      ...l, activo: true,
+      ...l, activo: true, envio: {} as DatosEnvio,
       cantidad: l.tipo === 'reembolso' ? '' : '1',
       precioUnitario: l.tipo === 'reembolso' ? tarifaArancel.value : '',
     }))
@@ -109,9 +113,17 @@ export function useFacturaLibre(tarifas: () => Tarifas) {
     const arancel = habituales.value.find(l => l.tipo === 'reembolso')
     if (arancel?.precioUnitario === anterior) arancel.precioUnitario = precio
   })
+  function cambiarEnvio(l: { envio: DatosEnvio; cantidad: string; precioUnitario: string }, datos: DatosEnvio) {
+    const anterior = porUnidad(l.envio.mercaderia)
+    Object.assign(l.envio, datos)
+    if (anterior !== porUnidad(l.envio.mercaderia)) {
+      l.cantidad = ''
+      l.precioUnitario = ''
+    }
+  }
   const librasCourier = computed(() => {
     const courier = habituales.value.find(l => l.tipo === 'courier')
-    return courier?.activo && courier.precioUnitario.trim() ? courier.cantidad.trim() : ''
+    return courier?.activo && !porUnidad(courier.envio.mercaderia) && courier.precioUnitario.trim() ? courier.cantidad.trim() : ''
   })
   const habitualesVisibles = computed(() => habituales.value.filter(l =>
     !cajasElegidas.value.length || (l.tipo !== 'courier' && l.tipo !== 'reembolso')))
@@ -121,10 +133,9 @@ export function useFacturaLibre(tarifas: () => Tarifas) {
     .filter(l => l.tipo !== 'reembolso' || l.cantidad.trim()))
   const borradores = computed(() => [...conPrecio.value, ...lineas.value])
 
-  /** Lo que se mandaría: líneas completas y, si hay monto, el seguro. */
   const libres = computed<LineaLibre[]>(() => {
     const out: LineaLibre[] = borradores.value
-      .map((l) => ({ tipo: l.tipo, descripcion: l.descripcion.trim(), cantidad: aNumero(l.cantidad), precioUnitario: aNumero(l.precioUnitario), gravaIva: l.gravaIva }))
+      .map((l) => ({ ...(l.tipo === 'courier' ? l.envio : {}), tipo: l.tipo, descripcion: l.descripcion.trim(), cantidad: aNumero(l.cantidad), precioUnitario: aNumero(l.precioUnitario), gravaIva: l.gravaIva }))
       .filter((l) => l.descripcion && l.cantidad > 0 && l.precioUnitario > 0)
     const montoSeguro = aNumero(seguro.monto)
     if (montoSeguro > 0) out.push({ tipo: 'seguro', descripcion: 'Seguro', cantidad: 1, precioUnitario: montoSeguro, gravaIva: seguro.gravaIva })
@@ -139,12 +150,17 @@ export function useFacturaLibre(tarifas: () => Tarifas) {
 
   const cajasElegidas = computed(() => cajas.value.filter((p) => seleccion.value.has(p._id)))
   const ajustes = useTarifasInvoice(cajasElegidas, tarifas)
+  const envios = computed(() => [
+    ...ajustes.resumenCargos.value.map(c => ({ datos: c, cantidad: c.cantidad ?? c.pesoLb, tarifa: c.fleteLb })),
+    ...libres.value.filter(l => l.tipo === 'courier').map(l => ({ datos: l, cantidad: l.cantidad, tarifa: l.precioUnitario })),
+  ])
+  const exigir = () => envios.value.length > 0 && (requiereServicio() || !!asesor.asesorId.value ||
+    envios.value.some(e => e.datos.servicio))
   const ivaPorcentaje = computed(() => tarifas().ivaPorcentaje ?? Math.round(tarifas().iva * 100))
   const totales = computed(() =>
     calcularTotalesLibre(lineasDeFactura(ajustes.calculo.value, tarifas(), libres.value, ivaPorcentaje.value), descuentoPct.value || 0),
   )
 
-  /** Por qué todavía no se puede revisar, en una frase; vacío si se puede. */
   const bloqueo = computed(() => {
     if (!cliente.value) return 'Elige el cliente.'
     if (!cajasElegidas.value.length && !libres.value.length) return 'Agrega una caja, Delivery, un servicio o un ítem.'
@@ -154,12 +170,22 @@ export function useFacturaLibre(tarifas: () => Tarifas) {
     if (lineasIncompletas.value > 0) return 'Completa descripción, cantidad y precio de cada línea (o quítala).'
     if (Number.isNaN(descuentoPct.value)) return 'El descuento debe estar entre 0 % y 99.99 %.'
     if (!vencimiento.value || vencimiento.value < hoyEcuador()) return 'El vencimiento no puede ser antes de hoy.'
+    if (exigir()) {
+      for (const e of envios.value) {
+        const mensaje = validarEnvio(e.datos, e.cantidad, e.tarifa)
+        if (mensaje) return mensaje
+      }
+      if (!asesor.asesorId.value) return 'Elige el asesor de la venta.'
+      if (!asesor.asignado.value) return 'Asigna el asesor al cliente.'
+    }
     if (totales.value.total <= 0) return 'El total debe ser mayor a $0.'
     return ''
   })
 
   const entrada = (): EntradaLibre => ({
     clienteId: cliente.value?._id ?? '',
+    ...autorizacion.entrada(),
+    asesorId: exigir() ? asesor.asesorId.value : undefined,
     paqueteIds: cajasElegidas.value.map((p) => p._id),
     lineas: libres.value,
     cargos: ajustes.cargos.value,
@@ -180,10 +206,13 @@ export function useFacturaLibre(tarifas: () => Tarifas) {
     try {
       const resultado = await facturaLibreApi.preview(entrada())
       if (turno !== revision) return false
+      autorizacion.requiereAutorizacion.value = false
       preview.value = resultado
       perfilId.value = preview.value.perfilId
       return true
     } catch (e) {
+      if (turno !== revision) return false
+      autorizacion.mostrar(e)
       error.value = errorMsg(e, 'No se pudo calcular la factura')
       return false
     } finally {
@@ -192,7 +221,13 @@ export function useFacturaLibre(tarifas: () => Tarifas) {
   }
 
   // Cualquier cambio invalida la vista previa: se emite sólo lo que se revisó.
-  watch([cajasElegidas, ajustes.cargos, libres, descuentoPct, vencimiento], () => { revision++; preview.value = null }, { deep: true, flush: 'sync' })
+  watch([cajasElegidas, ajustes.cargos, libres, descuentoPct, vencimiento, asesor.asesorId], () => {
+    autorizacion.limpiar()
+    error.value = ''
+    revision++
+    preview.value = null
+  }, { deep: true, flush: 'sync' })
+  watch([autorizacion.solicitudId, autorizacion.motivoAutorizacion], () => { revision++; preview.value = null }, { flush: 'sync' })
 
   const sinIdentificacion = computed(() => !preview.value?.cliente.cedulaRuc.replace(/\D+/g, ''))
   const requeridos = computed(() => (preview.value?.faltantes ?? []).filter((f) => f.requerido))
@@ -233,6 +268,7 @@ export function useFacturaLibre(tarifas: () => Tarifas) {
     try {
       return await facturaLibreApi.emitir({ ...entrada(), totalRevisado: preview.value?.totales.total })
     } catch (e) {
+      if (autorizacion.mostrar(e)) preview.value = null
       error.value = errorMsg(e, 'No se pudo emitir la factura')
       return null
     } finally {
@@ -253,7 +289,8 @@ export function useFacturaLibre(tarifas: () => Tarifas) {
   }
 
   return {
-    iniciar, ajustes, cliente, notificar, cajas, cargandoCajas, seleccion, toggleCaja, librasCourier, habitualesVisibles, lineas, libres, agregarLinea, quitarLinea, descuento, seguro, vencimiento,
+    requiereAutorizacion: autorizacion.requiereAutorizacion, solicitudId: autorizacion.solicitudId,
+    motivoAutorizacion: autorizacion.motivoAutorizacion, entrada, iniciar, ajustes, cliente, asesor, cambiarEnvio, notificar, cajas, cargandoCajas, seleccion, toggleCaja, librasCourier, habitualesVisibles, lineas, libres, agregarLinea, quitarLinea, descuento, seguro, vencimiento,
     totales, ivaPorcentaje, bloqueo, preview, revisar, revisando, perfilId, consumidorFinal, sinIdentificacion, requeridos, puedeEmitir,
     elegirPerfil, guardarPerfil, eliminarPerfil, guardandoPerfil, emitir, emitiendo, error, reiniciar, cajasElegidas,
   }

@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
+import ServicioEnvio from './ServicioEnvio.vue'
+import { porUnidad } from './envio'
 import AppSelect from '@/components/ui/AppSelect.vue'
 import { facturaLibreApi, type TarifaInvoice } from '@/services/facturaLibre.api'
 import { useAuthStore } from '@/stores/auth.store'
@@ -21,11 +23,13 @@ const opciones = computed(() => [
 ])
 const conceptos = [{ campo: 'fleteLb', nombre: 'Courier Services · CATB01' }, { campo: 'arancelLb', nombre: 'Arancel · Reembolso de impuestos · REEMB' }] as const
 const campos = [
-  ['pesoLb', 'A cobrar (lb)'], ['fleteLb', 'Flete ($/lb)'], ['arancelLb', 'Arancel ($/lb)'],
+  ['pesoLb', 'A cobrar (lb)'], ['fleteLb', 'Tarifa ($/lb)'], ['arancelLb', 'Arancel ($/lb)'],
 ] as const
 const buscar = (v: string) => catalogo.value.tarifas.find(t => 't-' + t.nombre === v)
 function global(v: string) {
-  for (const { p } of props.ajustes.filas.value) props.ajustes.aplicar(p, buscar(v))
+  for (const { p, cargo } of props.ajustes.filas.value) {
+    if (!porUnidad(cargo.mercaderia)) props.ajustes.aplicar(p, buscar(v))
+  }
 }
 function abrir(t?: TarifaInvoice) {
   anterior.value = t?.nombre ?? ''
@@ -63,7 +67,7 @@ onMounted(cargar)
   <fieldset class="bloque" data-test="tarifas-invoice">
     <legend>Flete y arancel por caja</legend>
     <p>Marca los cargos que vas a cobrar. Al emitir, la caja quedará facturada aunque excluyas un cargo.</p>
-    <AppSelect model-value="" allow-empty label="Tarifa global" placeholder="Aplicar a todas las cajas"
+    <AppSelect v-if="ajustes.filas.value.some(({ cargo }) => !porUnidad(cargo.mercaderia))" model-value="" allow-empty label="Tarifa global por libra" placeholder="Aplicar a las cajas por libra"
       :disabled="cargando" :options="opciones" @update:model-value="global" />
     <details v-if="admin && catalogo.tarifas.length">
       <summary>Agregar o editar tarifas</summary>
@@ -96,12 +100,18 @@ onMounted(cargar)
           {{ k.nombre }}
         </label>
       </div>
-      <AppSelect label="Tarifa de esta caja" :model-value="!ajustes.cambios.value[p._id] ? 'base' : buscar('t-' + cargo.nombre) ? 't-' + cargo.nombre : ''"
+      <ServicioEnvio :envio="cargo" @cambio="ajustes.cambiarServicio(p, $event)" />
+      <AppSelect v-if="!porUnidad(cargo.mercaderia)" label="Tarifa de esta caja" :model-value="!ajustes.cambios.value[p._id] ? 'base' : buscar('t-' + cargo.nombre) ? 't-' + cargo.nombre : ''"
         :options="opciones" :placeholder="cargo.nombre" allow-empty size="sm"
         @update:model-value="$event && ajustes.aplicar(p, buscar($event))" />
       <div class="campos">
+        <label v-if="porUnidad(cargo.mercaderia)" class="campo">
+          <span>Unidades</span>
+          <input type="text" inputmode="numeric" :value="cargo.cantidad"
+            @change="ajustes.editar(p, 'cantidad', ($event.target as HTMLInputElement).value)" />
+        </label>
         <label v-for="[key, label] in campos" :key="key" class="campo">
-          <span>{{ label }}</span>
+          <span>{{ key === 'fleteLb' && porUnidad(cargo.mercaderia) ? 'Tarifa ($/unidad)' : label }}</span>
           <input type="text" inputmode="decimal" :data-test="key"
             :disabled="key !== 'pesoLb' && !ajustes.incluido(p._id, key)"
             :value="key !== 'pesoLb' && !ajustes.incluido(p._id, key) ? '0' : Number.isFinite(cargo[key]) ? cargo[key] : ''"
@@ -110,7 +120,7 @@ onMounted(cargar)
         </label>
       </div>
       <div class="acciones">
-        <span v-if="!ajustes.invalido.value">Antes de IVA y descuentos · {{ money(cargo.pesoLb * ((ajustes.incluido(p._id, 'fleteLb') ? cargo.fleteLb : 0) + (ajustes.incluido(p._id, 'arancelLb') ? cargo.arancelLb : 0))) }}</span>
+        <span v-if="!ajustes.invalido.value">Antes de IVA y descuentos · {{ money((cargo.cantidad ?? cargo.pesoLb) * (ajustes.incluido(p._id, 'fleteLb') ? cargo.fleteLb : 0) + cargo.pesoLb * (ajustes.incluido(p._id, 'arancelLb') ? cargo.arancelLb : 0)) }}</span>
         <button type="button" class="link" @click="ajustes.aplicar(p)">Restablecer</button>
       </div>
     </article>
@@ -123,11 +133,12 @@ onMounted(cargar)
 summary { cursor: pointer; color: $brand-orange-text; padding-block: 8px; font-size: .9rem }
 .conceptos { display: flex; flex-wrap: wrap; gap: 22px }
 .campo input:disabled { opacity: .5 }
-.caja { display: grid; gap: 12px; padding: 14px; border: 1px solid rgba($ink-500, .32); border-radius: 12px; min-width: 0; grid-template-columns: minmax(0,1fr) }
+.caja { display: flex; flex-direction: column; gap: 12px; padding: 14px; border: 1px solid rgba($ink-500, .32); border-radius: 12px; min-width: 0; }
 p, .acciones { font-size: .85rem; margin: 0; line-height: 1.5; overflow-wrap: anywhere }
 .acciones { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap }
 .acciones > * { max-width: 100% }
-.campos { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,112px),1fr)); gap: 10px }
+.campos { display: flex; flex-wrap: wrap; gap: 10px }
+.campos > * { flex: 1 1 110px }
 .campo input { box-sizing: border-box; min-width: 0 }
 .link { color: $brand-orange; min-height: 40px; background: transparent; border: 0; cursor: pointer; font-weight: 600 }
 </style>
