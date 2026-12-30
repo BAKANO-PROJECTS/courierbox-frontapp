@@ -1,5 +1,5 @@
 import { flushPromises, mount } from '@vue/test-utils'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import BodegaFacturacionView from '../BodegaFacturacionView.vue'
 import type { FacturaEmitida, PaqueteFacturable, ValidacionFactura } from '@/services/facturacion.api'
 
@@ -105,6 +105,7 @@ describe('BodegaFacturacionView — datos faltantes y SRI', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     vi.useFakeTimers()
+    vi.setSystemTime(new Date('2026-12-30T18:00:00Z'))
     mocks.routeQuery = {}
     mocks.userRole = 'admin'
     mocks.configuracion.mockResolvedValue({ ivaPorcentaje: 15, ivaOpciones: [0, 5, 8, 12, 15], tarifas: { fleteLb: 6.5, arancelLb: 1.99, iva: 0.15, ivaPorcentaje: 15 } })
@@ -115,6 +116,8 @@ describe('BodegaFacturacionView — datos faltantes y SRI', () => {
   })
 
   /** Llegando desde Ingreso de carga con «Facturar»: el cliente ya buscado y la caja marcada. */
+  afterEach(() => vi.useRealTimers())
+
   it('con ?q y ?sel busca solo y deja la caja marcada', async () => {
     mocks.routeQuery = { q: 'CBX9', sel: 'WR1' }
     const wrapper = mountView()
