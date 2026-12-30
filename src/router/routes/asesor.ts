@@ -14,6 +14,12 @@ export const asesorRoutes: RouteRecordRaw[] = [
         meta: { title: "Dashboard Asesor · Courier Box" },
       },
       {
+        path: "comisiones",
+        name: "AsesorComisiones",
+        component: () => import("@/views/asesor/AsesorComisionesView.vue"),
+        meta: { title: "Comisiones de envíos · Courier Box" },
+      },
+      {
         path: "solicitudes",
         name: "AsesorSolicitudes",
         component: () => import("@/views/asesor/AsesorSolicitudesView.vue"),
