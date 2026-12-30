@@ -1,6 +1,7 @@
 import { computed, ref, type Ref } from 'vue'
 import type { PaqueteFacturable, Tarifas } from '@/services/facturacion.api'
-import type { Cargo, TarifaInvoice } from '@/services/facturaLibre.api'
+import type { Cargo, DatosEnvio, TarifaInvoice } from '@/services/facturaLibre.api'
+import { porUnidad, requiereServicio } from './envio'
 import { aNumero } from './facturaLibre.calculo'
 
 export function useTarifasInvoice(cajas: Ref<PaqueteFacturable[]>, tarifas: () => Tarifas) {
@@ -28,15 +29,25 @@ export function useTarifasInvoice(cajas: Ref<PaqueteFacturable[]>, tarifas: () =
     }
     const base = original(p)
     cambios.value[p._id] = {
-      ...base, nombre: tarifa.nombre, pesoLb: cambios.value[p._id]?.pesoLb ?? base.pesoLb,
+      ...base, ...cambios.value[p._id], nombre: tarifa.nombre, pesoLb: cambios.value[p._id]?.pesoLb ?? base.pesoLb,
       fleteLb: tarifa.fleteLb, arancelLb: tarifa.arancelLb ?? base.arancelLb,
     }
   }
 
-  function editar(p: PaqueteFacturable, campo: 'fleteLb' | 'arancelLb' | 'pesoLb', valor: string) {
+  function cambiarServicio(p: PaqueteFacturable, datos: DatosEnvio) {
+    const previo = cambios.value[p._id] ?? original(p)
+    const cargo = { ...previo, ...datos }
+    if (porUnidad(previo.mercaderia) !== porUnidad(cargo.mercaderia)) {
+      cargo.cantidad = undefined
+      cargo.fleteLb = NaN
+    }
+    cambios.value[p._id] = cargo
+  }
+
+  function editar(p: PaqueteFacturable, campo: 'fleteLb' | 'arancelLb' | 'pesoLb' | 'cantidad', valor: string) {
     const cargo = cambios.value[p._id] ?? original(p)
     cambios.value[p._id] = {
-      ...cargo, nombre: campo === 'pesoLb' || cargo.nombre === 'Courier Categoría B' ? cargo.nombre : 'Personalizada',
+      ...cargo, nombre: campo === 'cantidad' || campo === 'pesoLb' || cargo.nombre === 'Courier Categoría B' ? cargo.nombre : 'Personalizada',
       [campo]: valor.trim() ? aNumero(valor) : NaN,
     }
   }
@@ -45,12 +56,13 @@ export function useTarifasInvoice(cajas: Ref<PaqueteFacturable[]>, tarifas: () =
   const modificado = computed(() => cajas.value.some(p => cambios.value[p._id] || excluidos.value[p._id]))
   const resumenCargos = computed(() => filas.value.map(({ cargo: c }) => ({
     ...c,
+    cantidad: porUnidad(c.mercaderia) ? c.cantidad : undefined,
     fleteLb: incluido(c.paqueteId, 'fleteLb') ? c.fleteLb : 0,
     arancelLb: incluido(c.paqueteId, 'arancelLb') ? c.arancelLb : 0,
   })))
-  const cargos = computed(() => modificado.value ? resumenCargos.value : undefined)
+  const cargos = computed(() => modificado.value || requiereServicio() ? resumenCargos.value : undefined)
   const invalido = computed(() => cargos.value?.some(c => c.pesoLb <= 0 ||
     [c.fleteLb, c.pesoLb, c.arancelLb].some(n => !Number.isFinite(n) || n < 0 || n > 100000 || Number(n.toFixed(2)) !== n)))
   const calculo = computed(() => cargos.value?.map(c => ({ pesoLb: c.pesoLb, tarifa: c })) ?? cajas.value)
-  return { excluidos, incluido, alternar, cambios, aplicar, editar, filas, resumenCargos, cargos, calculo, invalido }
+  return { cambiarServicio, excluidos, incluido, alternar, cambios, aplicar, editar, filas, resumenCargos, cargos, calculo, invalido }
 }
