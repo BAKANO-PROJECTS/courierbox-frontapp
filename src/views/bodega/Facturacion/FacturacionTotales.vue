@@ -1,6 +1,7 @@
 <script setup lang="ts">
 /** Sticky bar with who is being invoiced and how the total builds up. */
 import type { TotalesFactura } from '@/services/facturacion.api'
+import { requiereServicio } from './envio'
 import { money } from './useFacturacion'
 
 defineProps<{
@@ -31,7 +32,7 @@ const emit = defineEmits<{ emitir: []; datos: []; editar: [] }>()
         {{ cliente.casillero }}<template v-if="cliente.identificacion && !consumidorFinal"> · {{ cliente.identificacion }}</template>
         <template v-if="consumidorFinal"> · 9999999999999</template>
       </span>
-      <button v-if="!clientesDistintos" type="button" class="btn elegir" @click="emit('editar')">
+      <button v-if="!clientesDistintos && !requiereServicio()" type="button" class="btn elegir" @click="emit('editar')">
         <i class="fa-solid fa-pen-to-square" aria-hidden="true" /> Elegir qué facturar
       </button>
       <button type="button" class="link" data-test="datos-facturacion" @click="emit('datos')">
@@ -59,7 +60,10 @@ const emit = defineEmits<{ emitir: []; datos: []; editar: [] }>()
       {{ motivoBloqueo }}
     </p>
 
-    <button type="button" class="btn primary" :disabled="!puedeFacturar && !faltanDatos" :title="motivoBloqueo || undefined" data-test="emitir" @click="emit('emitir')">
+    <button v-if="requiereServicio()" type="button" class="btn primary" :disabled="clientesDistintos" data-test="emitir" @click="emit('editar')">
+      <i class="fa-solid fa-pen-to-square" aria-hidden="true" /> Elegir servicio y asesor
+    </button>
+    <button v-else type="button" class="btn primary" :disabled="!puedeFacturar && !faltanDatos" :title="motivoBloqueo || undefined" data-test="emitir" @click="emit('emitir')">
       <i class="fa-solid" :class="validando ? 'fa-circle-notch fa-spin' : faltanDatos ? 'fa-id-card' : 'fa-file-invoice-dollar'" aria-hidden="true" />
       {{ validando ? 'Revisando datos…' : faltanDatos ? 'Completar datos y emitir' : 'Emitir factura' }}
     </button>
