@@ -3,6 +3,7 @@
  * Counter invoicing — the step the proposal calls "facturar en el counter".
  * The client gets the invoice by email plus a ready-to-send WhatsApp message.
  */
+import { requiereServicio } from './Facturacion/envio'
 import { computed, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import AppSelect from '@/components/ui/AppSelect.vue'
@@ -54,6 +55,7 @@ const faltanDatos = computed(
 
 /** «Emitir»: si falta algo, primero el formulario; si no, directo a confirmar. */
 function onEmitirClick() {
+  if (requiereServicio()) return elegir(f.seleccionados.value)
   if (faltanDatos.value) abrirDatos(true)
   else confirming.value = true
 }
@@ -63,7 +65,7 @@ async function onGuardarPerfil(perfilId: string | null, datos: Parameters<typeof
   const ok = await f.guardarPerfil(perfilId, datos)
   if (ok && f.puedeFacturar.value && abiertoPorFalta.value) {
     completando.value = false
-    confirming.value = true
+    onEmitirClick()
   }
 }
 
@@ -78,7 +80,7 @@ function abrirDatos(porFalta: boolean) {
 function continuarDesdeModal() {
   if (!f.puedeFacturar.value) return
   completando.value = false
-  confirming.value = true
+  onEmitirClick()
 }
 
 // Desde Ingreso de carga se llega con ?q=<casillero>&sel=<WR>: el cliente ya
