@@ -1,10 +1,14 @@
 import { flushPromises } from '@vue/test-utils'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { LineaLibre } from '@/services/facturaLibre.api'
 
 const mocks = vi.hoisted(() => ({ facturables: vi.fn(), preview: vi.fn(), emitir: vi.fn() }))
 vi.mock('@/services/facturacion.api', () => ({ facturacionApi: { facturables: mocks.facturables } }))
-vi.mock('@/services/facturaLibre.api', () => ({ facturaLibreApi: { preview: mocks.preview, emitir: mocks.emitir } }))
+vi.mock('@/services/facturaLibre.api', () => ({ facturaLibreApi: {
+  preview: mocks.preview, emitir: mocks.emitir,
+  asesores: vi.fn().mockResolvedValue([{ _id: 'a1', name: 'Ronny' }, { _id: 'a2', name: 'Fernando' }]),
+  asesorCliente: vi.fn().mockResolvedValue('a1'),
+} }))
 
 import { calcularTotalesLibre, estaVencida, lineasDeFactura } from '../Facturacion/facturaLibre.calculo'
 import { telefonoWhatsapp } from '../Facturacion/facturacion.ui'
@@ -66,6 +70,7 @@ describe('vencimiento y WhatsApp', () => {
 describe('useFacturaLibre', () => {
   const cliente = { _id: 'c1', nombreOficial: 'Diego', codigoCasillero: 'CB1' }
   beforeEach(() => {
+    vi.setSystemTime(new Date('2026-12-30T18:00:00Z'))
     vi.clearAllMocks()
     mocks.facturables.mockResolvedValue({
       paquetes: [
@@ -74,6 +79,37 @@ describe('useFacturaLibre', () => {
         { _id: 'otro', pesoLb: 9, masterClienteId: { _id: 'c2' } },
       ],
     })
+  })
+
+  afterEach(() => vi.useRealTimers())
+
+  it('exige asesor explícito y servicio por caja, con unidades para celulares y arancel por peso', async () => {
+    vi.setSystemTime(new Date('2027-01-01T05:00:00Z'))
+    const n = useFacturaLibre(() => ({ ...base, iva: 0.15, ivaPorcentaje: 15 }))
+    n.cliente.value = cliente
+    await flushPromises()
+    n.toggleCaja('p1')
+    n.toggleCaja('p2')
+    const [p1, p2] = n.cajas.value
+    n.ajustes.cambiarServicio(p1!, { servicio: 'sin_apuro' })
+    expect(n.bloqueo.value).toContain('tipo de servicio')
+    n.ajustes.cambiarServicio(p2!, { servicio: 'prioritario' })
+    expect(n.bloqueo.value).toContain('mercadería')
+    n.ajustes.cambiarServicio(p2!, { mercaderia: 'celulares' })
+    n.ajustes.editar(p2!, 'fleteLb', '95')
+    n.ajustes.editar(p2!, 'cantidad', '2')
+    expect(n.asesor.asignado.value).toBe('a1')
+    expect(n.bloqueo.value).toContain('asesor de la venta')
+    n.asesor.asesorId.value = 'a2'
+    expect(n.bloqueo.value).toBe('')
+    expect(n.entrada()).toMatchObject({
+      asesorId: 'a2',
+      cargos: [
+        { paqueteId: 'p1', servicio: 'sin_apuro', pesoLb: 4 },
+        { paqueteId: 'p2', servicio: 'prioritario', mercaderia: 'celulares', cantidad: 2, pesoLb: 2 },
+      ],
+    })
+    expect(n.totales.value).toMatchObject({ baseIva: 202, baseCero: 3, total: 235.3 })
   })
 
   it('totales en vivo con cajas, líneas escritas con coma, seguro y descuento', async () => {
